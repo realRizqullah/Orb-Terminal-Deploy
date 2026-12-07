@@ -66,6 +66,14 @@ class WorldViewRepository {
   deleteConnection(root, id) {
     return this.connections.deleteConnector(root, id);
   }
+  findEntityConnections(root, entityId) {
+    return this.connections.findEntityConnections(root, entityId);
+  }
+
+  /** Finds persisted connections touching an Entity without relying on the in-memory WorldView aggregate. */
+  findEntityConnections(root, entityId) {
+    return this.connections.findEntityConnections(root, entityId);
+  }
   /** Reads saved endpoint identities for authorization, never accepting ownership claims from a delete payload. Missing/damaged records retain legacy root-authorized cleanup semantics. */
   async connectionEntities(root, connectionId) {
     const { connectors } = await this.connections.loadConnectors(root);

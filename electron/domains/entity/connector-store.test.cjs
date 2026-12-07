@@ -8,6 +8,7 @@ const {
   createConnector,
   updateConnector,
   loadConnectors,
+  findEntityConnections,
   deleteConnector,
 } = require("./connector-store.cjs");
 
@@ -101,6 +102,10 @@ test("one semantic input/output pair supports unlimited independent relationship
     const loaded = await loadConnectors(root);
     assert.equal(loaded.issues.length, 1);
     assert.equal(loaded.connectors.length, 116);
+    await assert.rejects(
+      findEntityConnections(root, "a"),
+      /Cannot safely find all connections/,
+    );
     await assert.rejects(
       createConnector(root, { ...connectors[0], id: "broken" }),
     );
@@ -229,9 +234,26 @@ test("legacy compass anchors migrate to canonical semantic ports when loaded", a
         );
       }
 
+    await createConnector(root, {
+      id: "target-a",
+      sourceEntityId: "b",
+      sourcePortId: "output",
+      targetEntityId: "a",
+      targetPortId: "input",
+      name: "Incoming",
+      definition: "",
+      direction: "directed",
+    });
+    const historicalPath = path.join(directory, "north-north.json");
+    const historicalBytes = await fs.readFile(historicalPath, "utf8");
+    const related = await findEntityConnections(root, "a");
+    assert.equal(related.length, 17);
+    assert.ok(related.some((connector) => connector.id === "target-a"));
+    assert.equal(await fs.readFile(historicalPath, "utf8"), historicalBytes);
+
     const loaded = await loadConnectors(root);
     assert.equal(loaded.issues.length, 0);
-    assert.equal(loaded.connectors.length, 16);
+    assert.equal(loaded.connectors.length, 17);
     for (const connector of loaded.connectors) {
       assert.equal(connector.sourcePortId, "output");
       assert.equal(connector.targetPortId, "input");

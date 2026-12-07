@@ -5,9 +5,11 @@ const {
   getWorldViewPersistence,
   getSessionChips,
   addSessionChip,
+  addSessionConnector,
   moveSessionChip,
   updateSessionChip,
   removeSessionChip,
+  getSessionConnectors,
   flushWorldViewWrites,
   retryWorldViewWrites,
 } = require("./chip-session.ts");
@@ -15,7 +17,12 @@ const {
 /** Exercises durable snapshots, a recoverable disk error, and root isolation through a narrow mocked bridge. */
 test("WorldView restores snapshots, retries failed writes, and isolates Universe roots", async () => {
   const roots = new Map();
+  const connectorRoots = new Map();
   let fail = false;
+  let failDelete = false;
+  let holdDelete = false;
+  let deleteStarted = () => {};
+  let releaseDelete = () => {};
   global.window = {
     orbistryDesktop: {
       worldview: {
@@ -24,14 +31,22 @@ test("WorldView restores snapshots, retries failed writes, and isolates Universe
           if (!roots.has(input.vaultPath))
             roots.set(input.vaultPath, new Map());
           const records = roots.get(input.vaultPath);
+          if (!connectorRoots.has(input.vaultPath))
+            connectorRoots.set(input.vaultPath, []);
+          const savedConnectors = connectorRoots.get(input.vaultPath);
           if (operation === "load")
             return {
               rootPath: input.vaultPath,
               indexDirectory: `${input.vaultPath}/.wonnyy/worldview/entities`,
               chips: [...records.values()].map((chip) => structuredClone(chip)),
+              connectors: structuredClone(savedConnectors),
               issues: [],
             };
           if (fail) throw new Error("Disk is read-only");
+          if (operation === "connector-create") {
+            savedConnectors.push(structuredClone(input.connector));
+            return input.connector;
+          }
           if (operation === "save") {
             const saved = {
               ...structuredClone(input.chip),
@@ -41,7 +56,24 @@ test("WorldView restores snapshots, retries failed writes, and isolates Universe
             records.set(saved.id, saved);
             return structuredClone(saved);
           }
-          if (operation === "delete") records.delete(input.id);
+          if (operation === "delete") {
+            if (failDelete) throw new Error("Entity deletion failed");
+            if (holdDelete) {
+              deleteStarted();
+              await new Promise((resolve) => {
+                releaseDelete = resolve;
+              });
+            }
+            records.delete(input.id);
+            connectorRoots.set(
+              input.vaultPath,
+              savedConnectors.filter(
+                (connector) =>
+                  connector.sourceEntityId !== input.id &&
+                  connector.targetEntityId !== input.id,
+              ),
+            );
+          }
         },
       },
     },
@@ -80,10 +112,63 @@ test("WorldView restores snapshots, retries failed writes, and isolates Universe
     assert.deepEqual(getSessionChips(), []);
     await loadWorldViewSession("Universe-A");
     assert.equal(getSessionChips()[0].name, "Retry me");
-    removeSessionChip(chip.id);
+
+    addSessionConnector({
+      id: "related",
+      sourceEntityId: chip.id,
+      sourcePortId: "output",
+      targetEntityId: "other",
+      targetPortId: "input",
+      name: "Related",
+      definition: "",
+      direction: "directed",
+    });
+    addSessionConnector({
+      id: "unrelated",
+      sourceEntityId: "other",
+      sourcePortId: "output",
+      targetEntityId: "another",
+      targetPortId: "input",
+      name: "Unrelated",
+      definition: "",
+      direction: "directed",
+    });
     await flushWorldViewWrites();
+    failDelete = true;
+    await assert.rejects(removeSessionChip(chip.id), /Entity deletion failed/);
+    assert.equal(getSessionChips()[0].id, chip.id);
+    assert.deepEqual(
+      getSessionConnectors().map((connector) => connector.id),
+      ["related", "unrelated"],
+    );
+    failDelete = false;
+    let markDeleteStarted;
+    const requestStarted = new Promise((resolve) => {
+      markDeleteStarted = resolve;
+    });
+    deleteStarted = markDeleteStarted;
+    holdDelete = true;
+    const deletion = removeSessionChip(chip.id);
+    await requestStarted;
+    assert.equal(
+      getSessionChips()[0].id,
+      chip.id,
+      "the local chip remains until the backend confirms deletion",
+    );
+    holdDelete = false;
+    releaseDelete();
+    assert.equal(await deletion, true);
+    assert.deepEqual(getSessionChips(), []);
+    assert.deepEqual(
+      getSessionConnectors().map((connector) => connector.id),
+      ["unrelated"],
+    );
     await loadWorldViewSession("Universe-A");
     assert.deepEqual(getSessionChips(), []);
+    assert.deepEqual(
+      getSessionConnectors().map((connector) => connector.id),
+      ["unrelated"],
+    );
   } finally {
     delete global.window;
   }

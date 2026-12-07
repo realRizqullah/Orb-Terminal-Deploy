@@ -12,6 +12,7 @@ const {
 const entities = require("../../entity/worldview-store.cjs");
 const legacy = require("../../entity/connector-store.cjs");
 const { registerWorldViewIpc } = require("../../../core/ipc/worldview-ipc.cjs");
+const { saveKnowledgeIndex } = require("../../knowledge/knowledge-store.cjs");
 
 /** Supplies a canonical semantic connection record with no source or provider dependency. */
 function edge(id = "ab", source = "a", target = "b") {
@@ -283,23 +284,77 @@ test("repository preserves physical formats, unknown Entity metadata and stale-u
     ),
     ["ab"],
   );
+  await service.createConnection(context, edge("ac", "a", "c"));
+  await service.createConnection(context, edge("bc", "b", "c"));
+  await fs.writeFile(path.join(root, "report.md"), "Original Vault source");
+  await entities.assignWorldViewFiles(root, "a", ["report.md"]);
+  await saveKnowledgeIndex(
+    root,
+    "a",
+    "# Overview\nsource: report.md",
+    null,
+    false,
+  );
   await service.removeEntity(context, "a");
+  assert.deepEqual(
+    (await legacy.loadConnectors(root)).connectors.map((item) => item.id),
+    ["bc"],
+    "only connections referencing the deleted Entity are removed",
+  );
+  await assert.rejects(entities.readWorldViewChip(root, "a"), {
+    code: "ENOENT",
+  });
+  await entities.readWorldViewChip(root, "b");
+  await entities.readWorldViewChip(root, "c");
+  await assert.rejects(
+    fs.access(path.join(root, ".wonnyy", "worldview", "knowledge", "a.md")),
+    { code: "ENOENT" },
+  );
   assert.equal(
-    (await legacy.loadConnectors(root)).connectors.length,
-    1,
-    "legacy dangling records are not deleted by migration",
+    await fs.readFile(path.join(root, "report.md"), "utf8"),
+    "Original Vault source",
   );
   assert.equal(
     (await repository.read(root)).world.getSnapshot().connections.length,
-    0,
-  );
-  assert.equal(
-    (await service.load(context)).connectors.length,
     1,
-    "legacy DTO preserves dangling records",
+  );
+  assert.deepEqual(
+    (await service.load(context)).connectors.map((item) => item.id),
+    ["bc"],
   );
   await service.disconnect(context, "ab");
   await service.disconnect(context, "ab");
+});
+
+test("Entity deletion reports partial Connector cleanup and leaves Entity indexes intact", async (t) => {
+  const { root, context, service } = await fixture(t);
+  await service.createConnection(context, edge("ab", "a", "b"));
+  await service.createConnection(context, edge("ac", "a", "c"));
+  await service.createConnection(context, edge("bc", "b", "c"));
+  await saveKnowledgeIndex(root, "a", "# Overview", null, false);
+
+  const connectionStore = {
+    ...legacy,
+    async deleteConnector(universeRoot, id) {
+      if (id === "ac") throw new Error("simulated connector I/O failure");
+      return legacy.deleteConnector(universeRoot, id);
+    },
+  };
+  const partialService = new WorldViewService({
+    repository: new WorldViewRepository({ connectionStore }),
+    authorization: async ({ root: authorizedRoot }) => authorizedRoot === root,
+  });
+
+  await assert.rejects(
+    partialService.removeEntity(context, "a"),
+    /removing 1 of 2 related connections.*Connection "ac".*simulated connector I\/O failure/,
+  );
+  assert.deepEqual(
+    (await legacy.loadConnectors(root)).connectors.map((item) => item.id),
+    ["ac", "bc"],
+  );
+  await entities.readWorldViewChip(root, "a");
+  await fs.access(path.join(root, ".wonnyy", "worldview", "knowledge", "a.md"));
 });
 
 test("metadata query never loads neighbor knowledge/Identity or executes capabilities", async () => {

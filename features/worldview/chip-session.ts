@@ -360,25 +360,26 @@ export function updateSessionChip(id: string, draft: ChipDraft): void {
 }
 
 /**
- * Removes only the requested stable ID and queues deletion of its Markdown index.
- * Returns false for an already-removed/missing ID without changing the snapshot.
- * Only the entity's metadata index is deleted; original Universe files remain untouched.
+ * Deletes the Entity through the backend before removing its local snapshot.
+ * Returns false for an already-removed ID; backend failures leave local state intact.
  */
-export function removeSessionChip(id: string): boolean {
-  const remaining: WorldViewChip[] = [];
-  let found = false;
-  for (const chip of chips) {
-    if (chip.id === id) found = true;
-    else remaining.push(chip);
-  }
-  if (!found) return false;
-  publish(remaining);
+export async function removeSessionChip(id: string): Promise<boolean> {
+  if (!chips.some((chip) => chip.id === id)) return false;
   const root = persistence.rootPath;
-  if (root && persistence.ready) {
-    const bridge = requireWorldViewBridge();
-    queueWrite(root, id, async function deleteEntityIndex() {
-      await bridge.request("delete", { vaultPath: root, id });
-    });
-  }
+  const version = generation;
+  if (!root || !persistence.ready || persistence.loading)
+    throw new Error("WorldView is still loading.");
+  const bridge = requireWorldViewBridge();
+  await flushWorldViewWrites();
+  if (persistence.rootPath !== root || generation !== version)
+    throw new Error("Universe changed. Reopen WorldView before deleting.");
+  await bridge.request("delete", { vaultPath: root, id });
+  if (persistence.rootPath !== root || generation !== version) return true;
+  chips = chips.filter((chip) => chip.id !== id);
+  connectors = connectors.filter(
+    (connector) =>
+      connector.sourceEntityId !== id && connector.targetEntityId !== id,
+  );
+  publish(chips);
   return true;
 }

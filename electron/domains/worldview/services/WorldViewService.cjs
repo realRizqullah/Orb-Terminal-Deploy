@@ -52,23 +52,53 @@ class WorldViewService {
     return this.repository.saveChip(context.root, chip);
   }
 
-  /** Removes membership via the existing deletion boundary. Physical dangling connections remain readable for legacy compatibility; no source is deleted. */
+  /** Removes only this Entity's persisted connections and indexes; original Vault sources are never deleted. */
   async removeEntity(context, entityId) {
     identifier.parse(entityId);
     await this.permit(context, "remove", [entityId]);
 
-    const { world } = await this.repository.read(context.root, {
-      metadataOnly: true,
-    });
-
-    world.removeEntity(entityId);
+    // Validate the Entity before performing any destructive cleanup.
+    await this.repository.endpointWorld(context.root, [entityId]);
+    const connections = await this.repository.findEntityConnections(
+      context.root,
+      entityId,
+    );
 
     await this.permit(context, "remove", [entityId]);
 
-    // Remove the companion index before deleting the Entity that owns it.
-    await deleteKnowledgeIndex(context.root, entityId);
+    let deletedConnections = 0;
+    for (const connection of connections) {
+      try {
+        await this.repository.deleteConnection(context.root, connection.id);
+        deletedConnections += 1;
+      } catch (error) {
+        const detail =
+          error instanceof Error ? error.message : "Unknown storage error.";
+        throw new Error(
+          `Entity "${entityId}" deletion stopped after removing ${deletedConnections} of ${connections.length} related connections. The remaining connections, Knowledge index, and Entity index were left intact. Connection "${connection.id}" could not be deleted: ${detail}`,
+        );
+      }
+    }
 
-    return this.repository.deleteChip(context.root, entityId);
+    try {
+      await deleteKnowledgeIndex(context.root, entityId);
+    } catch (error) {
+      const detail =
+        error instanceof Error ? error.message : "Unknown storage error.";
+      throw new Error(
+        `Removed ${deletedConnections} related connection(s), but could not delete the Knowledge index for Entity "${entityId}"; its Entity index was left intact: ${detail}`,
+      );
+    }
+
+    try {
+      return await this.repository.deleteChip(context.root, entityId);
+    } catch (error) {
+      const detail =
+        error instanceof Error ? error.message : "Unknown storage error.";
+      throw new Error(
+        `Removed ${deletedConnections} related connection(s) and the Knowledge index for Entity "${entityId}", but could not delete its Entity index: ${detail}`,
+      );
+    }
   }
 
   /** Validates semantic endpoints and membership before queued creation. Exact retries are still accepted by storage. */

@@ -29,7 +29,7 @@ async function connectorPath(root, id) {
 }
 
 /** Reads and validates one bounded record, rejecting corrupt or misidentified metadata. */
-async function readConnector(root, id) {
+async function readConnector(root, id, { migrateLegacy = true } = {}) {
   const target = await connectorPath(root, id);
   const stats = await fs.stat(target);
   if (!stats.isFile() || stats.size > 128 * 1024)
@@ -47,16 +47,17 @@ async function readConnector(root, id) {
   if (connector.id !== id)
     throw new Error("Relationship identity does not match its record.");
   const serialized = `${JSON.stringify(connector, null, 2)}\n`;
-  if (legacy.success) await writeTextAtomic(target, serialized, original);
+  if (legacy.success && migrateLegacy)
+    await writeTextAtomic(target, serialized, original);
   return {
     connector,
-    original: legacy.success ? serialized : original,
+    original: legacy.success && migrateLegacy ? serialized : original,
     target,
   };
 }
 
-/** Loads every independent relationship, migrating old anchors without imposing a per-port connection cap. */
-async function loadConnectors(root) {
+/** Loads every independent relationship and optionally migrates old anchors. */
+async function loadConnectors(root, { migrateLegacy = true } = {}) {
   /** Reads a consistent relationship collection using the existing Universe mutation queue. */
   return withWorldViewMutation(root, async function readRelationships() {
     const directory = await connectorPath(root);
@@ -73,7 +74,8 @@ async function loadConnectors(root) {
       if (!entry.endsWith(".json")) continue;
       try {
         connectors.push(
-          (await readConnector(root, entry.slice(0, -5))).connector,
+          (await readConnector(root, entry.slice(0, -5), { migrateLegacy }))
+            .connector,
         );
       } catch (error) {
         issues.push({ index: `connectors/${entry}`, message: error.message });
@@ -81,6 +83,25 @@ async function loadConnectors(root) {
     }
     return { connectors, issues };
   });
+}
+
+/** Finds every persisted relationship touching an Entity without migrating or otherwise changing records. */
+async function findEntityConnections(root, entityId) {
+  identifier.parse(entityId);
+  const { connectors, issues } = await loadConnectors(root, {
+    migrateLegacy: false,
+  });
+  if (issues.length)
+    throw new Error(
+      `Cannot safely find all connections for Entity "${entityId}": ${issues
+        .map((issue) => `${issue.index}: ${issue.message}`)
+        .join("; ")}`,
+    );
+  return connectors.filter(
+    (connector) =>
+      connector.sourceEntityId === entityId ||
+      connector.targetEntityId === entityId,
+  );
 }
 
 /** Creates one immutable identity after validating both entities. Exact retries succeed, ID collisions reject, all other records survive. */
@@ -156,6 +177,7 @@ async function deleteConnector(root, id) {
 }
 module.exports = {
   loadConnectors,
+  findEntityConnections,
   createConnector,
   updateConnector,
   deleteConnector,

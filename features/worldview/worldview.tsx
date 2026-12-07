@@ -89,7 +89,7 @@ type CameraControls = {
   create: (draft: ChipDraft) => void;
   select: (id: string | null) => void;
   nudge: (id: string, key: string) => void;
-  remove: (id: string) => void;
+  remove: (id: string) => Promise<void>;
   update: (id: string, draft: ChipDraft) => void;
   inspect: (id: string, sourceId: string | null) => void;
   selectConnector: (id: string | null) => void;
@@ -781,11 +781,18 @@ export function WorldView({
       }
     }
 
-    /** Removes a confirmed chip, cancels any active preview, and clears its selection in both renderers. */
-    function removeChip(id: string): void {
+    /** Waits for backend deletion before removing the chip and its incident connectors from the rendered session. */
+    async function removeChip(id: string): Promise<void> {
       stopDrag();
-      removeSessionChip(id);
+      if (!(await removeSessionChip(id))) return;
       if (selectedChipId === id) selectChip(null);
+      else if (
+        selectedConnectorId &&
+        !getSessionConnectors().some(
+          (connector) => connector.id === selectedConnectorId,
+        )
+      )
+        selectConnector(null);
       schedulePaint();
     }
 
@@ -914,6 +921,7 @@ export function WorldView({
       event.currentTarget.dataset.connectorId ?? null,
     );
   }
+
   /** Confirms removal of a single relationship while preserving all neighboring/shared-port relationships. */
   async function deleteSelectedConnector(): Promise<void> {
     if (!selectedConnector || deletionPending.current) return;
@@ -938,6 +946,7 @@ export function WorldView({
       deletionPending.current = false;
     }
   }
+
   /** Increases zoom around the viewport center. */
   function zoomIn(): void {
     controlsRef.current?.zoom(1.2);
@@ -1057,9 +1066,18 @@ export function WorldView({
         "Delete Chip",
       );
       if (accepted && controlsRef.current) {
-        controlsRef.current.remove(target.id);
+        setOperationError("");
+        await controlsRef.current.remove(target.id);
         canvasRef.current?.focus({ preventScroll: true });
       }
+    } catch (error) {
+      setOperationError(
+        error instanceof Error
+          ? error.message
+          : "Entity and related records could not be deleted.",
+      );
+      const root = getWorldViewPersistence().rootPath;
+      if (root) await loadWorldViewSession(root);
     } finally {
       deletionPending.current = false;
     }
