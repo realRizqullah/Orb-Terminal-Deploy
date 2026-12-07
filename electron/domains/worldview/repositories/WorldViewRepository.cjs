@@ -66,10 +66,6 @@ class WorldViewRepository {
   deleteConnection(root, id) {
     return this.connections.deleteConnector(root, id);
   }
-  findEntityConnections(root, entityId) {
-    return this.connections.findEntityConnections(root, entityId);
-  }
-
   /** Finds persisted connections touching an Entity without relying on the in-memory WorldView aggregate. */
   findEntityConnections(root, entityId) {
     return this.connections.findEntityConnections(root, entityId);
