@@ -1,4 +1,4 @@
-import { CHIP_THICKNESS, type WorldViewChip } from "./chips";
+import { CHIP_THICKNESS, type WorldViewEntity } from "./entities";
 import { hitTestWorld, type ChipPreview } from "./chip-renderer";
 import { hitTestPort } from "./connectors";
 import { MAX_BUILDING_HEIGHT } from "./buildings";
@@ -13,7 +13,7 @@ import {
 
 /** Projects the floating title's top-center anchor ten CSS pixels below the chip's bottom face, including camera scale and live dragging. Pure. */
 export function chipLabelAnchor(
-  chip: WorldViewChip,
+  chip: WorldViewEntity,
   camera: WorldCamera,
   viewport: Viewport,
   preview?: ChipPreview | null,
@@ -32,7 +32,7 @@ export function chipLabelAnchor(
 /** Tests a control's nine hit-area samples against nearby canvas geometry and connector handles. Occluded controls yield to the existing world interactions. Pure. */
 export function chipAgentControlClear(
   anchor: Point,
-  nearby: readonly WorldViewChip[],
+  nearby: readonly WorldViewEntity[],
   camera: WorldCamera,
   viewport: Viewport,
 ): boolean {
@@ -50,11 +50,11 @@ export function chipAgentControlClear(
 
 /** Indexes visible chip/building bounds in screen-space buckets once per paint, limiting assignment-control collision checks to local neighbors. */
 function chipScreenBuckets(
-  chips: readonly WorldViewChip[],
+  chips: readonly WorldViewEntity[],
   camera: WorldCamera,
   viewport: Viewport,
-): Map<string, WorldViewChip[]> {
-  const buckets = new Map<string, WorldViewChip[]>();
+): Map<string, WorldViewEntity[]> {
+  const buckets = new Map<string, WorldViewEntity[]>();
   for (const chip of chips) {
     const center = worldToScreen(chip.position, camera, viewport);
     const left = Math.max(
@@ -91,7 +91,7 @@ function chipScreenBuckets(
 
 /** Anchors the 22px assignment control below the bottom-right side face, reserving the bottom output port's hit area at every zoom level. Pure. */
 export function chipAgentAnchor(
-  chip: WorldViewChip,
+  chip: WorldViewEntity,
   camera: WorldCamera,
   viewport: Viewport,
   preview?: ChipPreview | null,
@@ -114,7 +114,7 @@ export function chipAgentAnchor(
 /** Positions titles and attached assignment controls with the live camera/drag preview, culling offscreen elements without React updates per frame. */
 export function updateChipLabels(
   container: HTMLDivElement | null,
-  chips: readonly WorldViewChip[],
+  chips: readonly WorldViewEntity[],
   camera: WorldCamera,
   viewport: Viewport,
   preview?: ChipPreview | null,
@@ -169,7 +169,7 @@ export function updateChipLabels(
       element.style.visibility = "hidden";
       continue;
     }
-    const nearby = new Set<WorldViewChip>();
+    const nearby = new Set<WorldViewEntity>();
     for (const dx of [0, 22])
       for (const dy of [0, 22]) {
         for (const candidate of buckets.get(

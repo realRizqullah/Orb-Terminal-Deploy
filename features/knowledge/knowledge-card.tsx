@@ -8,18 +8,18 @@ import {
   type PointerEvent,
   type KeyboardEvent,
 } from "react";
-import type { WorldViewChip } from "../worldview/chips";
+import type { WorldViewEntity } from "../worldview/entities";
 import { KnowledgeWorkspace } from "./knowledge-workspace";
 import { useConfirmation } from "../dialogs/use-confirmation";
 
 /** Hosts explicit index editing and source previews in a movable, entity-ID scoped floating window with an unsaved-draft close guard. */
 export function KnowledgeCard({
-  chip,
+  entity,
   disabled,
   vaultPath,
   onBack,
 }: Readonly<{
-  chip: WorldViewChip;
+  entity: WorldViewEntity;
   disabled: boolean;
   vaultPath: string | null;
   onBack: () => void;
@@ -156,8 +156,8 @@ export function KnowledgeCard({
       className="knowledge-card"
       role="dialog"
       aria-modal="false"
-      aria-label={`${chip.name} Knowledge Card`}
-      data-entity-id={chip.id}
+      aria-label={`${entity.name} Knowledge Card`}
+      data-entity-id={entity.id}
       style={{ left: position.x, top: position.y }}
     >
       <header
@@ -172,7 +172,7 @@ export function KnowledgeCard({
         onLostPointerCapture={stopWindowDrag}
         onKeyDown={moveWindowByKey}
       >
-        <span>{chip.name} · Knowledge Card</span>
+        <span>{entity.name} · Knowledge Card</span>
         <button
           type="button"
           ref={backRef}
@@ -184,7 +184,7 @@ export function KnowledgeCard({
         </button>
       </header>
       <KnowledgeWorkspace
-        chip={chip}
+        entity={entity}
         vaultPath={vaultPath}
         disabled={disabled}
         onDirtyChange={setDirty}

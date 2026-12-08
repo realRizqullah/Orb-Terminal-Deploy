@@ -18,7 +18,7 @@ const {
   chipAgentControlClear,
 } = require("./chip-labels.ts");
 const { portPoint } = require("./connectors.ts");
-const { CHIP_THICKNESS } = require("./chips.ts");
+const { CHIP_THICKNESS } = require("./entities.ts");
 const { worldToScreen, TILE_HEIGHT } = require("./coordinates.ts");
 hooks.deregister();
 

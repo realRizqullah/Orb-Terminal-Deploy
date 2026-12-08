@@ -25,7 +25,7 @@ function contextIdentity(scope) {
   )
     throw new ModelRuntimeError(
       "MODEL_CONTEXT_INVALID",
-      "Use 1 to 32 available Markdown, CSV, PDF or image OCR files in the selected Context Box or explicitly reviewed Active Context.",
+      "The historical source identity is invalid or unavailable.",
     );
   const sources = input
     .map((source) => ({

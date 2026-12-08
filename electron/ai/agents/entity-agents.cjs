@@ -14,9 +14,9 @@
  * 4. toolRuntime: route validated model proposals to scoped knowledge readers.
  *
  * Storage, relative to the active Universe:
- *   .wonnyy/worldview/agents/assignments.json       saved associations
- *   .wonnyy/worldview/agents/sessions/<id>.json     assignment transcript/recent ledgers
- *   .wonnyy/worldview/agents/assigned-tasks/<id>.json direct-chat task status
+ *   .orb/worldview/agents/assignments.json       saved associations
+ *   .orb/worldview/agents/sessions/<id>.json     assignment transcript/recent ledgers
+ *   .orb/worldview/agents/assigned-tasks/<id>.json direct-chat task status
  *
  * Trust boundary: renderer/model inputs are proposals, not permission grants.
  * This service checks live assignments, applied graph revisions and Identity versions;
@@ -33,7 +33,11 @@ const {
   rejectSymlink,
 } = require("../json-store.cjs");
 const {
-  readWorldViewChip,
+  MEMORY_DIRECTORY,
+  memoryPath,
+} = require("../../core/persistence/vault-paths.cjs");
+const {
+  entityReadWorldViewRecord,
 } = require("../../domains/entity/worldview-store.cjs");
 const {
   createIdentityRuntime,
@@ -81,27 +85,26 @@ const referenceSchema = z
   .strict();
 // Bounded, assignment-owned conversation history. Unknown legacy fields are
 // stripped so older sessions remain readable without retaining legacy fields.
-const sessionSchema = z
-  .object({
-    schemaVersion: z.literal(1),
-    assignmentId: z.string().uuid(),
-    entityId: id,
-    agentId: id,
-    messages: z
-      .array(
-        z
-          .object({
-            id: z.string().uuid(),
-            role: z.enum(["user", "assistant"]),
-            content: z.string().max(1000000),
-            at: z.string().datetime(),
-            references: z.array(referenceSchema).optional(),
-          })
-          .strict(),
-      )
-      .max(200),
-    error: z.string().max(2000).nullable(),
-  });
+const sessionSchema = z.object({
+  schemaVersion: z.literal(1),
+  assignmentId: z.string().uuid(),
+  entityId: id,
+  agentId: id,
+  messages: z
+    .array(
+      z
+        .object({
+          id: z.string().uuid(),
+          role: z.enum(["user", "assistant"]),
+          content: z.string().max(1000000),
+          at: z.string().datetime(),
+          references: z.array(referenceSchema).optional(),
+        })
+        .strict(),
+    )
+    .max(200),
+  error: z.string().max(2000).nullable(),
+});
 const scopeSchema = z
   .object({ vaultPath: z.string().max(4096), assignmentId: z.string().uuid() })
   .strict();
@@ -164,7 +167,7 @@ class EntityAgentService {
     registry,
     getVault,
     identityFactory = createIdentityRuntime,
-    readEntity = readWorldViewChip,
+    readEntity = entityReadWorldViewRecord,
   }) {
     Object.assign(this, {
       agents,
@@ -185,13 +188,13 @@ class EntityAgentService {
 
   /** Returns an internal World metadata path. All caller-controlled path segments are schema-validated UUIDs. */
   directory(root) {
-    return path.join(root, ".wonnyy", "worldview", "agents");
+    return memoryPath(root, "worldview", "agents");
   }
 
   /** Rejects linked metadata ancestors before reading, keeping assignment/session reads inside the selected Universe. */
   async checkPath(root, ...parts) {
     let current = root;
-    for (const part of [".wonnyy", "worldview", "agents", ...parts]) {
+    for (const part of [MEMORY_DIRECTORY, "worldview", "agents", ...parts]) {
       current = path.join(current, part);
       await rejectSymlink(current);
     }
@@ -413,7 +416,10 @@ class EntityAgentService {
   async context(root, binding) {
     const { assignment, agent, entity } = binding;
     const runtime = this.runtime(root, assignment);
-    const identity = await runtime.getIdentity({ root, entityId: assignment.entityId });
+    const identity = await runtime.getIdentity({
+      root,
+      entityId: assignment.entityId,
+    });
     const connected = connectedNodes(agent, "Knowledge").length > 0;
     return {
       jurisdiction: await jurisdiction(root, binding),
@@ -427,7 +433,9 @@ class EntityAgentService {
       identityVersion: identity.manifest?.identityVersion ?? null,
       knowledge: identity.manifest?.knowledge ?? null,
       referenceOnlyCount:
-        identity.manifest?.sources.filter((source) => source.status === "reference-only").length ?? 0,
+        identity.manifest?.sources.filter(
+          (source) => source.status === "reference-only",
+        ).length ?? 0,
       knowledgeAccess: {
         connected,
         reason: connected
@@ -502,9 +510,12 @@ class EntityAgentService {
         try {
           const current = await this.binding(root, binding.assignment.id);
           if (
-            current.agent.construction.activeRevision !== binding.agent.construction.activeRevision ||
-            JSON.stringify(current.assignment) !== JSON.stringify(binding.assignment)
-          ) throw new Error("Agent graph changed during tool routing.");
+            current.agent.construction.activeRevision !==
+              binding.agent.construction.activeRevision ||
+            JSON.stringify(current.assignment) !==
+              JSON.stringify(binding.assignment)
+          )
+            throw new Error("Agent graph changed during tool routing.");
           if (action.action === "connectors.list")
             return {
               status: "succeeded",
@@ -512,13 +523,28 @@ class EntityAgentService {
               authority: "relationship-metadata-only",
             };
           if (!context.knowledgeAccess.connected)
-            throw new ModelRuntimeError("MODEL_INVALID_REQUEST", context.knowledgeAccess.reason, { toolError: "KNOWLEDGE_NODE_REQUIRED" });
+            throw new ModelRuntimeError(
+              "MODEL_INVALID_REQUEST",
+              context.knowledgeAccess.reason,
+              { toolError: "KNOWLEDGE_NODE_REQUIRED" },
+            );
           if (!action.action.startsWith("knowledge."))
-            throw new ModelRuntimeError("CAPABILITY_NOT_AUTHORIZED", "Delegation is available only to the Universe coordinator.");
+            throw new ModelRuntimeError(
+              "CAPABILITY_NOT_AUTHORIZED",
+              "Delegation is available only to the Universe coordinator.",
+            );
           const runtime = this.runtime(root, binding.assignment);
-          const scope = { root, entityId: binding.assignment.entityId, version: context.identityVersion };
+          const scope = {
+            root,
+            entityId: binding.assignment.entityId,
+            version: context.identityVersion,
+          };
           if (action.action === "knowledge.listTopics") {
-            const page = await runtime.listTopics({ ...scope, offset: action.offset, limit: action.limit });
+            const page = await runtime.listTopics({
+              ...scope,
+              offset: action.offset,
+              limit: action.limit,
+            });
             for (const topic of page.items) {
               const chunk = topic.chunks[0];
               if (chunk && !known.has(chunk.chunkId)) {
@@ -528,9 +554,23 @@ class EntityAgentService {
             }
             return { status: "succeeded", tool: action.action, ...page };
           }
-          const page = action.action === "knowledge.getChunk"
-            ? { items: [await runtime.getChunk({ ...scope, chunkId: action.chunkId })], nextOffset: null }
-            : await runtime.searchChunks({ ...scope, query: action.query, offset: action.offset, limit: action.limit ?? 5 });
+          const page =
+            action.action === "knowledge.getChunk"
+              ? {
+                  items: [
+                    await runtime.getChunk({
+                      ...scope,
+                      chunkId: action.chunkId,
+                    }),
+                  ],
+                  nextOffset: null,
+                }
+              : await runtime.searchChunks({
+                  ...scope,
+                  query: action.query,
+                  offset: action.offset,
+                  limit: action.limit ?? 5,
+                });
           const items = [];
           for (const chunk of page.items) {
             if (chunk.tokenEstimate > remaining) continue;
@@ -541,12 +581,24 @@ class EntityAgentService {
               references.push(evidenceReference(chunk));
             }
           }
-          return { ...page, items, status: "succeeded", tool: action.action, omittedChunks: page.items.length - items.length };
+          return {
+            ...page,
+            items,
+            status: "succeeded",
+            tool: action.action,
+            omittedChunks: page.items.length - items.length,
+          };
         } catch (error) {
           return {
             status: "failed",
             tool: action.action,
-            error: { code: error.code ?? "TOOL_FAILED", message: error instanceof ModelRuntimeError ? error.message : "The requested tool could not be completed." },
+            error: {
+              code: error.code ?? "TOOL_FAILED",
+              message:
+                error instanceof ModelRuntimeError
+                  ? error.message
+                  : "The requested tool could not be completed.",
+            },
           };
         }
       },
@@ -758,7 +810,6 @@ class EntityAgentService {
       // Stage 6: perform optional inference.
       let record;
       await runAssignedTurn({
-        telemetryRoot: root,
         provider: this.registry.providerFor(settings.providerId),
         settings,
         question: input.message,
@@ -770,7 +821,7 @@ class EntityAgentService {
         conversationId: binding.assignment.id,
         identity: { id: context.identityVersion ?? binding.assignment.id },
         signal,
-      // The model receives only scoped Entity and knowledge metadata.
+        // The model receives only scoped Entity and knowledge metadata.
         entityContext: {
           ...context,
           dispatch: {
@@ -847,8 +898,6 @@ class EntityAgentService {
       })),
     };
   }
-
-
 }
 
 module.exports = { EntityAgentService, connectedNodes };

@@ -3,7 +3,8 @@ const path = require("node:path");
 const yaml = require("js-yaml");
 const { createHash } = require("node:crypto");
 const { rejectSymlink } = require("../../core/persistence/json-store.cjs");
-const { readWorldViewChip } = require("../entity/worldview-store.cjs");
+const { MEMORY_DIRECTORY } = require("../../core/persistence/vault-paths.cjs");
+const { entityReadWorldViewRecord } = require("../entity/worldview-store.cjs");
 const { parseKnowledgeIndex } = require("../indexing/knowledge-index.cjs");
 
 /** Resolves an entity-specific companion document inside the existing protected metadata namespace. */
@@ -11,7 +12,7 @@ async function knowledgePath(rootPath, id) {
   if (typeof id !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(id))
     throw new Error("Invalid entity ID.");
   let directory = await fs.realpath(rootPath);
-  for (const part of [".wonnyy", "worldview", "knowledge"]) {
+  for (const part of [MEMORY_DIRECTORY, "worldview", "knowledge"]) {
     directory = path.join(directory, part);
     await rejectSymlink(directory);
   }
@@ -81,7 +82,7 @@ async function readRecord(rootPath, id) {
 /** Authorizes legacy or grouped applied references against current assignments for preview/locating. Broken references throw. */
 async function resolveKnowledgeSource(rootPath, id, sourceId) {
   const record = await readRecord(rootPath, id);
-  const chip = await readWorldViewChip(rootPath, id);
+  const chip = await entityReadWorldViewRecord(rootPath, id);
   if (
     typeof sourceId !== "string" ||
     !record.menus.some((menu) =>

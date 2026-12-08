@@ -9,26 +9,26 @@ import type {
 } from "../../types/worldview";
 import {
   DEFAULT_KNOWLEDGE_MENUS,
-  type WorldViewChip,
-} from "../worldview/chips";
+  type WorldViewEntity,
+} from "../worldview/entities";
 import { chipTextColor } from "../worldview/chip-colors";
 import {
   flushWorldViewWrites,
   requireWorldViewBridge,
-} from "../worldview/chip-session";
+} from "../worldview/entity-session";
 import { SourcePreview } from "./source-preview";
 import { ImageCarousel } from "./image-carousel";
 import { useConfirmation } from "../dialogs/use-confirmation";
 
 /** Presents entity identity, section navigation and source/carousel content in the floating Knowledge Card workspace. */
 export function KnowledgeWorkspace({
-  chip,
+  entity,
   vaultPath,
   disabled,
   onDirtyChange,
   onBusyChange,
 }: Readonly<{
-  chip: WorldViewChip;
+  entity: WorldViewEntity;
   vaultPath: string | null;
   disabled: boolean;
   onDirtyChange: (dirty: boolean) => void;
@@ -49,7 +49,7 @@ export function KnowledgeWorkspace({
   const dirty = index !== null && draft !== index.draft;
   const unavailable = disabled || busy || loading || !index;
   const generated = index?.menus ?? [];
-  const legacy = (chip.knowledgeMenus ?? DEFAULT_KNOWLEDGE_MENUS).filter(
+  const legacy = (entity.knowledgeMenus ?? DEFAULT_KNOWLEDGE_MENUS).filter(
     (menu) => menu.id !== "overview" || index?.applied === null,
   );
   const allMenus = [...generated, ...legacy];
@@ -72,7 +72,7 @@ export function KnowledgeWorkspace({
           const value =
             await requireWorldViewBridge().request<KnowledgeIndexState>(
               "knowledge-load",
-              { vaultPath, id: chip.id },
+              { vaultPath, id: entity.id },
             );
           if (!cancelled) {
             setIndex(value);
@@ -94,7 +94,7 @@ export function KnowledgeWorkspace({
         cancelled = true;
       };
     },
-    [vaultPath, chip.id, reload],
+    [vaultPath, entity.id, reload],
   );
 
   /** Keeps the floating-window close guard and busy indicator synchronized with the explicit draft editor. */
@@ -116,7 +116,7 @@ export function KnowledgeWorkspace({
       await flushWorldViewWrites();
       const request = {
         vaultPath,
-        id: chip.id,
+        id: entity.id,
         draft,
         revision: index.revision,
       };
@@ -208,9 +208,7 @@ export function KnowledgeWorkspace({
                   type="button"
                   className="knowledge-menu-title knowledge-indexed-menu"
                   aria-current={
-                    !editing && active?.id === menu.id
-                      ? "page"
-                      : undefined
+                    !editing && active?.id === menu.id ? "page" : undefined
                   }
                   onClick={() => {
                     setSelected(menu.id);
@@ -237,9 +235,7 @@ export function KnowledgeWorkspace({
                     type="button"
                     className="knowledge-menu-title"
                     aria-current={
-                      !editing && active?.id === menu.id
-                        ? "page"
-                        : undefined
+                      !editing && active?.id === menu.id ? "page" : undefined
                     }
                     onClick={() => {
                       setSelected(menu.id);
@@ -258,28 +254,28 @@ export function KnowledgeWorkspace({
       </aside>
       <article className="knowledge-card-main">
         <header className="knowledge-entity-header">
-          {chip.iconImage ? (
-            <img src={chip.iconImage} alt="" width={72} height={72} />
+          {entity.iconImage ? (
+            <img src={entity.iconImage} alt="" width={72} height={72} />
           ) : (
             <span
               className="entity-monogram"
               style={{
-                backgroundColor: chip.color,
-                color: chipTextColor(chip.color),
+                backgroundColor: entity.color,
+                color: chipTextColor(entity.color),
               }}
             >
-              {chip.name.charAt(0)}
+              {entity.name.charAt(0)}
             </span>
           )}
           <div>
-            <h1>{chip.name}</h1>
+            <h1>{entity.name}</h1>
             <div className="knowledge-entity-tags">
-              {chip.category && (
+              {entity.category && (
                 <span className="knowledge-entity-category">
-                  {chip.category}
+                  {entity.category}
                 </span>
               )}
-              {chip.tags.map(
+              {entity.tags.map(
                 /** Displays user-assigned tags without shortening their text. */ (
                   tag,
                 ) => (
@@ -312,8 +308,8 @@ export function KnowledgeWorkspace({
               <h2>Write Index</h2>
               <p>
                 Use # Menu title and source: followed by an assigned source ID.
-                Group images with Carousel = [ source lines ] followed
-                by .view(carousel) or .view(timeline), using a separate line for
+                Group images with Carousel = [ source lines ] followed by
+                .view(carousel) or .view(timeline), using a separate line for
                 each source.
               </p>
               <label>
@@ -383,9 +379,9 @@ export function KnowledgeWorkspace({
               )}
               <details>
                 <summary>Assigned source IDs</summary>
-                {chip.sources?.length ? (
+                {entity.sources?.length ? (
                   <ul className="knowledge-source-ids">
-                    {chip.sources.map((source) => (
+                    {entity.sources.map((source) => (
                       <li key={source.sourceId}>
                         <code>{source.sourceId}</code>
                         <small>
@@ -424,10 +420,10 @@ export function KnowledgeWorkspace({
                   ) => (
                     <ImageCarousel
                       key={`${activeGenerated.id}:${group.id}`}
-                      entityId={chip.id}
+                      entityId={entity.id}
                       vaultPath={vaultPath}
                       group={group}
-                      sources={chip.sources ?? []}
+                      sources={entity.sources ?? []}
                       index={index!}
                       onIndexChange={setIndex}
                     />
@@ -447,18 +443,19 @@ export function KnowledgeWorkspace({
                         aria-pressed={currentSource === id}
                         onClick={() => setSourceId(id)}
                       >
-                        {chip.sources?.find((source) => source.sourceId === id)
-                          ?.filename ?? id}
+                        {entity.sources?.find(
+                          (source) => source.sourceId === id,
+                        )?.filename ?? id}
                       </button>
                     ))}
                   </div>
                   {currentSource && vaultPath && (
                     <SourcePreview
                       key={`${activeGenerated.id}:${currentSource}`}
-                      entityId={chip.id}
+                      entityId={entity.id}
                       vaultPath={vaultPath}
                       sourceId={currentSource}
-                      assigned={chip.sources?.find(
+                      assigned={entity.sources?.find(
                         (source) => source.sourceId === currentSource,
                       )}
                     />

@@ -41,8 +41,8 @@ test("Entity-only edits preserve WorldView placement, edges and legacy companion
   const world = new WorldViewService({ authorization: () => true });
   await assert.rejects(entity.load(context, "a"), { code: "ENOENT" });
   assert.deepEqual(await fs.readdir(root), []);
-  await world.saveChip(context, chip("a"));
-  await world.saveChip(context, chip("b"));
+  await world.entitySaveWorldView(context, chip("a"));
+  await world.entitySaveWorldView(context, chip("b"));
   const edge = {
     id: "ab",
     sourceEntityId: "a",
@@ -54,7 +54,7 @@ test("Entity-only edits preserve WorldView placement, edges and legacy companion
     direction: "directed",
   };
   await world.createConnection(context, edge);
-  const file = path.join(root, ".wonnyy", "worldview", "entities", "a.md");
+  const file = path.join(root, ".orb", "worldview", "entities", "a.md");
   const record = legacy.parseEntityIndex(await fs.readFile(file, "utf8"), "a");
   record.metadata.custom = { revision: 7 };
   record.metadata.position.layer = 9;
@@ -96,7 +96,7 @@ test("Entity-only edits preserve WorldView placement, edges and legacy companion
   assert.deepEqual(saved.metadata.sources[0].extension_property, ["keep"]);
   const state = await world.load(context);
   assert.deepEqual(state.connectors, [edge]);
-  await world.saveChip(context, {
+  await world.entitySaveWorldView(context, {
     ...state.chips.find((item) => item.id === "a"),
     position: { x: 100, y: -10 },
   });
@@ -118,20 +118,20 @@ test("Entity-only edits preserve WorldView placement, edges and legacy companion
   });
   assert.deepEqual(
     await fs
-      .readdir(path.join(root, ".wonnyy", "worldview"))
+      .readdir(path.join(root, ".orb", "worldview"))
       .then((names) => names.sort()),
     ["connectors", "entities"],
   );
-  assert.deepEqual((await fs.readdir(root)).sort(), [".wonnyy", "report.md"]);
+  assert.deepEqual((await fs.readdir(root)).sort(), [".orb", "report.md"]);
 });
 
 /** Ensures revocation during a queued mutation or an invalid batch leaves even the original bytes unchanged. */
 test("Entity writes recheck admission before persistence and require trusted Vault validation", async (t) => {
   const context = await fixture(t);
   const { root } = context;
-  await legacy.saveWorldViewChip(root, chip("a"));
+  await legacy.entitySaveWorldViewRecord(root, chip("a"));
   await fs.writeFile(path.join(root, "ok.md"), "original");
-  const file = path.join(root, ".wonnyy", "worldview", "entities", "a.md");
+  const file = path.join(root, ".orb", "worldview", "entities", "a.md");
   const original = await fs.readFile(file, "utf8");
   let calls = 0;
   const revoked = new EntityService({ authorization: () => ++calls === 1 });
@@ -155,7 +155,7 @@ test("Entity writes recheck admission before persistence and require trusted Vau
 /** Checks captured-root rejection and the current assignment DTO through the production operation table. */
 test("guarded source IPC retains the chip DTO and only detaches an association", async (t) => {
   const { root } = await fixture(t);
-  await legacy.saveWorldViewChip(root, chip("a"));
+  await legacy.entitySaveWorldViewRecord(root, chip("a"));
   await fs.writeFile(path.join(root, "doc.md"), "original");
   const handlers = new Map();
   registerWorldViewIpc(
@@ -195,8 +195,8 @@ test("guarded source IPC retains the chip DTO and only detaches an association",
 /** Simulates an out-of-process writer between the queued read and atomic replacement. */
 test("Entity metadata patch detects an external edit and preserves the other writer's bytes", async (t) => {
   const { root } = await fixture(t);
-  await legacy.saveWorldViewChip(root, chip("a"));
-  const file = path.join(root, ".wonnyy", "worldview", "entities", "a.md");
+  await legacy.entitySaveWorldViewRecord(root, chip("a"));
+  const file = path.join(root, ".orb", "worldview", "entities", "a.md");
   const edited = (await fs.readFile(file, "utf8")) + "\nExternal note.\n";
   let admissions = 0;
   const service = new EntityService({

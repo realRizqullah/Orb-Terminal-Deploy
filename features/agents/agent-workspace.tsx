@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import {
   useEffect,
   useRef,
@@ -14,7 +14,7 @@ import { AddAgentDialog } from "./add-agent-dialog";
 import { useChatRuntime } from "../chat/use-chat-runtime";
 import { createPortal } from "react-dom";
 import { ChatMarkdown } from "../chat/chat-markdown";
-import { requireWorldViewBridge } from "../worldview/chip-session";
+import { requireWorldViewBridge } from "../worldview/entity-session";
 import type { WorldViewState } from "../../types/worldview";
 import type {
   AgentAssignment,
@@ -56,14 +56,8 @@ function Icon({ kind }: { kind: string }) {
 /** Renders the Universe coordinator and persisted history. Inspection sends new requests through the Gateway; original worker transcripts and the advanced workspace retain their stores. */
 export function AgentWorkspace(props: Props) {
   const { chat: agentChat, vaultPath } = props;
-  const gatewayScope = useRef({
-    activeStationIds: [] as string[],
-    matchMode: "any" as const,
-  }).current;
   const gatewayChat = useChatRuntime({
     vaultPath,
-    contextKey: "universe-gateway",
-    scope: gatewayScope,
     gateway: true,
   });
   const [legacyMode, setLegacyMode] = useState(false);
@@ -194,11 +188,13 @@ export function AgentWorkspace(props: Props) {
     setRankedEntities(
       (world?.chips ?? [])
         .filter(
-          (chip) =>
-            chip.name.toLocaleLowerCase().includes(normalized) ||
-            chip.tags.some((tag) => tag.toLocaleLowerCase().includes(normalized)),
+          (entity) =>
+            entity.name.toLocaleLowerCase().includes(normalized) ||
+            entity.tags.some((tag) =>
+              tag.toLocaleLowerCase().includes(normalized),
+            ),
         )
-        .map((chip) => chip.id),
+        .map((entity) => entity.id),
     );
   }, [agentQuery, world]);
   useEffect(() => {
@@ -379,7 +375,7 @@ export function AgentWorkspace(props: Props) {
     setLegacyMode(false);
     setInspected(null);
     void perform(async () => {
-      await gatewayChat.createChat("", crypto.randomUUID());
+      await gatewayChat.createChat(crypto.randomUUID());
     });
   }
   if (advanced)
@@ -472,7 +468,9 @@ export function AgentWorkspace(props: Props) {
               const agent =
                   agentChat.agents.find((a) => a.id === assignment.agentId) ??
                   null,
-                entity = world?.chips.find((e) => e.id === assignment.entityId);
+                entity = (world?.entities ?? world?.chips)?.find(
+                  (e) => e.id === assignment.entityId,
+                );
               return (
                 <div className="gateway-deletable-row" key={assignment.id}>
                   <button
@@ -921,7 +919,7 @@ export function AgentWorkspace(props: Props) {
                       <p>
                         {selected
                           ? `${selected.context.entity.name} · Identity ${selected.context.identityStatus} · ${selected.context.knowledge?.chunkCount ?? 0} indexed chunks`
-                          : "Active Universe: browse entities and documents, find assigned specialists by tag, and ask them for information. No Context Box is required. Source documents remain unchanged."}
+                          : "Active Universe: browse entities and documents, find assigned specialists by tag, and ask them for information. Source documents remain unchanged."}
                       </p>
                     </>
                   )}

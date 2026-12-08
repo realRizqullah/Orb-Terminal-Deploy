@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
-const { saveWorldViewChip } = require("./worldview-store.cjs");
+const { entitySaveWorldViewRecord } = require("./worldview-store.cjs");
 const {
   createConnector,
   updateConnector,
@@ -17,7 +17,7 @@ test("one semantic input/output pair supports unlimited independent relationship
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "orbistry-connectors-"));
   try {
     for (const id of ["a", "b"])
-      await saveWorldViewChip(root, {
+      await entitySaveWorldViewRecord(root, {
         id,
         name: id,
         icon: "",
@@ -26,7 +26,7 @@ test("one semantic input/output pair supports unlimited independent relationship
         position: { x: 0, y: 0 },
       });
     const originalEntity = await fs.readFile(
-      path.join(root, ".wonnyy/worldview/entities/a.md"),
+      path.join(root, ".orb/worldview/entities/a.md"),
       "utf8",
     );
     const connectors = Array.from({ length: 116 }, (_, index) => ({
@@ -92,12 +92,12 @@ test("one semantic input/output pair supports unlimited independent relationship
     await assert.rejects(deleteConnector(root, "../outside"));
     assert.equal(
       await fs.readFile(
-        path.join(root, ".wonnyy/worldview/entities/a.md"),
+        path.join(root, ".orb/worldview/entities/a.md"),
         "utf8",
       ),
       originalEntity,
     );
-    const directory = path.join(root, ".wonnyy/worldview/connectors");
+    const directory = path.join(root, ".orb/worldview/connectors");
     await fs.writeFile(path.join(directory, "broken.json"), "broken");
     const loaded = await loadConnectors(root);
     assert.equal(loaded.issues.length, 1);
@@ -181,7 +181,7 @@ test("one semantic input/output pair supports unlimited independent relationship
     );
     assert.equal(
       await fs.readFile(
-        path.join(root, ".wonnyy/worldview/entities/a.md"),
+        path.join(root, ".orb/worldview/entities/a.md"),
         "utf8",
       ),
       originalEntity,
@@ -205,7 +205,7 @@ test("legacy compass anchors migrate to canonical semantic ports when loaded", a
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "orbistry-connectors-"));
   try {
     for (const id of ["a", "b"])
-      await saveWorldViewChip(root, {
+      await entitySaveWorldViewRecord(root, {
         id,
         name: id,
         icon: "",
@@ -213,7 +213,7 @@ test("legacy compass anchors migrate to canonical semantic ports when loaded", a
         tags: [],
         position: { x: 0, y: 0 },
       });
-    const directory = path.join(root, ".wonnyy", "worldview", "connectors");
+    const directory = path.join(root, ".orb", "worldview", "connectors");
     await fs.mkdir(directory, { recursive: true });
     const anchors = ["north", "east", "south", "west"];
     for (const sourcePortId of anchors)

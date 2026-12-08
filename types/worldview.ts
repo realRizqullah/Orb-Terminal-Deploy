@@ -1,4 +1,4 @@
-import type { WorldViewChip } from "../features/worldview/chips";
+import type { WorldViewEntity } from "../features/worldview/entities";
 import type { WorldConnector } from "../features/worldview/connectors";
 
 export type WorldViewSource = Readonly<{
@@ -15,7 +15,9 @@ export type WorldViewSource = Readonly<{
 export type WorldViewState = Readonly<{
   rootPath: string;
   indexDirectory: string;
-  chips: WorldViewChip[];
+  entities: WorldViewEntity[];
+  /** Legacy compatibility snapshot; use entities for new integrations. */
+  chips?: WorldViewEntity[];
   connectors?: WorldConnector[];
   issues: { index: string; message: string }[];
 }>;
@@ -58,7 +60,9 @@ export type WorldViewOperation =
   | "reveal";
 export type WorldViewRequest = {
   vaultPath: string;
-  chip?: WorldViewChip;
+  entity?: WorldViewEntity;
+  /** Legacy compatibility field; use entity for new integrations. */
+  chip?: WorldViewEntity;
   connector?: WorldConnector;
   previousConnector?: WorldConnector;
   id?: string;

@@ -7,6 +7,7 @@ const {
   rejectSymlink,
   writeTextAtomic,
 } = require("../../core/persistence/json-store.cjs");
+const { MEMORY_DIRECTORY } = require("../../core/persistence/vault-paths.cjs");
 const { statVaultSource } = require("../universe/vault-service.cjs");
 
 const {
@@ -35,7 +36,7 @@ const columns = {
 async function indexDirectory(rootPath) {
   const root = await fs.realpath(rootPath);
   let directory = root;
-  for (const part of [".wonnyy", "worldview", "entities"]) {
+  for (const part of [MEMORY_DIRECTORY, "worldview", "entities"]) {
     directory = path.join(directory, part);
     await rejectSymlink(directory);
   }
@@ -43,13 +44,13 @@ async function indexDirectory(rootPath) {
 }
 
 /** Validates renderer-owned fields while excluding transient source statuses and server-owned associations. */
-function validateChip(chip) {
+function validateEntityRecord(entity) {
   try {
-    const entity = new Entity({ key: chip?.id, metadata: chip });
+    const value = new Entity({ key: entity?.id, metadata: entity });
     return {
-      id: entity.key,
-      ...entity.getSnapshot().metadata,
-      position: placementSchema.parse(chip.position),
+      id: value.key,
+      ...value.getSnapshot().metadata,
+      position: placementSchema.parse(entity.position),
     };
   } catch (error) {
     if (error instanceof z.ZodError)
@@ -81,7 +82,7 @@ function parseEntityIndex(text, expectedId) {
       );
     seen.add(item.source_id);
   }
-  const chip = validateChip({
+  const entity = validateEntityRecord({
     id: metadata.entity_id,
     name: metadata.name,
     icon: metadata.icon ?? "",
@@ -98,8 +99,8 @@ function parseEntityIndex(text, expectedId) {
     metadata,
     body: match[2],
     original: text,
-    chip: {
-      ...chip,
+    entity: {
+      ...entity,
       createdAt:
         typeof metadata.created_at === "string"
           ? metadata.created_at
@@ -172,12 +173,12 @@ async function resolveSources(rootPath, recorded) {
   return sources;
 }
 
-/** Returns a renderable chip reconstructed from its Markdown record and current authoritative byte metadata. */
+/** Returns a renderable Entity reconstructed from its Markdown record and authoritative byte metadata. */
 async function resolveRecord(rootPath, record) {
   return {
-    ...record.chip,
+    ...record.entity,
     sources: await resolveSources(rootPath, record.metadata.sources),
-    indexRef: `.wonnyy/worldview/entities/${record.chip.id}.md`,
+    indexRef: `${MEMORY_DIRECTORY}/worldview/entities/${record.entity.id}.md`,
   };
 }
 
@@ -189,10 +190,16 @@ async function loadWorldView(rootPath, { metadataOnly = false } = {}) {
     entries = await fs.readdir(directory, { withFileTypes: true });
   } catch (error) {
     if (error.code === "ENOENT")
-      return { rootPath, indexDirectory: directory, chips: [], issues: [] };
+      return {
+        rootPath,
+        indexDirectory: directory,
+        entities: [],
+        chips: [],
+        issues: [],
+      };
     throw error;
   }
-  const chips = [];
+  const entities = [];
   const issues = [];
   for (const entry of entries.sort(
     /** Sorts metadata filenames for deterministic restoration. */ function compareFiles(
@@ -207,14 +214,14 @@ async function loadWorldView(rootPath, { metadataOnly = false } = {}) {
       if (!entry.isFile() || entry.isSymbolicLink())
         throw new Error("Linked or non-file entity indexes are not supported.");
       const record = await readRecord(rootPath, entry.name.slice(0, -3));
-      chips.push(
-        metadataOnly ? record.chip : await resolveRecord(rootPath, record),
+      entities.push(
+        metadataOnly ? record.entity : await resolveRecord(rootPath, record),
       );
     } catch (error) {
       issues.push({ index: entry.name, message: error.message });
     }
   }
-  chips.sort(
+  entities.sort(
     /** Restores creation order independently of UUID filenames. */ function compareCreation(
       a,
       b,
@@ -225,7 +232,13 @@ async function loadWorldView(rootPath, { metadataOnly = false } = {}) {
       );
     },
   );
-  return { rootPath, indexDirectory: directory, chips, issues };
+  return {
+    rootPath,
+    indexDirectory: directory,
+    entities,
+    chips: entities,
+    issues,
+  };
 }
 
 /** Serializes mutations per real Universe root; failed operations do not poison subsequent writes. */
@@ -235,37 +248,37 @@ async function mutate(rootPath, operation) {
   return queues.get(root)(operation);
 }
 
-/** Saves chip appearance and menu configuration while preserving source associations, unknown YAML, and body text. */
-async function saveWorldViewChip(rootPath, input) {
-  const chip = validateChip(input);
-  return mutate(rootPath, async function saveChipRecord() {
-    const old = await readRecord(rootPath, chip.id, true);
+/** Saves Entity appearance and menu configuration while preserving source associations, unknown YAML, and body text. */
+async function entitySaveWorldViewRecord(rootPath, input) {
+  const entity = validateEntityRecord(input);
+  return mutate(rootPath, async function entitySaveWorldViewRecord() {
+    const old = await readRecord(rootPath, entity.id, true);
     const record = old ?? {
       original: null,
-      metadata: { schema_version: 1, entity_id: chip.id, sources: [] },
+      metadata: { schema_version: 1, entity_id: entity.id, sources: [] },
       body: "# Entity Source Index\n\nSource metadata and associations only. No file content parsing has been performed.\n",
     };
     Object.assign(record.metadata, {
       created_at: record.metadata.created_at ?? new Date().toISOString(),
-      name: chip.name,
-      icon: chip.icon,
-      icon_image: chip.iconImage ?? null,
-      color: chip.color,
-      category: chip.category ?? null,
-      tags: chip.tags,
-      knowledge_menus: chip.knowledgeMenus ??
+      name: entity.name,
+      icon: entity.icon,
+      icon_image: entity.iconImage ?? null,
+      color: entity.color,
+      category: entity.category ?? null,
+      tags: entity.tags,
+      knowledge_menus: entity.knowledgeMenus ??
         record.metadata.knowledge_menus ?? [
           { id: "overview", title: "Overview" },
         ],
-      position: { ...record.metadata.position, ...chip.position },
+      position: { ...record.metadata.position, ...entity.position },
     });
-    record.chip = {
-      ...chip,
+    record.entity = {
+      ...entity,
       knowledgeMenus: record.metadata.knowledge_menus,
       createdAt: record.metadata.created_at,
     };
     await writeTextAtomic(
-      path.join(await indexDirectory(rootPath), `${chip.id}.md`),
+      path.join(await indexDirectory(rootPath), `${entity.id}.md`),
       serializeEntityIndex(record),
       record.original,
     );
@@ -362,7 +375,7 @@ async function unassignWorldViewFile(rootPath, id, sourceId, beforeWrite) {
 }
 
 /** Deletes only a validated entity index following user confirmation; no source file is removed. */
-async function deleteWorldViewChip(rootPath, id) {
+async function entityDeleteWorldViewRecord(rootPath, id) {
   idSchema.parse(id);
   return mutate(rootPath, async function deleteIndex() {
     const record = await readRecord(rootPath, id, true);
@@ -376,9 +389,9 @@ async function deleteWorldViewChip(rootPath, id) {
 /** Projects one schema-v1 record into Entity-owned state without resolving a source or opening a companion. */
 function entityFromRecord(record) {
   return new Entity({
-    key: record.chip.id,
-    createdAt: record.chip.createdAt,
-    metadata: record.chip,
+    key: record.entity.id,
+    createdAt: record.entity.createdAt,
+    metadata: record.entity,
     sourceReferences: record.metadata.sources,
   });
 }
@@ -417,17 +430,20 @@ module.exports = {
   readEntitySnapshot,
   patchEntityMetadata,
   withWorldViewMutation: mutate,
-  readWorldViewChip,
+  entityReadWorldViewRecord,
+  readWorldViewChip: entityReadWorldViewRecord,
   loadWorldView,
-  saveWorldViewChip,
+  entitySaveWorldViewRecord,
+  saveWorldViewChip: entitySaveWorldViewRecord,
   assignWorldViewFiles,
   unassignWorldViewFile,
-  deleteWorldViewChip,
+  entityDeleteWorldViewRecord,
+  deleteWorldViewChip: entityDeleteWorldViewRecord,
   parseEntityIndex,
   serializeEntityIndex,
 };
 
 /** Reads one existing entity and current assignment metadata for guarded Knowledge Card operations. */
-async function readWorldViewChip(rootPath, id) {
+async function entityReadWorldViewRecord(rootPath, id) {
   return resolveRecord(rootPath, await readRecord(rootPath, id));
 }

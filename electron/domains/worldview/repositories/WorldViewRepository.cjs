@@ -3,23 +3,30 @@ const connections = require("./legacy-connection-store.cjs");
 const { WorldView } = require("../model/WorldView.cjs");
 const { Connection } = require("../model/Connection.cjs");
 
-/** Adapts the existing combined Entity/layout and connection storage; creates no new files or persisted revision scheme. */
+/**
+ * Adapts the existing Entity/layout and connection stores.
+ * Imported by WorldViewService.cjs and re-exported from ../index.cjs.
+ */
 class WorldViewRepository {
-  /** Allows existing storage adapters to be injected for isolated tests; no reads occur during construction. */
+  /** Stores the adapters; WorldViewService.cjs constructs the default instance, while tests may inject substitutes. */
   constructor({ entityStore = entities, connectionStore = connections } = {}) {
     this.entities = entityStore;
     this.connections = connectionStore;
   }
-  /** Loads the compatible UI DTO and a metadata-free aggregate. Legacy dangling records stay in the DTO, outside the valid aggregate. */
+
+  /** Loads the UI DTO and aggregate; dangling links stay in the DTO but not the aggregate. Used by WorldViewService.load, removeEntity, updateConnection, and listDirectConnections. */
   async read(root, { metadataOnly = false } = {}) {
     const state = await this.entities.loadWorldView(root, { metadataOnly });
     const relationships = await this.connections.loadConnectors(root);
-    const ids = new Set(state.chips.map((chip) => chip.id));
+
+    const entities = state.entities ?? state.chips;
+    const ids = new Set(entities.map((entity) => entity.id));
+
     const world = new WorldView({
       id: "default",
-      memberships: state.chips.map((chip) => ({
-        entityId: chip.id,
-        position: chip.position,
+      memberships: entities.map((entity) => ({
+        entityId: entity.id,
+        position: entity.position,
       })),
       connections: relationships.connectors
         .filter(
@@ -37,46 +44,62 @@ class WorldViewRepository {
       },
     };
   }
-  /** Builds a small placement-only aggregate for affected endpoints; avoids loading the full map on each connection mutation. */
+
+  /** Reads only endpoint placements to validate a new link. Used by WorldViewService.createConnection. */
   async endpointWorld(root, entityIds) {
     const memberships = [];
     for (const entityId of new Set(entityIds)) {
-      const entity = await this.entities.readWorldViewChip(root, entityId);
+      const entity = await this.entities.entityReadWorldViewRecord(
+        root,
+        entityId,
+      );
       memberships.push({ entityId: entity.id, position: entity.position });
     }
     return new WorldView({ id: "default", memberships });
   }
-  /** Saves through the existing serialized, compare-before-write Entity adapter, preserving unknown YAML, sources and body. */
-  saveChip(root, chip) {
-    return this.entities.saveWorldViewChip(root, chip);
+
+  /** Persists an Entity record through the existing serialized adapter. Used by WorldViewService.entitySaveWorldView. */
+  saveEntity(root, entity) {
+    return this.entities.entitySaveWorldViewRecord(root, entity);
   }
-  /** Preserves legacy deletion: removes the Entity index, not sources or historical connection records. */
-  deleteChip(root, id) {
-    return this.entities.deleteWorldViewChip(root, id);
+
+  /** Removes the Entity index without deleting sources or connection history. Used by WorldViewService.removeEntity. */
+  deleteEntity(root, id) {
+    return this.entities.entityDeleteWorldViewRecord(root, id);
   }
-  /** Uses the original queued creation/idempotency and live endpoint checks, closing read-to-write races. */
+
+  /** Creates a link through the queued store, retaining idempotency and live endpoint checks. Used by WorldViewService.createConnection. */
   createConnection(root, record) {
     return this.connections.createConnector(root, record);
   }
-  /** Retains the original expected-record CAS and immutable endpoint checks inside the shared root queue. */
+
+  /** Updates a link with the expected-record check and immutable endpoint validation. Used by WorldViewService.updateConnection. */
   updateConnection(root, record, previous) {
     return this.connections.updateConnector(root, record, previous);
   }
-  /** Deletes the exact relationship using the original serialized safe-path boundary. */
+
+  /** Deletes the named link through the serialized store. Used by WorldViewService.disconnect. */
   deleteConnection(root, id) {
     return this.connections.deleteConnector(root, id);
   }
+
   /** Finds persisted connections touching an Entity without relying on the in-memory WorldView aggregate. */
   findEntityConnections(root, entityId) {
-    return this.connections.findEntityConnections(root, entityId);
+    const finder =
+      this.connections.entityConnectionFilterForDelete ??
+      this.connections.findEntityConnections;
+    return finder(root, entityId);
   }
-  /** Reads saved endpoint identities for authorization, never accepting ownership claims from a delete payload. Missing/damaged records retain legacy root-authorized cleanup semantics. */
+
+  /** Reads saved endpoint IDs for authorization rather than trusting delete input. Used by WorldViewService.disconnect. */
   async connectionEntities(root, connectionId) {
     const { connectors } = await this.connections.loadConnectors(root);
+
     const record = connectors.find(
       (connection) => connection.id === connectionId,
     );
     return record ? [record.sourceEntityId, record.targetEntityId] : [];
   }
 }
+
 module.exports = { WorldViewRepository };

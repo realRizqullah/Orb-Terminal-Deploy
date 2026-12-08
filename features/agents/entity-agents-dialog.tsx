@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useEffect, useRef, useState } from "react";
 import type { AgentConfig } from "../../types/ai";
 import type {
@@ -6,19 +6,19 @@ import type {
   AssignmentContext,
   EntityAgentState,
 } from "../../types/entity-agents";
-import type { WorldViewChip } from "../worldview/chips";
+import type { WorldViewEntity } from "../worldview/entities";
 import "./entity-agents.css";
 
 /** Manages assignment references and direct per-assignment chat. The existing Workbench is opened by the application shell. */
 export function EntityAgentsDialog({
-  chip,
+  entity,
   vaultPath,
   onClose,
   onChanged,
   onWorkbench,
   onCreateAgent,
 }: {
-  chip: WorldViewChip;
+  entity: WorldViewEntity;
   vaultPath: string;
   onClose: () => void;
   onChanged: (assignments: AgentAssignment[]) => void;
@@ -45,7 +45,7 @@ export function EntityAgentsDialog({
     element.showModal();
     void Promise.all([
       api.listAgents!(),
-      api.listEntityAgents({ vaultPath, entityId: chip.id }),
+      api.listEntityAgents({ vaultPath, entityId: entity.id }),
     ])
       .then(([profiles, records]) => {
         if (alive) {
@@ -65,7 +65,7 @@ export function EntityAgentsDialog({
       if (previous instanceof HTMLElement && previous.isConnected)
         previous.focus({ preventScroll: true });
     };
-  }, [api, chip.id, vaultPath]);
+  }, [api, entity.id, vaultPath]);
 
   /** Serializes user actions and surfaces backend failures, preventing double assignment or overlapping chat requests. */
   async function perform(action: () => Promise<void>) {
@@ -85,18 +85,18 @@ export function EntityAgentsDialog({
     }
   }
 
-  /** Refreshes chip counts and the current manager after an association changes. Definitions and sessions remain referenced by ID. */
+  /** Refreshes entity counts and the current manager after an association changes. Definitions and sessions remain referenced by ID. */
   async function refreshAssignments() {
     const records = await api.listEntityAgents({ vaultPath });
-    setAssignments(records.filter((item) => item.entityId === chip.id));
+    setAssignments(records.filter((item) => item.entityId === entity.id));
     onChanged(records);
   }
 
   /** Passes the stable assignment into the existing editor, allowing the shell to retain entity context through save and close. */
   async function openWorkbench(assignment: AgentAssignment) {
     await onWorkbench(assignment.agentId, {
-      id: chip.id,
-      name: chip.name,
+      id: entity.id,
+      name: entity.name,
       assignmentId: assignment.id,
       vaultPath,
     });
@@ -116,7 +116,7 @@ export function EntityAgentsDialog({
       <header>
         <div>
           <small>WORLDVIEW / ASSIGNED AGENTS</small>
-          <h2 id="entity-agents-title">{chip.name}</h2>
+          <h2 id="entity-agents-title">{entity.name}</h2>
         </div>
         <button
           disabled={busy}
@@ -261,7 +261,6 @@ export function EntityAgentsDialog({
             </label>
             <button disabled={busy || !draft.trim()}>Send message</button>
           </form>
-
         </section>
       ) : (
         <>
@@ -289,7 +288,7 @@ export function EntityAgentsDialog({
                 void perform(async () => {
                   await api.assignEntityAgent({
                     vaultPath,
-                    entityId: chip.id,
+                    entityId: entity.id,
                     agentId: selectedAgent,
                   });
                   await refreshAssignments();
@@ -326,7 +325,7 @@ export function EntityAgentsDialog({
                     );
                   const assignment = await api.assignEntityAgent({
                     vaultPath,
-                    entityId: chip.id,
+                    entityId: entity.id,
                     agentId: `agent-${creationId}`,
                   });
                   await refreshAssignments();

@@ -1,4 +1,4 @@
-import type { WorldViewChip } from "./chips";
+import type { WorldViewEntity } from "./entities";
 import type { ChipPreview } from "./chip-renderer";
 import {
   MIN_ZOOM,
@@ -101,7 +101,7 @@ export function updateConnectorLabels({
   container: HTMLDivElement | null;
   context: CanvasRenderingContext2D;
   routes: readonly ConnectorRoute[];
-  chips: readonly WorldViewChip[];
+  chips: readonly WorldViewEntity[];
   camera: WorldCamera;
   viewport: Viewport;
   preview?: ChipPreview | null;

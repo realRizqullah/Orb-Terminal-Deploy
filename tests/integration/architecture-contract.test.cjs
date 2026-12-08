@@ -144,7 +144,7 @@ test("WorldView, sources, connectors and Identity compile with AI runtime import
         knowledge = require("./electron/domains/knowledge/knowledge-store.cjs"),
         connectors = require("./electron/domains/entity/connector-store.cjs");
       require("./electron/domains/universe/vault-settings.cjs");
-      await world.saveWorldViewChip(root, {
+      await world.entitySaveWorldViewRecord(root, {
         id: "company",
         name: "Company",
         icon: "",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { WorldViewChip } from "../worldview/chips";
+import type { WorldViewEntity } from "../worldview/entities";
 
 /** Lists current WorldView entities without reading sources; selection delegates to the existing camera controls. */
 export function EntitySidebar({
@@ -10,7 +10,7 @@ export function EntitySidebar({
   disabled,
   onSelect,
 }: Readonly<{
-  chips: readonly WorldViewChip[];
+  chips: readonly WorldViewEntity[];
   selectedId?: string;
   disabled: boolean;
   onSelect: (id: string) => void;
@@ -41,26 +41,26 @@ export function EntitySidebar({
         hidden={minimized}
       >
         {chips.length === 0 && <p>No entities yet.</p>}
-        {chips.map((chip) => (
+        {chips.map((entity) => (
           <button
-            key={chip.id}
+            key={entity.id}
             type="button"
             disabled={disabled}
-            aria-pressed={selectedId === chip.id}
-            onClick={() => onSelect(chip.id)}
-            title={`Center ${chip.name}`}
+            aria-pressed={selectedId === entity.id}
+            onClick={() => onSelect(entity.id)}
+            title={`Center ${entity.name}`}
           >
             <span
               className="worldview-entity-list-icon"
-              style={{ backgroundColor: chip.color }}
+              style={{ backgroundColor: entity.color }}
             >
-              {chip.iconImage ? (
-                <img src={chip.iconImage} alt="" />
+              {entity.iconImage ? (
+                <img src={entity.iconImage} alt="" />
               ) : (
-                chip.icon || chip.name.slice(0, 1)
+                entity.icon || entity.name.slice(0, 1)
               )}
             </span>
-            <span className="worldview-entity-list-name">{chip.name}</span>
+            <span className="worldview-entity-list-name">{entity.name}</span>
           </button>
         ))}
       </div>

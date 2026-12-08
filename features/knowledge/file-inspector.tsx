@@ -1,22 +1,22 @@
 "use client";
 import { useState } from "react";
-import type { WorldViewChip } from "../worldview/chips";
+import type { WorldViewEntity } from "../worldview/entities";
 import {
   flushWorldViewWrites,
-  replaceChipSources,
+  replaceEntitySources,
   requireWorldViewBridge,
-} from "../worldview/chip-session";
+} from "../worldview/entity-session";
 import { useConfirmation } from "../dialogs/use-confirmation";
 
 /** Inspects every assigned file, including overflow/missing sources; locate and unassign never read original contents. */
 export function FileInspector({
-  chip,
+  entity,
   vaultPath,
   sourceId,
   onSelect,
   onClose,
 }: Readonly<{
-  chip: WorldViewChip;
+  entity: WorldViewEntity;
   vaultPath: string;
   sourceId: string | null;
   onSelect: (id: string) => void;
@@ -25,7 +25,7 @@ export function FileInspector({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const { confirm, confirmation } = useConfirmation();
-  const sources = chip.sources ?? [];
+  const sources = entity.sources ?? [];
   const source =
     sources.find(
       /** Finds the selected exact source ID without relying on duplicate filenames. */ function selectedSource(
@@ -60,16 +60,16 @@ export function FileInspector({
     setError("");
     try {
       const accepted = await confirm(
-        `Unassign “${source.filename}” from “${chip.name}”? The original file stays in Universe.`,
+        `Unassign “${source.filename}” from “${entity.name}”? The original file stays in Universe.`,
         "Unassign File",
       );
       if (!accepted) return;
       await flushWorldViewWrites();
-      const saved = await requireWorldViewBridge().request<WorldViewChip>(
+      const saved = await requireWorldViewBridge().request<WorldViewEntity>(
         "unassign",
-        { vaultPath, id: chip.id, sourceId: source.sourceId },
+        { vaultPath, id: entity.id, sourceId: source.sourceId },
       );
-      replaceChipSources(saved);
+      replaceEntitySources(saved);
       if (saved.sources?.[0]) onSelect(saved.sources[0].sourceId);
     } catch (cause) {
       setError(
@@ -82,7 +82,7 @@ export function FileInspector({
     }
   }
 
-  /** Selects a list item for metadata review without dragging the chip or moving the camera. */
+  /** Selects a list item for metadata review without dragging the entity or moving the camera. */
   function selectSource(event: React.MouseEvent<HTMLButtonElement>): void {
     const id = event.currentTarget.dataset.sourceId;
     if (id) onSelect(id);
@@ -92,7 +92,7 @@ export function FileInspector({
     <aside className="worldview-file-inspector" aria-label="Entity files">
       <header>
         <h2>
-          {chip.name} · {sources.length} files
+          {entity.name} · {sources.length} files
         </h2>
         <button
           type="button"

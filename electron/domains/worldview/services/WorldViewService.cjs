@@ -34,13 +34,16 @@ class WorldViewService {
     return dto;
   }
   /** Compatibility save for the existing combined metadata/placement IPC. Only placement/membership is modeled here; Entity validation/persistence stays in its adapter. */
-  async saveChip(context, chip) {
-    await this.permit(context, "save", [chip?.id]);
+  async entitySaveWorldView(context, entity) {
+    await this.permit(context, "save", [entity?.id]);
     // The existing save IPC is an upsert, not a duplicate-membership request.
     // Validate the affected placement without scanning unrelated Entity records.
     const world = new WorldView({ id: "default" });
     try {
-      world.addEntity(chip?.id, { x: chip?.position?.x, y: chip?.position?.y });
+      world.addEntity(entity?.id, {
+        x: entity?.position?.x,
+        y: entity?.position?.y,
+      });
     } catch (error) {
       // Preserve the established save IPC's safe validation message. Other
       // invariant/programming errors remain visible rather than being suppressed.
@@ -48,28 +51,45 @@ class WorldViewService {
         throw new Error("Invalid WorldView chip metadata.");
       throw error;
     }
-    await this.permit(context, "save", [chip.id]);
-    return this.repository.saveChip(context.root, chip);
+    await this.permit(context, "save", [entity.id]);
+    return this.repository.saveEntity(context.root, entity);
+  }
+
+  async entityValidateForDelete(context, entityId) {
+    identifier.parse(entityId);
+    await this.permit(context, "remove", [entityId]);
+    await this.repository.endpointWorld(context.root, [entityId]);
+  }
+
+  async entityConnectionFilterForDelete(context, entityId) {
+    return this.repository.findEntityConnections(context.root, entityId);
+  }
+
+  async entityDeleteConnection(context, connection) {
+    await this.repository.deleteConnection(context.root, connection.id);
+  }
+
+  async entityDeleteKnowledge(context, entityId) {
+    await deleteKnowledgeIndex(context.root, entityId);
+  }
+
+  async entityDeleteRecord(context, entityId) {
+    await this.permit(context, "remove", [entityId]);
+    return this.repository.deleteEntity(context.root, entityId);
   }
 
   /** Removes only this Entity's persisted connections and indexes; original Vault sources are never deleted. */
-  async removeEntity(context, entityId) {
-    identifier.parse(entityId);
-    await this.permit(context, "remove", [entityId]);
-
-    // Validate the Entity before performing any destructive cleanup.
-    await this.repository.endpointWorld(context.root, [entityId]);
-    const connections = await this.repository.findEntityConnections(
-      context.root,
+  async entityDelete(context, entityId) {
+    await this.entityValidateForDelete(context, entityId);
+    const connections = await this.entityConnectionFilterForDelete(
+      context,
       entityId,
     );
-
-    await this.permit(context, "remove", [entityId]);
 
     let deletedConnections = 0;
     for (const connection of connections) {
       try {
-        await this.repository.deleteConnection(context.root, connection.id);
+        await this.entityDeleteConnection(context, connection);
         deletedConnections += 1;
       } catch (error) {
         const detail =
@@ -81,7 +101,7 @@ class WorldViewService {
     }
 
     try {
-      await deleteKnowledgeIndex(context.root, entityId);
+      await this.entityDeleteKnowledge(context, entityId);
     } catch (error) {
       const detail =
         error instanceof Error ? error.message : "Unknown storage error.";
@@ -91,7 +111,7 @@ class WorldViewService {
     }
 
     try {
-      return await this.repository.deleteChip(context.root, entityId);
+      return await this.entityDeleteRecord(context, entityId);
     } catch (error) {
       const detail =
         error instanceof Error ? error.message : "Unknown storage error.";
@@ -162,4 +182,5 @@ class WorldViewService {
     return { worldviewId: "default", revision: world.revision, items };
   }
 }
+
 module.exports = { WorldViewService };

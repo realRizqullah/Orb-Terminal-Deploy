@@ -7,19 +7,23 @@ import {
   type SyntheticEvent,
 } from "react";
 import type { UniverseListing } from "../../types/worldview";
-import type { WorldViewChip } from "../worldview/chips";
+import type { WorldViewEntity } from "../worldview/entities";
 import {
   flushWorldViewWrites,
-  replaceChipSources,
+  replaceEntitySources,
   requireWorldViewBridge,
-} from "../worldview/chip-session";
+} from "../worldview/entity-session";
 
 /** Browses/searches the existing Universe using metadata only; confirmed selection creates file associations. */
 export function AssignFilesDialog({
-  chip,
+  entity,
   vaultPath,
   onClose,
-}: Readonly<{ chip: WorldViewChip; vaultPath: string; onClose: () => void }>) {
+}: Readonly<{
+  entity: WorldViewEntity;
+  vaultPath: string;
+  onClose: () => void;
+}>) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [directory, setDirectory] = useState("");
   const [query, setQuery] = useState("");
@@ -31,7 +35,7 @@ export function AssignFilesDialog({
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
   const assigned = new Set(
-    (chip.sources ?? []).map(
+    (entity.sources ?? []).map(
       /** Identifies existing memberships so the picker cannot create duplicates. */ function sourceId(
         source,
       ) {
@@ -104,7 +108,7 @@ export function AssignFilesDialog({
     else next.delete(event.target.value);
     setSelected(next);
   }
-  /** Confirms the displayed selection, waits for chip persistence, and atomically registers only file metadata. */
+  /** Confirms the displayed selection, waits for entity persistence, and atomically registers only file metadata. */
   async function confirmAssignment(): Promise<void> {
     if (!selected.size || busyRef.current) return;
     busyRef.current = true;
@@ -112,11 +116,11 @@ export function AssignFilesDialog({
     setError("");
     try {
       await flushWorldViewWrites();
-      const saved = await requireWorldViewBridge().request<WorldViewChip>(
+      const saved = await requireWorldViewBridge().request<WorldViewEntity>(
         "assign",
-        { vaultPath, id: chip.id, sourceRefs: [...selected] },
+        { vaultPath, id: entity.id, sourceRefs: [...selected] },
       );
-      replaceChipSources(saved);
+      replaceEntitySources(saved);
       onClose();
     } catch (cause) {
       setError(
@@ -147,8 +151,8 @@ export function AssignFilesDialog({
     >
       <h2 id="assign-files-title">Assign Files</h2>
       <p>
-        Assign Universe files to <strong>{chip.name}</strong>. Originals stay in
-        their current folders.
+        Assign Universe files to <strong>{entity.name}</strong>. Originals stay
+        in their current folders.
       </p>
       <nav className="worldview-folder-nav" aria-label="Universe folders">
         <button

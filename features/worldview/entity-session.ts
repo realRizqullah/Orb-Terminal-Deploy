@@ -1,11 +1,11 @@
 import type { Point } from "./coordinates";
 import type { WorldConnector } from "./connectors";
-import type { ChipDraft, WorldViewChip } from "./chips";
+import type { EntityDraft, WorldViewEntity } from "./entities";
 import type { WorldViewBridge, WorldViewState } from "../../types/worldview";
 
 // Render snapshots stay in memory; configured desktop sessions save each entity to its Markdown index.
-const EMPTY_CHIPS: readonly WorldViewChip[] = [];
-let chips = EMPTY_CHIPS;
+const EMPTY_ENTITIES: readonly WorldViewEntity[] = [];
+let entities = EMPTY_ENTITIES;
 const EMPTY_CONNECTORS: readonly WorldConnector[] = [];
 let connectors = EMPTY_CONNECTORS;
 
@@ -33,7 +33,7 @@ export function addSessionConnector(connector: WorldConnector): void {
     throw new Error("Relationship identity already exists.");
   const bridge = requireWorldViewBridge();
   connectors = [...connectors, connector];
-  publish(chips);
+  publish(entities);
   /** Persists the immutable relationship after earlier entity writes complete. */
   queueWrite(
     root,
@@ -74,7 +74,7 @@ export async function updateSessionConnector(
     /** Replaces exactly the saved connection while retaining every other relationship. */
     (item) => (item.id === saved.id ? saved : item),
   );
-  publish(chips);
+  publish(entities);
 }
 
 /** Removes one confirmed relationship and queues its recoverable deletion, retaining all other connections. */
@@ -87,7 +87,7 @@ export function removeSessionConnector(id: string): void {
     /** Retains every relationship except the confirmed identity. */ (item) =>
       item.id !== id,
   );
-  publish(chips);
+  publish(entities);
   queueWrite(
     root,
     `connector:${id}`,
@@ -148,14 +148,14 @@ export function requireWorldViewBridge(): WorldViewBridge {
   return bridge;
 }
 
-/** Updates resolved source metadata while preserving any more recent local chip movement or edits. */
-export function replaceChipSources(saved: WorldViewChip): void {
-  const next: WorldViewChip[] = [];
-  for (const chip of chips)
+/** Updates resolved source metadata while preserving any more recent local entity movement or edits. */
+export function replaceEntitySources(saved: WorldViewEntity): void {
+  const next: WorldViewEntity[] = [];
+  for (const entity of entities)
     next.push(
-      chip.id === saved.id
-        ? { ...chip, sources: saved.sources, indexRef: saved.indexRef }
-        : chip,
+      entity.id === saved.id
+        ? { ...entity, sources: saved.sources, indexRef: saved.indexRef }
+        : entity,
     );
   publish(next);
 }
@@ -197,17 +197,17 @@ function queueWrite(
 }
 
 /** Schedules a snapshot save only after a real Universe session has been loaded. */
-function persistChip(chip: WorldViewChip): void {
+function persistEntity(entity: WorldViewEntity): void {
   const root = persistence.rootPath;
   if (!root || !persistence.ready) return;
   const bridge = requireWorldViewBridge();
-  const snapshot = structuredClone(chip);
-  queueWrite(root, chip.id, async function saveEntity() {
-    const saved = await bridge.request<WorldViewChip>("save", {
+  const snapshot = structuredClone(entity);
+  queueWrite(root, entity.id, async function saveEntity() {
+    const saved = await bridge.request<WorldViewEntity>("save", {
       vaultPath: root,
-      chip: snapshot,
+      entity: snapshot,
     });
-    if (persistence.rootPath === root) replaceChipSources(saved);
+    if (persistence.rootPath === root) replaceEntitySources(saved);
   });
 }
 
@@ -221,18 +221,18 @@ export async function flushWorldViewWrites(): Promise<void> {
       );
 }
 
-/** Loads chip indexes for the actual Universe root, preserving unsaved edits if a reload fails. */
+/** Loads entity indexes for the actual Universe root, preserving unsaved edits if a reload fails. */
 export async function loadWorldViewSession(root: string): Promise<void> {
   if (loading && persistence.rootPath === root) return loading;
   if (persistence.rootPath !== root) {
     generation += 1;
     persistence = { ...SERVER_PERSISTENCE, rootPath: root };
     connectors = EMPTY_CONNECTORS;
-    publish(EMPTY_CHIPS);
+    publish(EMPTY_ENTITIES);
   }
   const version = generation;
   setPersistence({ loading: true, error: "" });
-  /** Reconstructs saved chips and reports individual damaged index records for review. */
+  /** Reconstructs saved entities and reports individual damaged index records for review. */
   const request = async function readWorld() {
     try {
       await flushWorldViewWrites();
@@ -242,7 +242,7 @@ export async function loadWorldViewSession(root: string): Promise<void> {
       );
       if (version !== generation) return;
       connectors = value.connectors ?? EMPTY_CONNECTORS;
-      publish(value.chips);
+      publish(value.entities ?? value.chips ?? EMPTY_ENTITIES);
       setPersistence({
         ready: true,
         indexDirectory: value.indexDirectory,
@@ -284,17 +284,17 @@ export async function retryWorldViewWrites(): Promise<void> {
 }
 
 /** Returns the stable current render snapshot for React and the canvas renderer. */
-export function getSessionChips(): readonly WorldViewChip[] {
-  return chips;
+export function getSessionEntities(): readonly WorldViewEntity[] {
+  return entities;
 }
 
 /** Returns an empty SSR snapshot; saved entities hydrate through the desktop metadata bridge. */
-export function getServerChips(): readonly WorldViewChip[] {
-  return EMPTY_CHIPS;
+export function getServerEntities(): readonly WorldViewEntity[] {
+  return EMPTY_ENTITIES;
 }
 
-/** Subscribes to in-memory chip changes and returns a cleanup function; no I/O occurs. */
-export function subscribeChips(listener: () => void): () => void {
+/** Subscribes to in-memory entity changes and returns a cleanup function; no I/O occurs. */
+export function subscribeEntities(listener: () => void): () => void {
   listeners.add(listener);
   /** Releases this subscriber when its component unmounts. */
   return function unsubscribe() {
@@ -303,68 +303,73 @@ export function subscribeChips(listener: () => void): () => void {
 }
 
 /** Publishes an immutable session snapshot to all mounted WorldView consumers. */
-function publish(next: readonly WorldViewChip[]): void {
-  chips = next;
+function publish(next: readonly WorldViewEntity[]): void {
+  entities = next;
   for (const listener of listeners) listener();
 }
 
-/** Adds one confirmed chip and queues its index save; duplicate IDs throw before mutation. */
-export function addSessionChip(chip: WorldViewChip): void {
-  for (const current of chips) {
-    if (current.id === chip.id) throw new Error("Chip IDs must be unique.");
+/** Adds one confirmed entity and queues its index save; duplicate IDs throw before mutation. */
+export function addSessionEntity(entity: WorldViewEntity): void {
+  for (const current of entities) {
+    if (current.id === entity.id) throw new Error("Entity IDs must be unique.");
   }
-  publish([...chips, chip]);
-  persistChip(chip);
+  publish([...entities, entity]);
+  persistEntity(entity);
 }
 
-/** Replaces and queues one chip's world position; missing IDs throw and disk failures surface in save status. */
-export function moveSessionChip(id: string, position: Point): void {
+/** Replaces and queues one entity's world position; missing IDs throw and disk failures surface in save status. */
+export function moveSessionEntity(id: string, position: Point): void {
   let found = false;
-  const next: WorldViewChip[] = [];
-  for (const chip of chips) {
-    if (chip.id === id) {
+  const next: WorldViewEntity[] = [];
+  for (const entity of entities) {
+    if (entity.id === id) {
       found = true;
-      next.push({ ...chip, position });
-    } else next.push(chip);
+      next.push({ ...entity, position });
+    } else next.push(entity);
   }
-  if (!found) throw new Error("The chip to move no longer exists.");
+  if (!found) throw new Error("The entity to move no longer exists.");
   publish(next);
-  for (const chip of next) if (chip.id === id) persistChip(chip);
+  for (const entity of next) if (entity.id === id) persistEntity(entity);
 }
 
 /** Replaces one entity's menu configuration and queues its existing recoverable metadata save. Missing IDs throw. */
 export function updateKnowledgeMenus(
   id: string,
-  knowledgeMenus: NonNullable<WorldViewChip["knowledgeMenus"]>,
+  knowledgeMenus: NonNullable<WorldViewEntity["knowledgeMenus"]>,
 ): void {
-  const chip = chips.find((item) => item.id === id);
-  if (!chip) throw new Error("The entity no longer exists.");
-  const updated = { ...chip, knowledgeMenus };
-  publish(chips.map((item) => (item.id === id ? updated : item)));
-  persistChip(updated);
+  const entity = entities.find((item) => item.id === id);
+  if (!entity) throw new Error("The entity no longer exists.");
+  const updated = { ...entity, knowledgeMenus };
+  publish(entities.map((item) => (item.id === id ? updated : item)));
+  persistEntity(updated);
 }
 
 /** Replaces confirmed metadata/appearance and queues its save while preserving position, sources, and ID. */
-export function updateSessionChip(id: string, draft: ChipDraft): void {
+export function updateSessionEntity(id: string, draft: EntityDraft): void {
   let found = false;
-  const next: WorldViewChip[] = [];
-  for (const chip of chips) {
-    if (chip.id === id) {
+  const next: WorldViewEntity[] = [];
+  for (const entity of entities) {
+    if (entity.id === id) {
       found = true;
-      next.push({ ...chip, ...draft, id: chip.id, position: chip.position });
-    } else next.push(chip);
+      next.push({
+        ...entity,
+        ...draft,
+        id: entity.id,
+        position: entity.position,
+      });
+    } else next.push(entity);
   }
-  if (!found) throw new Error("The chip to edit no longer exists.");
+  if (!found) throw new Error("The entity to edit no longer exists.");
   publish(next);
-  for (const chip of next) if (chip.id === id) persistChip(chip);
+  for (const entity of next) if (entity.id === id) persistEntity(entity);
 }
 
 /**
  * Deletes the Entity through the backend before removing its local snapshot.
  * Returns false for an already-removed ID; backend failures leave local state intact.
  */
-export async function removeSessionChip(id: string): Promise<boolean> {
-  if (!chips.some((chip) => chip.id === id)) return false;
+export async function removeSessionEntity(id: string): Promise<boolean> {
+  if (!entities.some((entity) => entity.id === id)) return false;
   const root = persistence.rootPath;
   const version = generation;
   if (!root || !persistence.ready || persistence.loading)
@@ -375,11 +380,11 @@ export async function removeSessionChip(id: string): Promise<boolean> {
     throw new Error("Universe changed. Reopen WorldView before deleting.");
   await bridge.request("delete", { vaultPath: root, id });
   if (persistence.rootPath !== root || generation !== version) return true;
-  chips = chips.filter((chip) => chip.id !== id);
+  entities = entities.filter((entity) => entity.id !== id);
   connectors = connectors.filter(
     (connector) =>
       connector.sourceEntityId !== id && connector.targetEntityId !== id,
   );
-  publish(chips);
+  publish(entities);
   return true;
 }

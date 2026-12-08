@@ -1,4 +1,4 @@
-import type { WorldViewChip } from "./chips";
+import type { WorldViewEntity } from "./entities";
 import {
   worldToScreen,
   type Point,
@@ -42,7 +42,7 @@ function connectorSeed(id: string): number {
 
 /** Projects the semantic input/output port using the same transform as the chip. */
 export function portPoint(
-  chip: WorldViewChip,
+  chip: WorldViewEntity,
   portId: PortId,
   camera: WorldCamera,
   viewport: Viewport,
@@ -60,7 +60,7 @@ export function portPoint(
 /** Finds any visible anchor within a constant CSS-pixel hit radius, irrespective of existing connections. */
 export function hitTestPort(
   point: Point,
-  chips: readonly WorldViewChip[],
+  chips: readonly WorldViewEntity[],
   camera: WorldCamera,
   viewport: Viewport,
   excludedEntity?: string,
@@ -84,7 +84,7 @@ export function hitTestPort(
 /** Routes saved relationships between the current output/input ports with independent identity-seeded curves. Pure. */
 export function connectorRoutes(
   connectors: readonly WorldConnector[],
-  chips: readonly WorldViewChip[],
+  chips: readonly WorldViewEntity[],
   camera: WorldCamera,
   viewport: Viewport,
   preview?: ChipPreview | null,

@@ -2,7 +2,7 @@ const path = require("node:path");
 const yaml = require("js-yaml");
 const { writeTextAtomic } = require("../../core/persistence/json-store.cjs");
 const {
-  readWorldViewChip,
+  entityReadWorldViewRecord,
   withWorldViewMutation,
 } = require("../entity/worldview-store.cjs");
 const { readVaultPreview } = require("../universe/vault-service.cjs");
@@ -29,14 +29,14 @@ function publicState(record) {
 
 /** Loads the logical index only for an existing entity; absent companion files resolve to an empty landing state. */
 async function readKnowledgeIndex(rootPath, id) {
-  await readWorldViewChip(rootPath, id);
+  await entityReadWorldViewRecord(rootPath, id);
   return publicState(await readRecord(rootPath, id));
 }
 
 /** Validates file assignments and parsed source declarations without external provider access. */
 async function validateKnowledgeIndex(rootPath, id, draft) {
   const parsed = parseKnowledgeIndex(draft);
-  const chip = await readWorldViewChip(rootPath, id);
+  const chip = await entityReadWorldViewRecord(rootPath, id);
   const assigned = new Map(
     chip.sources.map((source) => [source.sourceId, source]),
   );
@@ -75,7 +75,7 @@ async function saveKnowledgeIndex(rootPath, id, draft, revision, apply) {
   )
     throw new Error("Index draft must be text within 256 KB.");
   return withWorldViewMutation(rootPath, async function writeIndex() {
-    await readWorldViewChip(rootPath, id);
+    await entityReadWorldViewRecord(rootPath, id);
     const record = await readRecord(rootPath, id);
     if (record.revision !== revision)
       throw new Error(
@@ -108,14 +108,14 @@ async function saveKnowledgeIndex(rootPath, id, draft, revision, apply) {
 /** Deletes only an existing Entity's companion Knowledge Index; repeated deletes are safe. */
 async function deleteKnowledgeIndex(rootPath, entityId) {
   return withWorldViewMutation(rootPath, async function removeIndex() {
-    await readWorldViewChip(rootPath, entityId);
+    await entityReadWorldViewRecord(rootPath, entityId);
     await deleteKnowledgeRecord(rootPath, entityId);
   });
 }
 
 /** Resolves one applied named carousel using stable entity/group IDs. Never processes its sources. */
 async function resolveKnowledgeCarousel(rootPath, id, carouselId) {
-  await readWorldViewChip(rootPath, id);
+  await entityReadWorldViewRecord(rootPath, id);
   const record = await readRecord(rootPath, id);
   const group = record.menus
     .flatMap((menu) => menu.carousels ?? [])

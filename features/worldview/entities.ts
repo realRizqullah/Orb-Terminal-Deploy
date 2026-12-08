@@ -1,7 +1,7 @@
 import type { Point } from "./coordinates";
 import type { WorldViewSource } from "../../types/worldview";
 
-/** A chip covers two world units on each axis, with its center anchored to an integer cell. */
+/** A entity covers two world units on each axis, with its center anchored to an integer cell. */
 export const CHIP_HALF_SIZE = 1;
 export const CHIP_THICKNESS = 8;
 export const DEFAULT_CHIP_COLOR = "#262b30";
@@ -9,7 +9,7 @@ export type KnowledgeMenu = Readonly<{ id: string; title: string }>;
 export const DEFAULT_KNOWLEDGE_MENUS: readonly KnowledgeMenu[] = [
   { id: "overview", title: "Overview" },
 ];
-export type WorldViewChip = Readonly<{
+export type WorldViewEntity = Readonly<{
   /** Stable entity key shared by file assignments and connector endpoints. */
   id: string;
   name: string;
@@ -25,8 +25,8 @@ export type WorldViewChip = Readonly<{
   createdAt?: string;
   knowledgeMenus?: readonly KnowledgeMenu[];
 }>;
-export type ChipDraft = Pick<
-  WorldViewChip,
+export type EntityDraft = Pick<
+  WorldViewEntity,
   "name" | "icon" | "iconImage" | "color" | "category" | "tags"
 > &
   Readonly<{ id?: string }>;
@@ -42,7 +42,7 @@ const TAG_STOP_WORDS = new Set(
  * Existing tags retain their spelling/order. Suggestions fit the editor's 500-character and 100-tag limits.
  * Accepts filenames only and performs no file reads, persistence or remote requests.
  */
-export function suggestChipTags(
+export function suggestEntityTags(
   name: string,
   category: string,
   filenames: readonly string[],
@@ -98,7 +98,7 @@ export function suggestChipTags(
 }
 
 /** Trims and deduplicates comma-separated tags without performing storage or indexing. */
-export function parseChipTags(input: string): string[] {
+export function parseEntityTags(input: string): string[] {
   const tags = new Set<string>();
   for (const value of input.split(",")) {
     const tag = value.trim();
@@ -108,12 +108,12 @@ export function parseChipTags(input: string): string[] {
 }
 
 /** Returns the nearest integer world anchor; all platform corners then lie on grid vertices. */
-export function snapChipPosition(position: Point): Point {
+export function snapEntityPosition(position: Point): Point {
   return { x: Math.round(position.x), y: Math.round(position.y) };
 }
 
 /** Tests equal-sized world footprints, allowing shared borders but preventing overlap. */
-export function chipPositionsOverlap(first: Point, second: Point): boolean {
+export function entityPositionsOverlap(first: Point, second: Point): boolean {
   return (
     Math.abs(first.x - second.x) < CHIP_HALF_SIZE * 2 &&
     Math.abs(first.y - second.y) < CHIP_HALF_SIZE * 2
@@ -121,17 +121,17 @@ export function chipPositionsOverlap(first: Point, second: Point): boolean {
 }
 
 /**
- * Finds a free snapped anchor near target, ignoring the chip being moved if supplied.
+ * Finds a free snapped anchor near target, ignoring the entity being moved if supplied.
  * Searches finite expanding rings; 2n + 2 guarantees space for n equal-size platforms.
- * Returns world units without mutating chips or performing persistence.
+ * Returns world units without mutating entities or performing persistence.
  */
-export function findAvailableChipPosition(
+export function findAvailableEntityPosition(
   target: Point,
-  chips: readonly WorldViewChip[],
+  entities: readonly WorldViewEntity[],
   excludeId?: string,
 ): Point {
-  const origin = snapChipPosition(target);
-  for (let radius = 0; radius <= chips.length * 2 + 2; radius += 1) {
+  const origin = snapEntityPosition(target);
+  for (let radius = 0; radius <= entities.length * 2 + 2; radius += 1) {
     let nearest: Point | null = null;
     let distance = Infinity;
     for (let x = -radius; x <= radius; x += 1) {
@@ -139,10 +139,10 @@ export function findAvailableChipPosition(
         if (Math.max(Math.abs(x), Math.abs(y)) !== radius) continue;
         const position = { x: origin.x + x, y: origin.y + y };
         let occupied = false;
-        for (const chip of chips) {
+        for (const entity of entities) {
           if (
-            chip.id !== excludeId &&
-            chipPositionsOverlap(position, chip.position)
+            entity.id !== excludeId &&
+            entityPositionsOverlap(position, entity.position)
           ) {
             occupied = true;
             break;
@@ -160,5 +160,5 @@ export function findAvailableChipPosition(
     }
     if (nearest) return nearest;
   }
-  throw new Error("Could not find an available chip position.");
+  throw new Error("Could not find an available entity position.");
 }

@@ -11,25 +11,25 @@ import {
 } from "react";
 import {
   DEFAULT_CHIP_COLOR,
-  parseChipTags,
-  suggestChipTags,
-  type ChipDraft,
-  type WorldViewChip,
-} from "../worldview/chips";
+  parseEntityTags,
+  suggestEntityTags,
+  type EntityDraft,
+  type WorldViewEntity,
+} from "../worldview/entities";
 import { normalizeChipColor } from "../worldview/chip-colors";
 import { readChipIcon } from "./chip-icon";
 import { ColorWheel } from "./color-wheel";
 
 /** Stages a stable entity key, editable local tag suggestions, icon and color before confirmed creation/editing. */
-export function ChipDialog({
-  chip,
+export function EntityDialog({
+  entity,
   onSave,
   onClose,
 }: Readonly<{
   /** Existing Entity when editing; absent when the parent opens the create flow. */
-  chip?: WorldViewChip;
+  entity?: WorldViewEntity;
   /** Parent callback: WorldView routes this draft to its create or update action. */
-  onSave: (draft: ChipDraft) => void;
+  onSave: (draft: EntityDraft) => void;
   /** Parent callback that closes the dialog without itself changing Entity data. */
   onClose: () => void;
 }>) {
@@ -49,19 +49,19 @@ export function ChipDialog({
   const [error, setError] = useState("");
 
   /** Staged PNG data URL used by the preview and included in the draft passed to onSave. */
-  const [iconImage, setIconImage] = useState(chip?.iconImage);
+  const [iconImage, setIconImage] = useState(entity?.iconImage);
 
   /** Staged color controlled by ColorWheel and read again from the form on submit. */
-  const [color, setColor] = useState(chip?.color ?? DEFAULT_CHIP_COLOR);
+  const [color, setColor] = useState(entity?.color ?? DEFAULT_CHIP_COLOR);
 
   /** Disables image selection and submission while readChipIcon decodes the chosen file. */
   const [readingImage, setReadingImage] = useState(false);
 
   /** Stable Entity ID shown read-only in the form; generated once for a new dialog. */
-  const [entityKey, setEntityKey] = useState(chip?.id ?? "");
+  const [entityKey, setEntityKey] = useState(entity?.id ?? "");
 
   /** Controlled Tags input; suggestions and manual edits both update this value. */
-  const [tags, setTags] = useState(chip?.tags.join(", ") ?? "");
+  const [tags, setTags] = useState(entity?.tags.join(", ") ?? "");
 
   /** Status text below Generate tags, explaining whether suggestions were added. */
   const [generationStatus, setGenerationStatus] = useState("");
@@ -70,7 +70,7 @@ export function ChipDialog({
   useEffect(function openDialog() {
     const dialog = dialogRef.current!;
     const previous = document.activeElement;
-    if (!chip) setEntityKey(crypto.randomUUID());
+    if (!entity) setEntityKey(crypto.randomUUID());
     dialog.showModal();
     return function closeDialog() {
       uploadVersion.current += 1;
@@ -85,7 +85,7 @@ export function ChipDialog({
     onClose();
   }
 
-  /** Submit action for Create Chip / Save Changes; passes the validated draft to the parent. */
+  /** Submit action for Create Entity / Save Changes; passes the validated draft to the parent. */
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (submitted.current || readingImage || !entityKey) return;
@@ -93,7 +93,7 @@ export function ChipDialog({
     const data = new FormData(event.currentTarget);
     const name = String(data.get("name") ?? "").trim();
     if (!name) {
-      setError("Enter a chip name.");
+      setError("Enter a entity name.");
       return;
     }
 
@@ -108,13 +108,13 @@ export function ChipDialog({
         iconImage,
         color: validColor,
         category: String(data.get("category") ?? "").trim() || undefined,
-        tags: parseChipTags(tags),
+        tags: parseEntityTags(tags),
       });
       closeDialog();
     } catch (cause) {
       submitted.current = false;
       setError(
-        cause instanceof Error ? cause.message : "Could not save this chip.",
+        cause instanceof Error ? cause.message : "Could not save this entity.",
       );
     }
   }
@@ -133,11 +133,11 @@ export function ChipDialog({
   /** Generate tags button: updates the editable Tags field from form values and assigned filenames. */
   function handleGenerateTags(event: MouseEvent<HTMLButtonElement>): void {
     const data = new FormData(event.currentTarget.form!);
-    const current = parseChipTags(tags);
-    const next = suggestChipTags(
+    const current = parseEntityTags(tags);
+    const next = suggestEntityTags(
       String(data.get("name") ?? ""),
       String(data.get("category") ?? ""),
-      chip?.sources?.map(
+      entity?.sources?.map(
         /** Uses assigned filename metadata without loading source contents. */ (
           source,
         ) => source.filename,
@@ -193,25 +193,27 @@ export function ChipDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="worldview-chip-dialog"
-      aria-labelledby="chip-dialog-title"
-      aria-describedby="chip-session-notice"
+      className="worldview-entity-dialog"
+      aria-labelledby="entity-dialog-title"
+      aria-describedby="entity-session-notice"
       onCancel={handleDialogCancel}
     >
       <form onSubmit={handleSubmit} onInput={clearError}>
-        <h2 id="chip-dialog-title">{chip ? "Edit Chip" : "Add Chip"}</h2>
-        <p id="chip-session-notice">
-          Chips and file assignments are saved in Universe.
+        <h2 id="entity-dialog-title">
+          {entity ? "Edit Entity" : "Add Entity"}
+        </h2>
+        <p id="entity-session-notice">
+          Entitys and file assignments are saved in Universe.
         </p>
         <label>
-          Chip name
+          Entity name
           <input
             name="name"
             autoFocus
             required
             maxLength={80}
-            defaultValue={chip?.name ?? ""}
-            placeholder="Name your chip"
+            defaultValue={entity?.name ?? ""}
+            placeholder="Name your entity"
           />
         </label>
         <label>
@@ -242,7 +244,7 @@ export function ChipDialog({
             <div className="worldview-upload-preview">
               <img
                 src={iconImage}
-                alt="Custom chip icon preview"
+                alt="Custom entity icon preview"
                 width={40}
                 height={40}
               />
@@ -255,13 +257,13 @@ export function ChipDialog({
         </fieldset>
         {/* ColorWheel emits selected hex values into the state consumed by handleSubmit. */}
         <ColorWheel value={color} onChange={setColor} />
-        <div className="worldview-chip-metadata">
+        <div className="worldview-entity-metadata">
           <label>
             Category (optional)
             <input
               name="category"
               maxLength={80}
-              defaultValue={chip?.category ?? ""}
+              defaultValue={entity?.category ?? ""}
               placeholder="e.g. Research"
             />
           </label>
@@ -293,7 +295,7 @@ export function ChipDialog({
             Cancel
           </button>
           <button type="submit" disabled={readingImage || !entityKey}>
-            {chip ? "Save Changes" : "Create Chip"}
+            {entity ? "Save Changes" : "Create Entity"}
           </button>
         </div>
       </form>

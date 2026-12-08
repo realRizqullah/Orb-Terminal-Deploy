@@ -85,7 +85,7 @@ export function ConnectorDialog({
   return (
     <dialog
       ref={ref}
-      className="worldview-chip-dialog worldview-connector-dialog"
+      className="worldview-entity-dialog worldview-connector-dialog"
       aria-labelledby="connector-dialog-title"
       onCancel={cancel}
     >

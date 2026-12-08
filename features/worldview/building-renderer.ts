@@ -11,7 +11,7 @@ import {
   type Viewport,
   type WorldCamera,
 } from "./coordinates";
-import type { WorldViewChip } from "./chips";
+import type { WorldViewEntity } from "./entities";
 
 export type BuildingTarget = Readonly<{
   chipId: string;
@@ -61,7 +61,7 @@ function pointInFace(point: Point, vertices: readonly Point[]): boolean {
 /** Returns the frontmost building under a viewport-local pointer using the exact painted faces. */
 export function hitTestFileBuilding(
   point: Point,
-  chip: WorldViewChip,
+  chip: WorldViewEntity,
   camera: WorldCamera,
   viewport: Viewport,
 ): WorldBuilding | null {
@@ -102,7 +102,7 @@ function paintFace(
 /** Draws file-type prisms with shaded sides, active outlines and IBM Plex Sans status markers while preserving caller transforms. */
 export function drawFileBuildings(
   context: CanvasRenderingContext2D,
-  chip: WorldViewChip,
+  chip: WorldViewEntity,
   selected: BuildingTarget | null,
   hovered: BuildingTarget | null,
 ): void {

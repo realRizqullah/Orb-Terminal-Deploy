@@ -4,10 +4,10 @@ const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
 const {
-  saveWorldViewChip,
+  entitySaveWorldViewRecord,
   assignWorldViewFiles,
   unassignWorldViewFile,
-  deleteWorldViewChip,
+  entityDeleteWorldViewRecord,
 } = require("./domains/entity/worldview-store.cjs");
 const {
   saveKnowledgeIndex,
@@ -84,7 +84,7 @@ test("identity connection types follow directed endpoints, preserve descriptions
 test("relationship changes stale the identity, unrelated edges do not, and no peer knowledge or capabilities are granted", async () => {
   await fixture(async ({ root, runtime, scope }) => {
     for (const id of ["peer", "other"]) {
-      await saveWorldViewChip(root, {
+      await entitySaveWorldViewRecord(root, {
         id,
         name: id,
         icon: "",
@@ -159,7 +159,7 @@ test("relationship changes stale the identity, unrelated edges do not, and no pe
 
 test("damaged connector records produce an explicit partial identity without leaking unrelated filenames or errors", async () => {
   await fixture(async ({ root, runtime, scope }) => {
-    const directory = path.join(root, ".wonnyy", "worldview", "connectors");
+    const directory = path.join(root, ".orb", "worldview", "connectors");
     await fs.mkdir(directory, { recursive: true });
     await fs.writeFile(
       path.join(directory, "private-other-relationship.json"),
@@ -311,7 +311,7 @@ async function fixture(run) {
       path.join(root, "profile.md"),
       "# Financial Performance\nRevenue is sourced.\n## Gross Margin\nGross margin is an observation, not a recommendation.\n",
     );
-    await saveWorldViewChip(root, {
+    await entitySaveWorldViewRecord(root, {
       id: "company",
       name: "Company",
       icon: "",
@@ -531,7 +531,7 @@ test("source byte changes, entity edits and declaration changes mark snapshots s
       regenerated.manifest.identityVersion,
       initial.manifest.identityVersion,
     );
-    await saveWorldViewChip(root, {
+    await entitySaveWorldViewRecord(root, {
       id: "company",
       name: "Renamed",
       icon: "",
@@ -574,7 +574,7 @@ test("future runtime permissions are fail-closed and chunks cannot cross entity/
       /version changed/,
     );
     assert.equal(identity.manifest.entityId, "company");
-    await deleteWorldViewChip(root, "company");
+    await entityDeleteWorldViewRecord(root, "company");
     await assert.rejects(runtime.getIdentity(scope));
   }));
 

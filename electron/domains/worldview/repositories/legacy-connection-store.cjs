@@ -5,8 +5,11 @@ const {
   writeTextAtomic,
 } = require("../../../core/persistence/json-store.cjs");
 const {
+  MEMORY_DIRECTORY,
+} = require("../../../core/persistence/vault-paths.cjs");
+const {
   withWorldViewMutation,
-  readWorldViewChip,
+  entityReadWorldViewRecord,
 } = require("../../entity/worldview-store.cjs");
 const {
   identifier,
@@ -18,7 +21,7 @@ const {
 async function connectorPath(root, id) {
   if (id !== undefined) identifier.parse(id);
   let directory = await fs.realpath(root);
-  for (const part of [".wonnyy", "worldview", "connectors"]) {
+  for (const part of [MEMORY_DIRECTORY, "worldview", "connectors"]) {
     directory = path.join(directory, part);
     await rejectSymlink(directory);
   }
@@ -86,7 +89,7 @@ async function loadConnectors(root, { migrateLegacy = true } = {}) {
 }
 
 /** Finds every persisted relationship touching an Entity without migrating or otherwise changing records. */
-async function findEntityConnections(root, entityId) {
+async function entityConnectionFilterForDelete(root, entityId) {
   identifier.parse(entityId);
   const { connectors, issues } = await loadConnectors(root, {
     migrateLegacy: false,
@@ -109,8 +112,8 @@ async function createConnector(root, input) {
   const connector = connectorSchema.parse(input);
   /** Validates live entities and atomically creates only the requested relationship record. */
   return withWorldViewMutation(root, async function writeRelationship() {
-    await readWorldViewChip(root, connector.sourceEntityId);
-    await readWorldViewChip(root, connector.targetEntityId);
+    await entityReadWorldViewRecord(root, connector.sourceEntityId);
+    await entityReadWorldViewRecord(root, connector.targetEntityId);
     const target = await connectorPath(root, connector.id);
     try {
       const existing = await readConnector(root, connector.id);
@@ -152,8 +155,8 @@ async function updateConnector(root, input, previousInput) {
       throw new Error(
         "Connection changed on disk. Reload WorldView before editing it again.",
       );
-    await readWorldViewChip(root, connector.sourceEntityId);
-    await readWorldViewChip(root, connector.targetEntityId);
+    await entityReadWorldViewRecord(root, connector.sourceEntityId);
+    await entityReadWorldViewRecord(root, connector.targetEntityId);
     await writeTextAtomic(
       existing.target,
       `${JSON.stringify(connector, null, 2)}\n`,
@@ -177,7 +180,8 @@ async function deleteConnector(root, id) {
 }
 module.exports = {
   loadConnectors,
-  findEntityConnections,
+  entityConnectionFilterForDelete,
+  findEntityConnections: entityConnectionFilterForDelete,
   createConnector,
   updateConnector,
   deleteConnector,

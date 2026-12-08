@@ -4,7 +4,7 @@ const { createHash } = require("node:crypto");
 const { TextDecoder } = require("node:util");
 const { serialQueue } = require("../../core/persistence/json-store.cjs");
 const {
-  readWorldViewChip,
+  entityReadWorldViewRecord,
 } = require("../../domains/entity/worldview-store.cjs");
 const {
   readKnowledgeIndex,
@@ -149,7 +149,7 @@ async function inspectSource(root, source, budget) {
 /** Captures existing applied-index declarations and canonical entity metadata without creating a parallel indexing system. Source bodies are read sequentially, not accumulated as a collection. */
 async function capture(root, entityId, onSource) {
   idSchema.parse(entityId);
-  const chip = await readWorldViewChip(root, entityId);
+  const chip = await entityReadWorldViewRecord(root, entityId);
   const index = await readKnowledgeIndex(root, entityId);
   const entity = {
     id: chip.id,

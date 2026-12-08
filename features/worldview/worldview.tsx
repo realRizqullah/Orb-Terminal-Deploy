@@ -25,7 +25,7 @@ import { drawWorldGrid } from "./grid";
 import { updateConnectorLabels } from "./connector-labels";
 import { updateChipLabels } from "./chip-labels";
 import { chipTextColor } from "./chip-colors";
-import { ChipDialog } from "../entities/chip-dialog";
+import { EntityDialog } from "../entities/entity-dialog";
 import { createChipImageCache } from "./chip-images";
 import { AssignFilesDialog } from "../entities/assign-files-dialog";
 import { FileInspector } from "../knowledge/file-inspector";
@@ -54,18 +54,18 @@ import type { BuildingTarget } from "./building-renderer";
 import { useConfirmation } from "../dialogs/use-confirmation";
 import {
   DEFAULT_CHIP_COLOR,
-  findAvailableChipPosition,
-  type ChipDraft,
-  type WorldViewChip,
-} from "./chips";
+  findAvailableEntityPosition,
+  type EntityDraft,
+  type WorldViewEntity,
+} from "./entities";
 import {
-  addSessionChip,
-  getSessionChips,
-  getServerChips,
-  moveSessionChip,
-  removeSessionChip,
-  updateSessionChip,
-  subscribeChips,
+  addSessionEntity,
+  getSessionEntities,
+  getServerEntities,
+  moveSessionEntity,
+  removeSessionEntity,
+  updateSessionEntity,
+  subscribeEntities,
   getWorldViewPersistence,
   getServerPersistence,
   loadWorldViewSession,
@@ -75,7 +75,7 @@ import {
   addSessionConnector,
   updateSessionConnector,
   removeSessionConnector,
-} from "./chip-session";
+} from "./entity-session";
 import {
   draggedChipPosition,
   drawWorldChips,
@@ -86,11 +86,11 @@ type CameraControls = {
   repaint: () => void;
   zoom: (factor: number) => void;
   reset: () => void;
-  create: (draft: ChipDraft) => void;
+  create: (draft: EntityDraft) => void;
   select: (id: string | null) => void;
   nudge: (id: string, key: string) => void;
   remove: (id: string) => Promise<void>;
-  update: (id: string, draft: ChipDraft) => void;
+  update: (id: string, draft: EntityDraft) => void;
   inspect: (id: string, sourceId: string | null) => void;
   selectConnector: (id: string | null) => void;
   locate: (id: string) => void;
@@ -99,7 +99,7 @@ type Drag = { pointerId: number; start: Point; camera: WorldCamera } & (
   | { kind: "camera" }
   | {
       kind: "chip";
-      chip: WorldViewChip;
+      chip: WorldViewEntity;
       offset: Point;
       preview: Point;
       moved: boolean;
@@ -138,13 +138,15 @@ export function WorldView({
   const controlsRef = useRef<CameraControls | null>(null);
   const [zoom, setZoom] = useState(1);
   const [canvasError, setCanvasError] = useState(false);
-  const [addingChip, setAddingChip] = useState(false);
-  const [editingChip, setEditingChip] = useState<WorldViewChip | null>(null);
+  const [addingEntity, setAddingEntity] = useState(false);
+  const [editingEntity, setEditingEntity] = useState<WorldViewEntity | null>(
+    null,
+  );
   const [iconError, setIconError] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [cardId, setCardId] = useState<string | null>(null);
   const [identityId, setIdentityId] = useState<string | null>(null);
-  const [agentChip, setAgentChip] = useState<WorldViewChip | null>(null);
+  const [agentEntity, setAgentEntity] = useState<WorldViewEntity | null>(null);
   const [agentAssignments, setAgentAssignments] = useState<AgentAssignment[]>(
     [],
   );
@@ -173,9 +175,8 @@ export function WorldView({
       alive = false;
     };
   }, [vaultPath]);
-  const [assigningChip, setAssigningChip] = useState<WorldViewChip | null>(
-    null,
-  );
+  const [assigningEntity, setAssigningEntity] =
+    useState<WorldViewEntity | null>(null);
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<BuildingTarget | null>(null);
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null);
@@ -188,7 +189,7 @@ export function WorldView({
     "sourceEntityId" | "sourcePortId" | "targetEntityId" | "targetPortId"
   > | null>(null);
   const connectors = useSyncExternalStore(
-    subscribeChips,
+    subscribeEntities,
     getSessionConnectors,
     getServerConnectors,
   );
@@ -202,27 +203,27 @@ export function WorldView({
   );
   const deletionPending = useRef(false);
   const { confirm, confirmation } = useConfirmation();
-  const chips = useSyncExternalStore(
-    subscribeChips,
-    getSessionChips,
-    getServerChips,
+  const entities = useSyncExternalStore(
+    subscribeEntities,
+    getSessionEntities,
+    getServerEntities,
   );
   /** Repositions titles after entity names, colors, source buildings or newly rendered badges change. */
   useLayoutEffect(
     function refreshEntityTitles() {
       controlsRef.current?.repaint();
     },
-    [chips],
+    [entities],
   );
   const persistence = useSyncExternalStore(
-    subscribeChips,
+    subscribeEntities,
     getWorldViewPersistence,
     getServerPersistence,
   );
   const controlsDisabled =
     canvasError || !vaultPath || !persistence.ready || persistence.loading;
-  const cardChip = chips.find((chip) => chip.id === cardId);
-  const identityChip = chips.find((chip) => chip.id === identityId);
+  const cardEntity = entities.find((chip) => chip.id === cardId);
+  const identityEntity = entities.find((chip) => chip.id === identityId);
 
   /** Loads/restores this existing Universe's indexes whenever WorldView is opened. */
   useEffect(
@@ -231,7 +232,7 @@ export function WorldView({
     },
     [vaultPath],
   );
-  const selectedChip = chips.find(
+  const selectedEntity = entities.find(
     /** Resolves the selected stable ID for the delete action and confirmation message. */
     function matchesSelection(chip) {
       return chip.id === selectedId;
@@ -262,7 +263,7 @@ export function WorldView({
       ids: string[];
       index: number;
     } | null = null;
-    let selectedChipId: string | null = null;
+    let selectedEntityId: string | null = null;
     let selectedBuilding: BuildingTarget | null = null;
     let hoveredBuilding: BuildingTarget | null = null;
     let frame = 0;
@@ -296,14 +297,14 @@ export function WorldView({
           : null;
       updateChipLabels(
         chipLabelsRef.current,
-        getSessionChips(),
+        getSessionEntities(),
         camera,
         viewport,
         preview,
       );
       const routes = connectorRoutes(
         getSessionConnectors(),
-        getSessionChips(),
+        getSessionEntities(),
         camera,
         viewport,
         preview,
@@ -313,17 +314,17 @@ export function WorldView({
         container: connectorLabelsRef.current,
         context: context!,
         routes,
-        chips: getSessionChips(),
+        chips: getSessionEntities(),
         camera,
         viewport,
         preview,
       });
       drawWorldChips(
         context!,
-        getSessionChips(),
+        getSessionEntities(),
         camera,
         viewport,
-        selectedChipId,
+        selectedEntityId,
         drag?.kind === "chip"
           ? { id: drag.chip.id, position: drag.preview }
           : null,
@@ -332,10 +333,10 @@ export function WorldView({
         hoveredBuilding,
       );
       if (connectionDrag) {
-        const source = getSessionChips().find(
+        const source = getSessionEntities().find(
           (chip) => chip.id === connectionDrag!.origin.entityId,
         );
-        const target = getSessionChips().find(
+        const target = getSessionEntities().find(
           (chip) => chip.id === connectionDrag!.target?.entityId,
         );
         if (source) {
@@ -400,10 +401,10 @@ export function WorldView({
     }
 
     /** Selects a chip for both canvas styling and its accessible button; null clears selection. */
-    function selectChip(id: string | null): void {
+    function selectEntity(id: string | null): void {
       selectedConnectorId = null;
       setConnectorId(null);
-      selectedChipId = id;
+      selectedEntityId = id;
       setSelectedId(id);
       selectedBuilding = null;
       setSelectedFile(null);
@@ -413,15 +414,15 @@ export function WorldView({
 
     /** Selects one stable relationship and clears entity-only controls without changing any endpoint association. */
     function selectConnector(id: string | null): void {
-      selectChip(null);
+      selectEntity(null);
       selectedConnectorId = id;
       setConnectorId(id);
       schedulePaint();
     }
 
     /** Locates an existing stable entity ID, preserving zoom and using the shared selection/highlight mechanism. Missing IDs are reported. */
-    function locateChip(id: string): void {
-      const chip = getSessionChips().find(
+    function locateEntity(id: string): void {
+      const chip = getSessionEntities().find(
         /** Resolves the result against current render state. */ (item) =>
           item.id === id,
       );
@@ -431,14 +432,14 @@ export function WorldView({
       }
       stopDrag();
       clearHover();
-      selectChip(id);
+      selectEntity(id);
       updateCamera({ ...camera, center: chip.position });
     }
 
     /** Opens full source metadata for a clicked prism or overflow marker without starting a drag. */
     function inspectBuilding(id: string, sourceId: string | null): void {
       stopDrag();
-      selectChip(id);
+      selectEntity(id);
       selectedBuilding = { chipId: id, sourceId };
       setSelectedFile(selectedBuilding);
       setInspectorOpen(true);
@@ -451,12 +452,12 @@ export function WorldView({
       excludedEntity?: string,
     ): PortEndpoint | null {
       const eligible = excludedEntity
-        ? getSessionChips().filter(
+        ? getSessionEntities().filter(
             /** Allows coincident destination anchors on other entities. */ (
               chip,
             ) => chip.id !== excludedEntity,
           )
-        : getSessionChips();
+        : getSessionEntities();
       const hit = hitTestWorld(point, eligible, camera, viewport);
       return hitTestPort(
         point,
@@ -480,7 +481,7 @@ export function WorldView({
       const port = visiblePort(start);
       if (port) {
         if (port.portId !== "output") return;
-        selectChip(null);
+        selectEntity(null);
         connectionDrag = {
           pointerId: event.pointerId,
           origin: port,
@@ -491,7 +492,7 @@ export function WorldView({
         schedulePaint();
         return;
       }
-      const hit = hitTestWorld(start, getSessionChips(), camera, viewport);
+      const hit = hitTestWorld(start, getSessionEntities(), camera, viewport);
       if (!hit) {
         const title = Array.from(
           chipLabelsRef.current?.querySelectorAll<HTMLButtonElement>(
@@ -513,14 +514,14 @@ export function WorldView({
             },
           );
         if (title) {
-          selectChip(title.dataset.chipId ?? null);
+          selectEntity(title.dataset.chipId ?? null);
           return;
         }
         const hits = hitTestConnectors(
           start,
           connectorRoutes(
             getSessionConnectors(),
-            getSessionChips(),
+            getSessionEntities(),
             camera,
             viewport,
           ),
@@ -548,7 +549,7 @@ export function WorldView({
         );
         return;
       }
-      selectChip(chip?.id ?? null);
+      selectEntity(chip?.id ?? null);
       if (chip) {
         const world = screenToWorld(start, camera, viewport);
         drag = {
@@ -584,7 +585,7 @@ export function WorldView({
       if (!drag) {
         canvas!.style.cursor =
           visiblePort(point)?.portId === "output" ? "crosshair" : "";
-        const hit = hitTestWorld(point, getSessionChips(), camera, viewport);
+        const hit = hitTestWorld(point, getSessionEntities(), camera, viewport);
         const building = hit?.building;
         const target =
           hit && building
@@ -675,12 +676,12 @@ export function WorldView({
         finished.moved &&
         event?.type === "pointerup"
       ) {
-        const position = findAvailableChipPosition(
+        const position = findAvailableEntityPosition(
           finished.preview,
-          getSessionChips(),
+          getSessionEntities(),
           finished.chip.id,
         );
-        moveSessionChip(finished.chip.id, position);
+        moveSessionEntity(finished.chip.id, position);
       }
       schedulePaint();
       canvas!.classList.remove("is-panning");
@@ -743,49 +744,49 @@ export function WorldView({
     }
 
     /** Creates a confirmed chip with its previewed stable key and a free snapped position near the camera center. */
-    function createChip(draft: ChipDraft): void {
+    function createEntity(draft: EntityDraft): void {
       stopDrag();
       const target = screenToWorld(
         { x: viewport.width / 2, y: viewport.height / 2 },
         camera,
         viewport,
       );
-      const chip: WorldViewChip = {
+      const chip: WorldViewEntity = {
         ...draft,
         id: draft.id ?? crypto.randomUUID(),
-        position: findAvailableChipPosition(target, getSessionChips()),
+        position: findAvailableEntityPosition(target, getSessionEntities()),
       };
-      addSessionChip(chip);
-      selectChip(chip.id);
+      addSessionEntity(chip);
+      selectEntity(chip.id);
     }
 
     /** Moves an accessible selected chip by an arrow-key world step and resolves occupied destinations. */
-    function nudgeChip(id: string, key: string): void {
+    function nudgeEntity(id: string, key: string): void {
       if (getWorldViewPersistence().loading || !getWorldViewPersistence().ready)
         return;
       const delta = CHIP_KEY_DELTAS[key];
       if (!delta) return;
-      for (const chip of getSessionChips()) {
+      for (const chip of getSessionEntities()) {
         if (chip.id !== id) continue;
         stopDrag();
         const target = {
           x: chip.position.x + delta.x,
           y: chip.position.y + delta.y,
         };
-        moveSessionChip(
+        moveSessionEntity(
           id,
-          findAvailableChipPosition(target, getSessionChips(), id),
+          findAvailableEntityPosition(target, getSessionEntities(), id),
         );
-        selectChip(id);
+        selectEntity(id);
         return;
       }
     }
 
     /** Waits for backend deletion before removing the chip and its incident connectors from the rendered session. */
-    async function removeChip(id: string): Promise<void> {
+    async function removeEntity(id: string): Promise<void> {
       stopDrag();
-      if (!(await removeSessionChip(id))) return;
-      if (selectedChipId === id) selectChip(null);
+      if (!(await removeSessionEntity(id))) return;
+      if (selectedEntityId === id) selectEntity(null);
       else if (
         selectedConnectorId &&
         !getSessionConnectors().some(
@@ -797,16 +798,16 @@ export function WorldView({
     }
 
     /** Applies confirmed metadata/appearance without changing the chip's world anchor or camera. */
-    function updateChip(id: string, draft: ChipDraft): void {
+    function updateEntity(id: string, draft: EntityDraft): void {
       stopDrag();
-      updateSessionChip(id, draft);
-      selectChip(id);
+      updateSessionEntity(id, draft);
+      selectEntity(id);
     }
 
     /** Synchronizes decoded icons after a session change and schedules the latest scene. */
     function refreshScene(): void {
       setIconError("");
-      iconCache.sync(getSessionChips());
+      iconCache.sync(getSessionEntities());
       schedulePaint();
     }
 
@@ -814,12 +815,12 @@ export function WorldView({
     function keyControl(event: KeyboardEvent): void {
       if (event.key === "Escape") {
         stopDrag();
-        selectChip(null);
+        selectEntity(null);
         return;
       }
-      if (selectedChipId && CHIP_KEY_DELTAS[event.key]) {
+      if (selectedEntityId && CHIP_KEY_DELTAS[event.key]) {
         event.preventDefault();
-        nudgeChip(selectedChipId, event.key);
+        nudgeEntity(selectedEntityId, event.key);
         return;
       }
       const deltas: Record<string, Point> = {
@@ -843,16 +844,16 @@ export function WorldView({
       repaint: schedulePaint,
       zoom: zoomBy,
       reset: resetCamera,
-      create: createChip,
-      select: selectChip,
-      nudge: nudgeChip,
-      remove: removeChip,
-      update: updateChip,
+      create: createEntity,
+      select: selectEntity,
+      nudge: nudgeEntity,
+      remove: removeEntity,
+      update: updateEntity,
       inspect: inspectBuilding,
       selectConnector,
-      locate: locateChip,
+      locate: locateEntity,
     };
-    const unsubscribe = subscribeChips(refreshScene);
+    const unsubscribe = subscribeEntities(refreshScene);
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     canvas.addEventListener("pointerdown", startDrag);
@@ -961,40 +962,40 @@ export function WorldView({
   }
 
   /** Opens metadata collection without creating or mutating any chip. */
-  function openChipDialog(): void {
-    setEditingChip(null);
-    setAddingChip(true);
+  function openEntityDialog(): void {
+    setEditingEntity(null);
+    setAddingEntity(true);
   }
   /** Dismisses the dialog without adding another chip. */
-  function closeChipDialog(): void {
-    setAddingChip(false);
-    setEditingChip(null);
+  function closeEntityDialog(): void {
+    setAddingEntity(false);
+    setEditingEntity(null);
   }
   /** Opens a staged editor for the selected stable-ID chip; no session data changes yet. */
-  function editSelectedChip(): void {
-    if (!selectedChip) return;
-    setEditingChip(selectedChip);
-    setAddingChip(true);
+  function editSelectedEntity(): void {
+    if (!selectedEntity) return;
+    setEditingEntity(selectedEntity);
+    setAddingEntity(true);
   }
 
   /** Opens Universe file selection for the current entity without changing its memberships. */
   function assignFiles(): void {
-    if (selectedChip) setAssigningChip(selectedChip);
+    if (selectedEntity) setAssigningEntity(selectedEntity);
   }
   /** Closes staged file selection; confirmed mutations are handled inside the picker. */
   function closeAssignment(): void {
-    setAssigningChip(null);
+    setAssigningEntity(null);
   }
   /** Opens the full list, including sources represented by an overflow marker. */
   function inspectFiles(): void {
-    if (selectedChip) controlsRef.current?.inspect(selectedChip.id, null);
+    if (selectedEntity) controlsRef.current?.inspect(selectedEntity.id, null);
   }
   /** Opens only the explicitly selected entity's stable-ID Knowledge Card. */
   function openKnowledgeCard(): void {
-    if (!selectedChip) return;
+    if (!selectedEntity) return;
     setInspectorOpen(false);
     setHoverInfo(null);
-    setCardId(selectedChip.id);
+    setCardId(selectedEntity.id);
   }
   /** Closes the floating card and returns keyboard focus to the world canvas. */
   function backToWorldView(): void {
@@ -1017,7 +1018,7 @@ export function WorldView({
   }
   /** Selects a source from the inspector while preserving the active entity. */
   function inspectSource(id: string): void {
-    if (selectedChip) controlsRef.current?.inspect(selectedChip.id, id);
+    if (selectedEntity) controlsRef.current?.inspect(selectedEntity.id, id);
   }
   /** Hides source details without affecting assignments or the camera. */
   function closeInspector(): void {
@@ -1048,17 +1049,17 @@ export function WorldView({
       );
   }
   /** Applies a confirmed create/edit draft; reports unavailable rendering explicitly. */
-  function saveChip(draft: ChipDraft): void {
+  function entitySaveWorldView(draft: EntityDraft): void {
     if (!controlsRef.current)
       throw new Error("WorldView is not ready to create a chip.");
-    if (editingChip) controlsRef.current.update(editingChip.id, draft);
+    if (editingEntity) controlsRef.current.update(editingEntity.id, draft);
     else controlsRef.current.create(draft);
   }
 
-  /** Confirms the named stable-ID target before deletion; Cancel/Escape and unmount leave chips intact. */
-  async function deleteSelectedChip(): Promise<void> {
-    if (!selectedChip || deletionPending.current) return;
-    const target = selectedChip;
+  /** Confirms the named stable-ID target before deletion; Cancel/Escape and unmount leave entities intact. */
+  async function deleteSelectedEntity(): Promise<void> {
+    if (!selectedEntity || deletionPending.current) return;
+    const target = selectedEntity;
     deletionPending.current = true;
     try {
       const accepted = await confirm(
@@ -1083,14 +1084,14 @@ export function WorldView({
     }
   }
   /** Selects a chip from its keyboard/screen-reader button using its stable ID. */
-  function selectAccessibleChip(
+  function selectAccessibleEntity(
     event: ReactMouseEvent<HTMLButtonElement>,
   ): void {
     const id = event.currentTarget.dataset.chipId;
     if (id) controlsRef.current?.select(id);
   }
   /** Gives accessible chip buttons the same snapped arrow-key movement as canvas selection. */
-  function moveAccessibleChip(
+  function moveAccessibleEntity(
     event: ReactKeyboardEvent<HTMLButtonElement>,
   ): void {
     const id = event.currentTarget.dataset.chipId;
@@ -1101,22 +1102,22 @@ export function WorldView({
   }
 
   /** Opens assignment UI only when the current desktop bridge supports it, surfacing a clear restart message after hot updates. */
-  function openEntityAgents(chip: WorldViewChip): void {
+  function openEntityAgents(entity: WorldViewEntity): void {
     if (!window.orbistryDesktop?.ai?.listEntityAgents) {
       setOperationError("Restart Orbistry to load entity agent assignments.");
       return;
     }
-    setAgentChip(chip);
+    setAgentEntity(entity);
   }
 
   return (
     <section className="worldview" aria-labelledby="worldview-title">
-      {agentChip && vaultPath && (
+      {agentEntity && vaultPath && (
         <EntityAgentsDialog
-          key={agentChip.id}
-          chip={agentChip}
+          key={agentEntity.id}
+          entity={agentEntity}
           vaultPath={vaultPath}
-          onClose={() => setAgentChip(null)}
+          onClose={() => setAgentEntity(null)}
           onChanged={setAgentAssignments}
           onWorkbench={onAgentWorkbench}
           onCreateAgent={onCreateAgent}
@@ -1161,7 +1162,7 @@ export function WorldView({
           role="group"
           aria-label="Entity names"
         >
-          {chips.map(
+          {entities.map(
             /** Renders a complete floating title using luminance-selected black/white contrast. */
             (chip) => {
               const darkText =
@@ -1173,8 +1174,8 @@ export function WorldView({
                   className="worldview-entity-name"
                   data-chip-id={chip.id}
                   aria-pressed={selectedId === chip.id}
-                  onClick={selectAccessibleChip}
-                  onKeyDown={moveAccessibleChip}
+                  onClick={selectAccessibleEntity}
+                  onKeyDown={moveAccessibleEntity}
                   disabled={controlsDisabled}
                   style={{
                     color: darkText ? "#000000" : "#ffffff",
@@ -1186,7 +1187,7 @@ export function WorldView({
               );
             },
           )}
-          {chips.map((chip) => {
+          {entities.map((chip) => {
             const count = agentCounts.get(chip.id) ?? 0;
             return (
               <button
@@ -1227,8 +1228,8 @@ export function WorldView({
           onSelect={locateSearchResult}
         />
         <EntitySidebar
-          chips={chips}
-          selectedId={selectedChip?.id}
+          chips={entities}
+          selectedId={selectedEntity?.id}
           disabled={controlsDisabled}
           onSelect={locateSearchResult}
         />
@@ -1236,7 +1237,7 @@ export function WorldView({
           <button
             type="button"
             className="worldview-add-chip"
-            onClick={openChipDialog}
+            onClick={openEntityDialog}
             disabled={controlsDisabled}
             aria-haspopup="dialog"
           >
@@ -1251,12 +1252,12 @@ export function WorldView({
             >
               <strong>{selectedConnector.name}</strong>
               <p>
-                {chips.find(
+                {entities.find(
                   (chip) => chip.id === selectedConnector.sourceEntityId,
                 )?.name ?? "Missing entity"}{" "}
                 · {selectedConnector.sourcePortId}{" "}
                 {selectedConnector.direction === "directed" ? "→" : "↔"}{" "}
-                {chips.find(
+                {entities.find(
                   (chip) => chip.id === selectedConnector.targetEntityId,
                 )?.name ?? "Missing entity"}{" "}
                 · {selectedConnector.targetPortId}
@@ -1283,25 +1284,25 @@ export function WorldView({
               </button>
             </section>
           )}
-          {selectedChip && (
+          {selectedEntity && (
             <EntityActions
-              key={`actions:${selectedChip.id}`}
-              chip={selectedChip}
+              key={`actions:${selectedEntity.id}`}
+              entity={selectedEntity}
               disabled={controlsDisabled}
               onOpenCard={openKnowledgeCard}
               onAssign={assignFiles}
-              onEdit={editSelectedChip}
-              onBackendIdentity={() => setIdentityId(selectedChip.id)}
-              onAgents={() => openEntityAgents(selectedChip)}
+              onEdit={editSelectedEntity}
+              onBackendIdentity={() => setIdentityId(selectedEntity.id)}
+              onAgents={() => openEntityAgents(selectedEntity)}
               onSources={inspectFiles}
-              onDelete={deleteSelectedChip}
+              onDelete={deleteSelectedEntity}
               onDeselect={deselectEntity}
             />
           )}
-          {inspectorOpen && selectedChip && vaultPath && (
+          {inspectorOpen && selectedEntity && vaultPath && (
             <FileInspector
-              key={`sources:${selectedChip.id}`}
-              chip={selectedChip}
+              key={`sources:${selectedEntity.id}`}
+              entity={selectedEntity}
               vaultPath={vaultPath}
               sourceId={selectedFile?.sourceId ?? null}
               onSelect={inspectSource}
@@ -1328,8 +1329,8 @@ export function WorldView({
             </li>
           ))}
         </ul>
-        <ul className="worldview-sr-only" aria-label="WorldView chips">
-          {chips.map(
+        <ul className="worldview-sr-only" aria-label="WorldView entities">
+          {entities.map(
             /** Mirrors canvas entities for keyboard access and full metadata without visual panels. */ function renderChipAccess(
               chip,
             ) {
@@ -1346,8 +1347,8 @@ export function WorldView({
                     data-category={chip.category}
                     data-tags={JSON.stringify(chip.tags)}
                     aria-pressed={selectedId === chip.id}
-                    onClick={selectAccessibleChip}
-                    onKeyDown={moveAccessibleChip}
+                    onClick={selectAccessibleEntity}
+                    onKeyDown={moveAccessibleEntity}
                   >
                     {chip.name}
                     {chip.category ? `, ${chip.category}` : ""}
@@ -1359,7 +1360,7 @@ export function WorldView({
           )}
         </ul>
         <ul className="worldview-sr-only" aria-label="File buildings">
-          {chips.flatMap(
+          {entities.flatMap(
             /** Mirrors visible buildings and overflow markers for inspectable geometry and keyboard selection. */ function accessibleBuildings(
               chip,
             ) {
@@ -1437,12 +1438,12 @@ export function WorldView({
             WorldView requires Canvas 2D support. Restart the app to try again.
           </p>
         )}
-        {addingChip && (
-          <ChipDialog
-            key={editingChip?.id ?? "new"}
-            chip={editingChip ?? undefined}
-            onSave={saveChip}
-            onClose={closeChipDialog}
+        {addingEntity && (
+          <EntityDialog
+            key={editingEntity?.id ?? "new"}
+            entity={editingEntity ?? undefined}
+            onSave={entitySaveWorldView}
+            onClose={closeEntityDialog}
           />
         )}
         {connectorEndpoints && (
@@ -1451,12 +1452,12 @@ export function WorldView({
             endpoints={connectorEndpoints}
             connector={editingConnector ?? undefined}
             sourceName={
-              chips.find(
+              entities.find(
                 (chip) => chip.id === connectorEndpoints.sourceEntityId,
               )?.name ?? "Missing entity"
             }
             targetName={
-              chips.find(
+              entities.find(
                 (chip) => chip.id === connectorEndpoints.targetEntityId,
               )?.name ?? "Missing entity"
             }
@@ -1464,9 +1465,9 @@ export function WorldView({
             onClose={closeConnectorDialog}
           />
         )}
-        {assigningChip && vaultPath && (
+        {assigningEntity && vaultPath && (
           <AssignFilesDialog
-            chip={assigningChip}
+            entity={assigningEntity}
             vaultPath={vaultPath}
             onClose={closeAssignment}
           />
@@ -1503,25 +1504,25 @@ export function WorldView({
         )}
         {confirmation}
       </div>
-      {cardChip && (
+      {cardEntity && (
         <KnowledgeCard
-          key={cardChip.id}
-          chip={cardChip}
+          key={cardEntity.id}
+          entity={cardEntity}
           vaultPath={vaultPath}
           disabled={controlsDisabled}
           onBack={backToWorldView}
         />
       )}
-      {identityChip && vaultPath && (
+      {identityEntity && vaultPath && (
         <BackendIdentityWindow
-          key={`${vaultPath}:${identityChip.id}`}
-          chip={identityChip}
+          key={`${vaultPath}:${identityEntity.id}`}
+          chip={identityEntity}
           vaultPath={vaultPath}
           onClose={closeBackendIdentity}
         />
       )}
       <div
-        className={`worldview-save-status${cardChip ? " knowledge-card-save-status" : ""}`}
+        className={`worldview-save-status${cardEntity ? " knowledge-card-save-status" : ""}`}
         aria-live="polite"
       >
         {persistence.loading

@@ -13,13 +13,13 @@ import type {
   IdentityCapability,
   IdentityChunkPage,
 } from "../../types/backend-identity";
-import type { WorldViewChip } from "./chips";
+import type { WorldViewEntity } from "./entities";
 import {
   clampGeometry,
   resizeGeometry,
   type PanelGeometry,
 } from "../chat/panel-geometry";
-import { flushWorldViewWrites, requireWorldViewBridge } from "./chip-session";
+import { flushWorldViewWrites, requireWorldViewBridge } from "./entity-session";
 
 type Tab = "identity" | "knowledge" | "capabilities" | "log";
 const tabs: readonly Tab[] = ["identity", "knowledge", "capabilities", "log"];
@@ -66,7 +66,7 @@ export function BackendIdentityWindow({
   chip,
   vaultPath,
   onClose,
-}: Readonly<{ chip: WorldViewChip; vaultPath: string; onClose: () => void }>) {
+}: Readonly<{ chip: WorldViewEntity; vaultPath: string; onClose: () => void }>) {
   const panel = useRef<HTMLElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const [geometry, setGeometry] = useState<PanelGeometry>({

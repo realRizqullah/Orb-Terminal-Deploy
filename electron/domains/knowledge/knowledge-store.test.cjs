@@ -12,7 +12,7 @@ const {
   previewKnowledgeSource,
 } = require("./knowledge-store.cjs");
 const {
-  saveWorldViewChip,
+  entitySaveWorldViewRecord,
   assignWorldViewFiles,
   unassignWorldViewFile,
 } = require("../entity/worldview-store.cjs");
@@ -32,7 +32,7 @@ async function withUniverse(run) {
     for (const [name, content] of Object.entries(files))
       await fs.writeFile(path.join(root, name), content);
     for (const id of ["tsmc", "nvidia"]) {
-      await saveWorldViewChip(root, {
+      await entitySaveWorldViewRecord(root, {
         id,
         name: id,
         icon: "",
@@ -100,7 +100,7 @@ test("manual indexes save drafts and apply independently of entity source metada
   await withUniverse(async (root) => {
     const entityPath = path.join(
       root,
-      ".wonnyy",
+      ".orb",
       "worldview",
       "entities",
       "tsmc.md",
@@ -163,13 +163,7 @@ test("invalid or stale manual indexes preserve the last applied document", async
       null,
       true,
     );
-    const target = path.join(
-      root,
-      ".wonnyy",
-      "worldview",
-      "knowledge",
-      "tsmc.md",
-    );
+    const target = path.join(root, ".orb", "worldview", "knowledge", "tsmc.md");
     const original = await fs.readFile(target, "utf8");
     for (const ref of ["unknown.md", "unassigned.md", "../notes.md"]) {
       const invalid = await saveKnowledgeIndex(
@@ -277,13 +271,7 @@ test("knowledge metadata concurrency, corruption, and entity boundaries fail exp
     );
     await assert.rejects(readKnowledgeIndex(root, "../outside"), /Invalid|Zod/);
     await assert.rejects(readKnowledgeIndex(root, "missing-entity"));
-    const target = path.join(
-      root,
-      ".wonnyy",
-      "worldview",
-      "knowledge",
-      "tsmc.md",
-    );
+    const target = path.join(root, ".orb", "worldview", "knowledge", "tsmc.md");
     await fs.writeFile(target, "corrupt document");
     await assert.rejects(readKnowledgeIndex(root, "tsmc"), /frontmatter/);
     await assert.rejects(
@@ -306,7 +294,7 @@ test("deleting a Knowledge Index is scoped to an existing Entity and is idempote
     );
     const indexPath = path.join(
       root,
-      ".wonnyy",
+      ".orb",
       "worldview",
       "knowledge",
       "tsmc.md",

@@ -1,4 +1,4 @@
-import type { WorldViewChip } from "./chips";
+import type { WorldViewEntity } from "./entities";
 
 /**
  * Owns decoded session icons for one canvas; sync/dispose release unused image handlers.
@@ -13,7 +13,7 @@ export function createChipImageCache(
   let disposed = false;
 
   /** Loads newly referenced data icons and removes images no longer used by any chip. */
-  function sync(chips: readonly WorldViewChip[]): void {
+  function sync(chips: readonly WorldViewEntity[]): void {
     const sources = new Set<string>();
     for (const chip of chips) if (chip.iconImage) sources.add(chip.iconImage);
     for (const source of images.keys())

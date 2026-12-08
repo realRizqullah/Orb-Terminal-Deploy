@@ -4,7 +4,7 @@ const {
   idSchema,
   hashSchema,
 } = require("../../engines/backend-identity/schema.cjs");
-const { readWorldViewChip } = require("../entity/worldview-store.cjs");
+const { entityReadWorldViewRecord } = require("../entity/worldview-store.cjs");
 const {
   createIdentityRuntime,
 } = require("../../engines/backend-identity/identity-runtime.cjs");
@@ -33,7 +33,7 @@ async function inspect(root, operation, raw) {
         )
       )
         return false;
-      await readWorldViewChip(root, entityId);
+      await entityReadWorldViewRecord(root, entityId);
       return true;
     },
   });

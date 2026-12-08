@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import type { WorldViewChip } from "../worldview/chips";
+import type { WorldViewEntity } from "../worldview/entities";
 import { chipTextColor } from "../worldview/chip-colors";
 
 /** Displays selected entity actions, including assignment access when its canvas control is occluded by another entity. */
 export function EntityActions({
-  chip,
+  entity,
   disabled,
   onOpenCard,
   onAssign,
@@ -17,7 +17,7 @@ export function EntityActions({
   onDelete,
   onDeselect,
 }: Readonly<{
-  chip: WorldViewChip;
+  entity: WorldViewEntity;
   disabled: boolean;
   onOpenCard: () => void;
   onAssign: () => void;
@@ -40,24 +40,24 @@ export function EntityActions({
       aria-label="Selected entity actions"
     >
       <div className="worldview-entity-identity">
-        {chip.iconImage ? (
-          <img src={chip.iconImage} alt="" width={28} height={28} />
+        {entity.iconImage ? (
+          <img src={entity.iconImage} alt="" width={28} height={28} />
         ) : (
           <span
             className="entity-monogram"
             style={{
-              backgroundColor: chip.color,
-              color: chipTextColor(chip.color),
+              backgroundColor: entity.color,
+              color: chipTextColor(entity.color),
             }}
           >
-            {chip.name.charAt(0)}
+            {entity.name.charAt(0)}
           </span>
         )}
         <div>
-          <strong>{chip.name}</strong>
-          {chip.category && <span>{chip.category}</span>}
+          <strong>{entity.name}</strong>
+          {entity.category && <span>{entity.category}</span>}
           <span className="worldview-entity-key" title="Entity key">
-            {chip.id}
+            {entity.id}
           </span>
         </div>
         <button type="button" onClick={onDeselect} aria-label="Deselect entity">
@@ -106,7 +106,7 @@ export function EntityActions({
             onClick={() => act(onSources)}
             disabled={disabled}
           >
-            View Sources ({chip.sources?.length ?? 0})
+            View Sources ({entity.sources?.length ?? 0})
           </button>
           <button
             type="button"
@@ -117,11 +117,11 @@ export function EntityActions({
           </button>
           <button
             type="button"
-            className="worldview-delete-chip"
+            className="worldview-delete-entity"
             onClick={onDelete}
             disabled={disabled}
           >
-            Delete Chip
+            Delete Entity
           </button>
           <button type="button" onClick={() => act(onDeselect)}>
             Deselect

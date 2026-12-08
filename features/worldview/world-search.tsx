@@ -2,10 +2,10 @@
 
 import { useState, useSyncExternalStore } from "react";
 import {
-  getServerChips,
-  getSessionChips,
-  subscribeChips,
-} from "./chip-session";
+  getServerEntities,
+  getSessionEntities,
+  subscribeEntities,
+} from "./entity-session";
 
 /** Searches names and user-authored tags already loaded in WorldView. */
 export function WorldSearch({
@@ -19,9 +19,9 @@ export function WorldSearch({
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const chips = useSyncExternalStore(
-    subscribeChips,
-    getSessionChips,
-    getServerChips,
+    subscribeEntities,
+    getSessionEntities,
+    getServerEntities,
   );
   const normalized = query.trim().toLocaleLowerCase();
   const results = normalized

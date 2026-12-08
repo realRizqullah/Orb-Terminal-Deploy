@@ -2,8 +2,8 @@ import {
   CHIP_HALF_SIZE,
   CHIP_THICKNESS,
   DEFAULT_CHIP_COLOR,
-  type WorldViewChip,
-} from "./chips";
+  type WorldViewEntity,
+} from "./entities";
 import { shadeChipColor } from "./chip-colors";
 import {
   drawFileBuildings,
@@ -27,10 +27,10 @@ export type ChipPreview = Readonly<{ id: string; position: Point }>;
 
 /** Orders opaque platforms from the back of the world to the front; hit testing reverses this order. */
 export function orderChips(
-  chips: readonly WorldViewChip[],
+  chips: readonly WorldViewEntity[],
   preview?: ChipPreview | null,
-): WorldViewChip[] {
-  const ordered: WorldViewChip[] = [];
+): WorldViewEntity[] {
+  const ordered: WorldViewEntity[] = [];
   for (const chip of chips)
     ordered.push(
       preview?.id === chip.id ? { ...chip, position: preview.position } : chip,
@@ -52,20 +52,20 @@ export function orderChips(
  */
 export function hitTestChip(
   point: Point,
-  chips: readonly WorldViewChip[],
+  chips: readonly WorldViewEntity[],
   camera: WorldCamera,
   viewport: Viewport,
-): WorldViewChip | null {
+): WorldViewEntity | null {
   return hitTestWorld(point, chips, camera, viewport)?.chip ?? null;
 }
 
 /** Resolves buildings before their own platform, following the reverse of the scene's painter order. */
 export function hitTestWorld(
   point: Point,
-  chips: readonly WorldViewChip[],
+  chips: readonly WorldViewEntity[],
   camera: WorldCamera,
   viewport: Viewport,
-): { chip: WorldViewChip; building: WorldBuilding | null } | null {
+): { chip: WorldViewEntity; building: WorldBuilding | null } | null {
   const ordered = orderChips(chips);
   for (let index = ordered.length - 1; index >= 0; index -= 1) {
     const chip = ordered[index];
@@ -122,7 +122,7 @@ function drawPolygon(
  */
 export function drawWorldChips(
   context: CanvasRenderingContext2D,
-  chips: readonly WorldViewChip[],
+  chips: readonly WorldViewEntity[],
   camera: WorldCamera,
   viewport: Viewport,
   selectedId: string | null,

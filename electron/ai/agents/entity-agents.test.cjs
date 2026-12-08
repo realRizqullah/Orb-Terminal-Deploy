@@ -8,7 +8,7 @@ const { AgentStore } = require("./agent-store.cjs");
 const { EntityAgentService } = require("./entity-agents.cjs");
 const { DEFAULTS } = require("../model-registry.cjs");
 const {
-  saveWorldViewChip,
+  entitySaveWorldViewRecord,
   assignWorldViewFiles,
 } = require("../../domains/entity/worldview-store.cjs");
 const {
@@ -54,7 +54,7 @@ async function fixture(t, configured = false, compiled = true) {
     "DO_NOT_READ_OR_EXECUTE_REFERENCE",
   );
   for (const entityId of ["tsmc", "peer"]) {
-    await saveWorldViewChip(root, {
+    await entitySaveWorldViewRecord(root, {
       id: entityId,
       name: entityId === "tsmc" ? "TSMC" : "Peer",
       icon: "",

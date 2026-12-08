@@ -48,7 +48,7 @@ async function fixture(t) {
     await fs.rm(root, { recursive: true, force: true });
   });
   for (const id of ["a", "b", "c"])
-    await entities.saveWorldViewChip(root, {
+    await entities.entitySaveWorldViewRecord(root, {
       id,
       name: id,
       icon: "",
@@ -203,7 +203,7 @@ test("service denies absent, false and truthy-object host admission before persi
     read: async () => {
       throw Error("Persistence must not be reached");
     },
-    saveChip: async () => {
+    entitySaveWorldView: async () => {
       throw Error("Write must not be reached");
     },
   };
@@ -218,7 +218,7 @@ test("service denies absent, false and truthy-object host admission before persi
       (error) => error.code === "WORLDVIEW_ACCESS_DENIED",
     );
     await assert.rejects(
-      service.saveChip(
+      service.entitySaveWorldView(
         { root: "unused" },
         { id: "a", position: { x: 1, y: 1 } },
       ),
@@ -237,7 +237,7 @@ test("service denies absent, false and truthy-object host admission before persi
 
 test("repository preserves physical formats, unknown Entity metadata and stale-update semantics", async (t) => {
   const { root, context, service } = await fixture(t);
-  const file = path.join(root, ".wonnyy/worldview/entities/a.md");
+  const file = path.join(root, ".orb/worldview/entities/a.md");
   await fs.appendFile(file, "\nPrivate note remains an Entity concern.\n");
   const initial = await fs.readFile(file, "utf8");
   await service.createConnection(context, edge());
@@ -246,7 +246,7 @@ test("repository preserves physical formats, unknown Entity metadata and stale-u
   assert.deepEqual(
     JSON.parse(
       await fs.readFile(
-        path.join(root, ".wonnyy", "worldview", "connectors", "ab.json"),
+        path.join(root, ".orb", "worldview", "connectors", "ab.json"),
         "utf8",
       ),
     ),
@@ -259,8 +259,8 @@ test("repository preserves physical formats, unknown Entity metadata and stale-u
     service.updateConnection(context, { ...edited, name: "Stale" }, edge()),
     /changed on disk/,
   );
-  const moved = await service.saveChip(context, {
-    ...(await entities.readWorldViewChip(root, "a")),
+  const moved = await service.entitySaveWorldView(context, {
+    ...(await entities.entityReadWorldViewRecord(root, "a")),
     position: { x: 7, y: 3 },
   });
   assert.equal(moved.id, "a");
@@ -295,19 +295,19 @@ test("repository preserves physical formats, unknown Entity metadata and stale-u
     null,
     false,
   );
-  await service.removeEntity(context, "a");
+  await service.entityDelete(context, "a");
   assert.deepEqual(
     (await legacy.loadConnectors(root)).connectors.map((item) => item.id),
     ["bc"],
     "only connections referencing the deleted Entity are removed",
   );
-  await assert.rejects(entities.readWorldViewChip(root, "a"), {
+  await assert.rejects(entities.entityReadWorldViewRecord(root, "a"), {
     code: "ENOENT",
   });
-  await entities.readWorldViewChip(root, "b");
-  await entities.readWorldViewChip(root, "c");
+  await entities.entityReadWorldViewRecord(root, "b");
+  await entities.entityReadWorldViewRecord(root, "c");
   await assert.rejects(
-    fs.access(path.join(root, ".wonnyy", "worldview", "knowledge", "a.md")),
+    fs.access(path.join(root, ".orb", "worldview", "knowledge", "a.md")),
     { code: "ENOENT" },
   );
   assert.equal(
@@ -346,15 +346,15 @@ test("Entity deletion reports partial Connector cleanup and leaves Entity indexe
   });
 
   await assert.rejects(
-    partialService.removeEntity(context, "a"),
+    partialService.entityDelete(context, "a"),
     /removing 1 of 2 related connections.*Connection "ac".*simulated connector I\/O failure/,
   );
   assert.deepEqual(
     (await legacy.loadConnectors(root)).connectors.map((item) => item.id),
     ["ac", "bc"],
   );
-  await entities.readWorldViewChip(root, "a");
-  await fs.access(path.join(root, ".wonnyy", "worldview", "knowledge", "a.md"));
+  await entities.entityReadWorldViewRecord(root, "a");
+  await fs.access(path.join(root, ".orb", "worldview", "knowledge", "a.md"));
 });
 
 test("metadata query never loads neighbor knowledge/Identity or executes capabilities", async () => {
@@ -419,11 +419,12 @@ test("existing IPC routes the WorldView service and preserves DTO/channel/root c
   assert.deepEqual(created, { ok: true, value: edge() });
   const loaded = await handlers.get("worldview:load")(null, context);
   assert.equal(loaded.ok, true);
-  assert.equal(loaded.value.chips.length, 3);
+  assert.equal(loaded.value.entities.length, 3);
   assert.deepEqual(loaded.value.connectors, [edge()]);
   assert.deepEqual(Object.keys(loaded.value).sort(), [
     "chips",
     "connectors",
+    "entities",
     "indexDirectory",
     "issues",
     "rootPath",
