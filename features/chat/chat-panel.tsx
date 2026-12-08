@@ -20,8 +20,6 @@ export type { ChatMessage } from "../../types/ai";
 export type ChatPanelProps = {
   variant?: "panel" | "floating" | "workspace" | "window";
   controller: ChatController;
-  onOpenSource: (path: string) => void;
-  onExpandContext?: () => void;
   onUndock?: () => void;
   onPopOutWindow?: () => void;
   onAttachWindow?: () => void;
@@ -35,8 +33,6 @@ export type ChatPanelProps = {
 export function ChatPanel({
   variant = "panel",
   controller: chat,
-  onOpenSource,
-  onExpandContext,
   onUndock,
   onPopOutWindow,
   onAttachWindow,
@@ -55,12 +51,6 @@ export function ChatPanel({
   useEffect(() => {
     if (minimizeForCanvas) setIsMinimized(true);
   }, [minimizeForCanvas]);
-  useEffect(() => {
-    if (chat.openAgentVersion) {
-      setClosed(false);
-      setIsMinimized(false);
-    }
-  }, [chat.openAgentVersion]);
   const [position, setPosition] = useState<{
     left: number;
     top: number;
@@ -140,11 +130,7 @@ export function ChatPanel({
   const pulling = chat.pulls.find((p) => p.phase === "model-pulling");
   const statusLabel = !chat.conversation
     ? "NO ACTIVE CHAT"
-    : !chat.attached
-      ? chat.unavailableReason
-        ? "CONTEXT INVALID"
-        : "LOADING CONTEXT"
-      : chat.runtime.state === "CONTEXT_TOO_LARGE"
+    : chat.runtime.state === "CONTEXT_TOO_LARGE"
         ? "CONTEXT BUDGET EXCEEDED"
         : chat.busy &&
             chat.runtime.diagnostics?.timeoutRetryCount === 1 &&
@@ -508,7 +494,7 @@ export function ChatPanel({
       </div>
       <div className="chat-top-menus">
         <details className="chat-context">
-          <summary>Model and attached source details</summary>
+          <summary>Model details</summary>
           <span>
             {chat.effectiveSettings?.providerId !== "ollama" && !!chat.registry
               ? `ONLINE · ${chat.effectiveSettings?.providerId === "openrouter" ? "OpenRouter" : chat.effectiveSettings?.providerId === "nvidia" ? "NVIDIA NIM" : "Gemini"}`
@@ -517,7 +503,7 @@ export function ChatPanel({
           </span>
           <p className="chat-privacy">
             {chat.effectiveSettings?.providerId !== "ollama" && !!chat.registry
-              ? `Your question, instructions, conversation history and requested Universe evidence or assigned-agent answers are sent to ${chat.effectiveSettings?.providerId === "openrouter" ? "OpenRouter and its model providers" : chat.effectiveSettings?.providerId === "nvidia" ? "NVIDIA" : "Google Gemini"}.`
+              ? `Your question, instructions and conversation history are sent to ${chat.effectiveSettings?.providerId === "openrouter" ? "OpenRouter and its model providers" : chat.effectiveSettings?.providerId === "nvidia" ? "NVIDIA" : "Google Gemini"}.`
               : "Inference runs on this device."}
           </p>
           <p className="chat-memory">
@@ -529,52 +515,11 @@ export function ChatPanel({
               ? ` Last answer omitted ${chat.runtime.diagnostics.droppedExchanges} earlier exchanges.`
               : ""}
           </p>
-          <strong>Attached sources: None (integrations inactive)</strong>
-          {!chat.attached && chat.conversation && (
-            <div className="chat-detached">
-              Viewing:{" "}
-              {chat.conversation.contextIdentity.sources
-                .map((source) => source.relativePath)
-                .join(", ")}
-              <button
-                disabled={chat.busy}
-                onClick={() => {
-                  if (
-                    chat.conversation?.contextBoxId ||
-                    chat.conversation?.contextFile
-                  )
-                    chat.resume();
-                  else chat.newChat();
-                  focusComposer();
-                }}
-              >
-                {chat.conversation.contextBoxId || chat.conversation.contextFile
-                  ? "Recheck attached sources"
-                  : "Create bound chat"}
-              </button>
-            </div>
-          )}
-          {chat.unavailableReason && <p>{chat.unavailableReason}</p>}
         </details>
-        <div className="agent-provider-indicator">
-          {chat.effectiveSettings?.providerId === "ollama"
-            ? "LOCAL / Ollama"
-            : chat.registry
-              ? "ONLINE / " +
-                (chat.effectiveSettings!.providerId === "openrouter"
-                  ? "OpenRouter"
-                  : chat.effectiveSettings!.providerId === "nvidia"
-                    ? "NVIDIA"
-                    : "Gemini")
-              : "Checking provider"}{" "}
-          / {chat.context?.sources.length ?? 0} attached{" "}
-          {chat.context?.sources.length === 1 ? "file" : "files"}
-        </div>
         <ConversationHistory
           chat={chat}
           onCompose={focusComposer}
           workspace={variant === "workspace"}
-          onManageContext={onExpandContext}
         />
       </div>
       <section className="chat-profile" aria-label="Agent profile">
@@ -592,35 +537,16 @@ export function ChatPanel({
             <p className="chat-profile-description">
               {chat.agent.description || "Universe observer"}
             </p>
-            <p className="chat-profile-context">
-              {chat.runtime.state === "CONTEXT_TOO_LARGE"
-                  ? "Over Budget"
-                  : chat.unavailableReason
-                    ? "Missing Sources"
-                    : (chat.conversation?.contextFile?.relativePath ??
-                      chat.contextBoxes.find(
-                        (box) => box.id === chat.conversation?.contextBoxId,
-                      )?.name ??
-                      "Active Universe")}
-            </p>
+            <p className="chat-profile-context">Conversation</p>
           </div>
         </div>
       </section>
-      {chat.unavailableReason && (
-        <div className="chat-notice" role="status">
-          {chat.unavailableReason}
-          <button disabled={chat.busy} onClick={chat.newChat}>
-            Start Universe chat
-          </button>
-        </div>
-      )}
       {!chat.conversation && (
         <div className="agent-welcome">
           <strong>{agentName}</strong>
           <p>Chat with your configured model.</p>
           <p>
             Start a chat to observe your Universe and consult assigned agents.
-            No Context Box is required.
           </p>
         </div>
       )}
@@ -702,38 +628,6 @@ export function ChatPanel({
                       : "Response failed"}
                 </span>
               )}
-            {message.contextBox && (
-              <small className="chat-context-provenance">
-                Context: {message.contextBox.name}
-                {message.knowledgeBox
-                  ? ` + ${message.knowledgeBox.name}`
-                  : ""}{" "}
-                / revision {message.contextBox.revision}
-              </small>
-            )}
-            {message.contextFile && (
-              <small className="chat-context-provenance">
-                Context file: {message.contextFile.relativePath}
-                {message.knowledgeBox ? ` + ${message.knowledgeBox.name}` : ""}
-              </small>
-            )}
-
-            {message.sources?.length ? (
-              <div className="chat-sources">
-                <span>
-                  {"SOURCES USED"} · {message.sources.length}
-                </span>
-                {message.sources.map((source) => (
-                  <button
-                    key={source.sourceId}
-                    title={`Version used: SHA-256 ${source.contentHash}. Opens the current file; historical source text is not stored.`}
-                    onClick={() => onOpenSource(source.relativePath)}
-                  >
-                    {source.relativePath}
-                  </button>
-                ))}
-              </div>
-            ) : null}
             {message.runId && (
               <span className="chat-run-id">
                 RUN {message.runId.slice(0, 8)} · {message.model}
@@ -808,14 +702,6 @@ export function ChatPanel({
                 {progress.unit}
               </small>
             )}
-            {!!chat.runtime.status?.context?.estimatedTokens && (
-              <small>
-                {" "}
-                · ~
-                {chat.runtime.status.context.estimatedTokens.toLocaleString()}{" "}
-                tokens estimated
-              </small>
-            )}
           </article>
         )}
       </div>
@@ -840,16 +726,6 @@ export function ChatPanel({
             </button>
           </div>
         )}
-      {chat.runtime.state === "CONTEXT_INSUFFICIENT" && (
-        <div className="chat-notice" role="status">
-          CONTEXT INSUFFICIENT · Add the missing evidence to this Context Box,
-          or explicitly switch boxes before your next message. Checked:{" "}
-          {chat.context?.sources.map((s) => s.relativePath).join(", ")}
-          {onExpandContext && (
-            <button onClick={onExpandContext}>REVIEW CONTEXT</button>
-          )}
-        </div>
-      )}
       <form className="chat-composer" onSubmit={submit}>
         <textarea
           ref={composerRef}
@@ -870,7 +746,7 @@ export function ChatPanel({
           placeholder={
             chat.retryOnSubmit
               ? "Press Enter to retry the last message…"
-              : "Ask about the attached Context Box…"
+              : "Write a message…"
           }
           aria-label="Chat question"
         />
@@ -910,7 +786,7 @@ export function ChatPanel({
             ["failed", "interrupted"].includes(latest.status) && (
               <button
                 onClick={chat.retry}
-                disabled={chat.busy || !chat.attached}
+                disabled={chat.busy || !chat.conversation}
               >
                 Retry
               </button>

@@ -11,9 +11,11 @@ test("chat presents actionable structured runtime errors", () => {
   );
   assert.match(
     chatErrorMessage(
-      Object.assign(new Error("changed"), { code: "BRAIN_SOURCE_CHANGED" }),
+      Object.assign(new Error("invalid request"), {
+        code: "MODEL_INVALID_REQUEST",
+      }),
     ),
-    /Approved context/,
+    /MODEL_INVALID_REQUEST/,
   );
   assert.match(
     chatErrorMessage(

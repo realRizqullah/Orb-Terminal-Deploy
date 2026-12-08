@@ -13,7 +13,7 @@ async function invokeModel(channel, input) {
 // Future desktop capabilities must be exposed here deliberately, not by giving
 // renderer components unrestricted Node.js or filesystem access.
 contextBridge.exposeInMainWorld("orbistryDesktop", {
-  apiVersion: 23,
+  apiVersion: 24,
   platform: process.platform,
   vault: {
     getSnapshot: () => ipcRenderer.invoke("vault:getSnapshot"),
@@ -66,17 +66,6 @@ contextBridge.exposeInMainWorld("orbistryDesktop", {
       return result.value;
     },
   },
-  stations: {
-    getState: () => ipcRenderer.invoke("stations:getState"),
-    create: (name) => ipcRenderer.invoke("stations:create", name),
-    rename: (id, name) => ipcRenderer.invoke("stations:rename", id, name),
-    delete: (id) => ipcRenderer.invoke("stations:delete", id),
-    setAssignments: (paths, stationId, assigned) =>
-      ipcRenderer.invoke("stations:setAssignments", paths, stationId, assigned),
-    suggestions: () => ipcRenderer.invoke("stations:suggestions"),
-    reattach: (fromPath, toPath) =>
-      ipcRenderer.invoke("stations:reattach", fromPath, toPath),
-  },
   ai: {
     deleteAgent: (input) => invokeModel("ai:deleteAgent", input),
     clearEntityAgentChat: (input) =>
@@ -89,30 +78,6 @@ contextBridge.exposeInMainWorld("orbistryDesktop", {
       invokeModel("ai:retrieveEntityAgentKnowledge", input),
     sendEntityAgent: (input) => invokeModel("ai:sendEntityAgent", input),
     connectCredential: (input) => invokeModel("ai:connectCredential", input),
-    providedModels: () => invokeModel("ai:providedModels"),
-    modelFavorites: () => invokeModel("ai:modelFavorites"),
-    frontOfficeState: (task) => invokeModel("ai:frontOfficeState", task),
-    frontOfficeConfig: (input) => invokeModel("ai:frontOfficeConfig", input),
-    frontOfficeRefresh: (provider) =>
-      invokeModel("ai:frontOfficeRefresh", provider),
-    frontOfficeOverride: (input) =>
-      invokeModel("ai:frontOfficeOverride", input),
-    frontOfficeEvidence: (input) =>
-      invokeModel("ai:frontOfficeEvidence", input),
-    frontOfficeFavorite: (input) =>
-      invokeModel("ai:frontOfficeFavorite", input),
-    frontOfficeHealth: () => invokeModel("ai:frontOfficeHealth"),
-    frontOfficeList: () => invokeModel("ai:frontOfficeList"),
-    frontOfficeRead: (id) => invokeModel("ai:frontOfficeRead", id),
-    frontOfficeCreate: () => invokeModel("ai:frontOfficeCreate"),
-    frontOfficeDelete: (id) => invokeModel("ai:frontOfficeDelete", id),
-    frontOfficeExport: (format) => invokeModel("ai:frontOfficeExport", format),
-    frontOfficeChat: (input) => invokeModel("ai:frontOfficeChat", input),
-    onFrontOfficeEvent: (callback) => {
-      const listener = (_, value) => callback(value);
-      ipcRenderer.on("ai:frontOfficeEvent", listener);
-      return () => ipcRenderer.removeListener("ai:frontOfficeEvent", listener);
-    },
     providerUsage: (input) => invokeModel("ai:providerUsage", input),
     openRouterUsage: (input) => invokeModel("ai:openRouterUsage", input),
     onUsageChanged: (callback) => {
@@ -126,25 +91,11 @@ contextBridge.exposeInMainWorld("orbistryDesktop", {
     getVaultIdentity: () => invokeModel("ai:getVaultIdentity"),
     saveAgentConstruction: (input) =>
       invokeModel("ai:saveAgentConstruction", input),
-    previewConstructionBox: (input) =>
-      invokeModel("ai:previewConstructionBox", input),
-    listConstructionFiles: () => invokeModel("ai:listConstructionFiles"),
-    previewConstructionFile: (input) =>
-      invokeModel("ai:previewConstructionFile", input),
     proposeKnowledge: (input) => invokeModel("ai:proposeKnowledge", input),
     retrieveKnowledge: (input) => invokeModel("ai:retrieveKnowledge", input),
     saveAgent: (input) => invokeModel("ai:saveAgent", input),
     chooseAgentAvatar: () => invokeModel("ai:chooseAgentAvatar"),
     chooseAgentBackdrop: (kind) => invokeModel("ai:chooseAgentBackdrop", kind),
-    previewBoxSelection: (paths) =>
-      invokeModel("ai:previewBoxSelection", paths),
-    inspectContextBox: (id) => invokeModel("ai:inspectContextBox", id),
-    editContextBox: (input) => invokeModel("ai:editContextBox", input),
-    switchContextBox: (input) => invokeModel("ai:switchContextBox", input),
-    listContextBoxes: () => invokeModel("ai:listContextBoxes"),
-    saveContextBox: (input) => invokeModel("ai:saveContextBox", input),
-    renameContextBox: (input) => invokeModel("ai:renameContextBox", input),
-    checkConversation: (id) => invokeModel("ai:checkConversation", id),
     pullModel: (model) => invokeModel("ai:pullModel", model),
     pullStatus: () => invokeModel("ai:pullStatus"),
     cancelPull: (model) => invokeModel("ai:cancelPull", model),
@@ -161,7 +112,6 @@ contextBridge.exposeInMainWorld("orbistryDesktop", {
     settings: (input) => invokeModel("ai:settings", input),
     saveCredential: (input) => invokeModel("ai:saveCredential", input),
     removeCredential: (input) => invokeModel("ai:removeCredential", input),
-    context: (input) => invokeModel("ai:context", input),
     listConversations: () => invokeModel("ai:listConversations"),
     createConversation: (input) => invokeModel("ai:createConversation", input),
     renameConversation: (input) => invokeModel("ai:renameConversation", input),
@@ -170,7 +120,6 @@ contextBridge.exposeInMainWorld("orbistryDesktop", {
     clearConversations: () => invokeModel("ai:clearConversations"),
     resumeConversation: (id) => invokeModel("ai:resumeConversation", id),
     gatewayActivity: (id) => invokeModel("ai:gatewayActivity", id),
-    refreshSource: () => invokeModel("ai:refreshSource"),
     onEvent: (callback) => {
       const listener = (_, value) => callback(value);
       ipcRenderer.on("ai:event", listener);

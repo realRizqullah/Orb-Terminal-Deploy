@@ -20,7 +20,7 @@ async function fixture(t) {
     vault = path.join(root, "Universe");
   await fs.mkdir(profile);
   await fs.mkdir(vault);
-  const history = path.join(vault, ".wonnyy/conversations/history.json");
+  const history = path.join(vault, ".orb/conversations/history.json");
   await fs.mkdir(path.dirname(history), { recursive: true });
   await fs.writeFile(history, "preserve-until-valid");
   return { root, profile, vault, history };
@@ -108,7 +108,7 @@ test("reset rejects overlapping roots before destructive work", async (t) => {
 
 test("reset preview does not load retained Engine result bodies", async (t) => {
   const f = await fixture(t),
-    file = path.join(f.vault, ".wonnyy/worldview/agents/results/large.json");
+    file = path.join(f.vault, ".orb/worldview/agents/results/large.json");
   await fs.mkdir(path.dirname(file), { recursive: true });
   await fs.writeFile(file, "synthetic-body".repeat(10000));
   const canonical = await fs.realpath(file);
@@ -137,10 +137,7 @@ test("reset preflight rejects invalid configuration targets and malformed agent 
     "preserve-until-valid",
   );
   const session = await fixture(t),
-    file = path.join(
-      session.vault,
-      ".wonnyy/worldview/agents/sessions/one.json",
-    );
+    file = path.join(session.vault, ".orb/worldview/agents/sessions/one.json");
   await fs.mkdir(path.dirname(file), { recursive: true });
   await fs.writeFile(file, JSON.stringify({ messages: null, error: null }));
   await assert.rejects(

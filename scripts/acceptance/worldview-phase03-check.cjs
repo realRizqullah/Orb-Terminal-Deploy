@@ -231,7 +231,7 @@ async function verifyUniverseAssignments({
   );
   const index = path.join(
     vault,
-    ".wonnyy",
+    ".orb",
     "worldview",
     "entities",
     `${research.id}.md`,
@@ -588,7 +588,7 @@ async function verifyUniverseAssignments({
   );
   return {
     status: "passed",
-    storage: ".wonnyy/worldview/entities/<entity-id>.md",
+    storage: ".orb/worldview/entities/<entity-id>.md",
     sourceReference: "existing Vault forward-slash relativePath",
     originals: `${hashes.size} files verified unchanged`,
     maximumVisible: 36,

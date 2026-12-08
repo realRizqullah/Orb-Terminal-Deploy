@@ -31,7 +31,6 @@ async function runAssignedTurn({
   recordRun,
   entityContext,
   toolRuntime,
-  telemetryRoot,
 }) {
   if (!entityContext?.entity?.id)
     throw new ModelRuntimeError(
@@ -39,16 +38,10 @@ async function runAssignedTurn({
       "Assigned chat requires a host-bound Entity context.",
     );
   const started = Date.now();
-  const baseline =
-    require("../llm-front-office/observability.cjs").createBaselineObserver({
-      requestId,
-      runId,
-      conversationId,
-      providerId: settings.providerId,
-      modelId: settings.modelId,
-      agentId: agentId ?? agent?.id,
-      requestLogger,
-    });
+  const observedComplete = (input, callType = "generation") =>
+    requestLogger?.complete
+      ? requestLogger.complete(provider, input, callType)
+      : provider.complete(input);
   const active = agent?.construction?.active;
   const instructions = active?.instructions ?? agent?.customInstructions ?? "";
   const personality = active?.personality ?? agent?.personality ?? "";
@@ -66,7 +59,7 @@ async function runAssignedTurn({
                 ? require("./entity-agent-protocol.cjs").instruction
                 : "No tools are exposed to this model.",
             ].join("\n")
-          : "You have no access to local files, Vault, WorldView, Context Boxes, knowledge retrieval or tools. Do not claim to read or change them. Answer using the conversation and your general knowledge.",
+          : "You have no access to local files, Vault, WorldView, knowledge retrieval or tools. Do not claim to read or change them. Answer using the conversation and your general knowledge.",
         instructions,
         ...(active?.nodes ?? [])
           .filter((node) =>
@@ -150,19 +143,6 @@ async function runAssignedTurn({
     sourcesActuallyRead:
       entityContext?.chunks.map((chunk) => chunk.sourceId) ?? [],
   });
-  /** Optional content-free metrics must not turn a persisted successful answer into a failed duplicate run. */
-  const retainMetrics = async () => {
-    if (!telemetryRoot) return;
-    try {
-      await require("../llm-front-office/telemetry-store.cjs").recordTrace(
-        telemetryRoot,
-        baseline.snapshot(),
-        30,
-      );
-    } catch {
-      diagnostics.telemetryError = "Local usage metrics could not be retained.";
-    }
-  };
   try {
     const budget = budgetHistory(
       [...base, ...contextMessages],
@@ -192,33 +172,36 @@ async function runAssignedTurn({
     /** Uses the same provider and observer for each validated assignment tool step or the ordinary single completion. */
     const complete = (patch = {}) =>
       recover(() =>
-        baseline.complete(provider, {
-          id: runId,
-          model: settings.modelId,
-          messages,
-          settings,
-          contextWindow: settings.contextWindow,
-          // Existing provider adapters normalize their response to this text envelope.
-          format: {
-            type: "object",
-            properties: { answer: { type: "string" } },
-            required: ["answer"],
-            additionalProperties: false,
+        observedComplete(
+          {
+            id: runId,
+            model: settings.modelId,
+            messages,
+            settings,
+            contextWindow: settings.contextWindow,
+            // Existing provider adapters normalize their response to this text envelope.
+            format: {
+              type: "object",
+              properties: { answer: { type: "string" } },
+              required: ["answer"],
+              additionalProperties: false,
+            },
+            signal,
+            onDiagnostic: (step, details) => requestLogger?.step(step, details),
+            onGenerationStarted: () => {
+              generationStarted = true;
+            },
+            onContent: (raw) => {
+              generationStarted = true;
+              if (settings.streaming && !toolRuntime) {
+                const content = answerPrefix(raw);
+                if (content) onEvent({ state: "GENERATING", content });
+              }
+            },
+            ...patch,
           },
-          signal,
-          onDiagnostic: (step, details) => requestLogger?.step(step, details),
-          onGenerationStarted: () => {
-            generationStarted = true;
-          },
-          onContent: (raw) => {
-            generationStarted = true;
-            if (settings.streaming && !toolRuntime) {
-              const content = answerPrefix(raw);
-              if (content) onEvent({ state: "GENERATING", content });
-            }
-          },
-          ...patch,
-        }),
+          patch.answerRepair ? "answer-repair" : "generation",
+        ),
       );
     const response = toolRuntime
       ? await require("./entity-agent-protocol.cjs").runEntityProtocol({
@@ -246,8 +229,6 @@ async function runAssignedTurn({
         "MODEL_INVALID_RESPONSE",
         "The model did not finish a valid answer. Retry or adjust the output limit.",
       );
-    baseline.finish("succeeded");
-    diagnostics.frontOffice = baseline.snapshot();
     diagnostics.executionLocation =
       response.diagnostics?.executionLocation ??
       (settings.providerId === "ollama" ? "local" : "remote");
@@ -261,14 +242,8 @@ async function runAssignedTurn({
       usage: response.usage ?? null,
       error: null,
     });
-    await retainMetrics();
   } catch (caught) {
     const error = signal.aborted ? signal.reason : caught;
-    baseline.finish(
-      error.code === "MODEL_CANCELLED" ? "cancelled" : "failed",
-      error,
-    );
-    diagnostics.frontOffice = baseline.snapshot();
     await recordRun({
       ...metadata(),
       status: error.code === "MODEL_CANCELLED" ? "cancelled" : "failed",
@@ -277,7 +252,6 @@ async function runAssignedTurn({
       usage: null,
       error: serializeModelError(error),
     });
-    await retainMetrics();
     throw error;
   }
 }

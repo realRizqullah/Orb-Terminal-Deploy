@@ -475,8 +475,7 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
-.agent-history-row small,
-.agent-box-list small {
+.agent-history-row small {
   display: block;
   color: var(--orb-muted);
 }
@@ -510,21 +509,6 @@
 }
 .agent-create-dialog h2 {
   font-size: 17px;
-}
-.agent-box-list {
-  max-height: 260px;
-  overflow: auto;
-  margin: 10px 0;
-}
-.agent-box-list label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 0;
-}
-.agent-box-list label span {
-  flex: 1;
-  overflow-wrap: anywhere;
 }
 .agent-welcome {
   text-align: center;
@@ -622,86 +606,12 @@
   font-size: 10px;
   color: var(--orb-muted);
 }
-.chat-sources,
-.chat-source-evidence {
-  opacity: 1;
-}
-.chat-sources > span,
-.chat-sources button {
-  font-size: 10px;
-  color: var(--orb-mist);
-}
 .chat-run-id {
   font-size: 9px;
   color: var(--orb-muted);
 }
 .chat-composer textarea {
   font-size: 12px;
-}
-.agent-box-selector select {
-  background: var(--orb-raised);
-  color: var(--orb-frost);
-  border: 1px solid var(--orb-slate);
-  padding: 6px 8px;
-  border-radius: 4px;
-  cursor: pointer;
-  text-align: left;
-}
-.agent-box-selector {
-  display: grid;
-  width: 100%;
-  gap: 4px;
-}
-.agent-box-selector select {
-  width: 100%;
-  min-width: 0;
-}
-.context-box-manager-form input {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  margin: 6px 0;
-  padding: 8px;
-  border: 1px solid var(--orb-slate);
-  background: var(--orb-panel);
-  color: var(--orb-frost);
-}
-.context-box-manager-form label {
-  display: block;
-  margin-top: 10px;
-  color: var(--orb-mist);
-  font-size: 11px;
-}
-.context-manager-boxes {
-  display: grid;
-  gap: 6px;
-}
-.context-manager-box-row {
-  display: flex;
-  gap: 5px;
-  align-items: stretch;
-}
-.context-manager-box-row > .station-filter {
-  flex: 0 0 28px;
-  align-self: stretch;
-  height: auto;
-}
-.context-manager-box-row > button:not(.station-filter) {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 5px;
-  text-align: left;
-  padding: 9px;
-  background: var(--orb-panel);
-  color: var(--orb-frost);
-  border: 1px solid var(--orb-slate);
-  cursor: pointer;
-  overflow-wrap: anywhere;
-}
-.context-manager-boxes small {
-  color: var(--orb-muted);
-  font-size: 10px;
 }
 dialog.knowledge-proposal-dialog {
   position: fixed;

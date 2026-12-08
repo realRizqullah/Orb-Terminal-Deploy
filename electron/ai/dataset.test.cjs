@@ -345,7 +345,7 @@ test("worker enforces scope and is cancellable", async () => {
       session.call("query", {
         queries: [{ sourceId: "../secret.csv", operation: "profile" }],
       }),
-      /outside the approved/,
+      /outside its authorized source scope/,
     );
     const pending = session.call("load", {
       sources: [
@@ -457,8 +457,6 @@ function integration(provider, content, history = []) {
         {
           model: "test",
           userMessage: "What is the total revenue?",
-          activeStationIds: [],
-          matchMode: "any",
           history,
         },
         { settings: DEFAULTS, ...options },

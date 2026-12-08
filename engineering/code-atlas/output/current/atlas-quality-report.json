@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-08T16:09:29.666Z",
+  "commitSha": "e52727289e7d727b79bb6cfccad2d30c7106d370",
+  "verified": {
+    "inventoriedFiles": 312,
+    "symbols": 5271,
+    "resolvedCallSites": 4487,
+    "dependencies": 1339,
+    "unresolvedLocalDependencies": 0,
+    "unresolvedCalls": 19414,
+    "ipcOperations": 115,
+    "syntaxDiagnostics": 0
+  },
+  "heuristics": {
+    "largeFileThresholdLines": 600,
+    "largeFiles": [
+      {
+        "file": "app/app-shell.tsx",
+        "lines": 656,
+        "role": "production",
+        "module": "portal-shell"
+      },
+      {
+        "file": "electron/ai/agents/agent-store.cjs",
+        "lines": 661,
+        "role": "production",
+        "module": "agents"
+      },
+      {
+        "file": "electron/ai/agents/entity-agents.cjs",
+        "lines": 904,
+        "role": "production",
+        "module": "agents"
+      },
+      {
+        "file": "electron/ai/dataset.test.cjs",
+        "lines": 742,
+        "role": "test",
+        "module": "ai-runtime"
+      },
+      {
+        "file": "electron/ai/orchestrator.cjs",
+        "lines": 1029,
+        "role": "production",
+        "module": "ai-runtime"
+      },
+      {
+        "file": "electron/ai/providers/ollama-provider.cjs",
+        "lines": 636,
+        "role": "production",
+        "module": "providers"
+      },
+      {
+        "file": "electron/ai/providers/openai-chat-provider.cjs",
+        "lines": 609,
+        "role": "production",
+        "module": "providers"
+      },
+      {
+        "file": "electron/backend-identity.test.cjs",
+        "lines": 718,
+        "role": "test",
+        "module": "identity"
+      },
+      {
+        "file": "electron/domains/universe/vault-service.cjs",
+        "lines": 914,
+        "role": "production",
+        "module": "vault"
+      },
+      {
+        "file": "engineering/code-atlas/src/analyzers/atlas-analyze-repository.cjs",
+        "lines": 709,
+        "role": "tooling",
+        "module": "tooling"
+      },
+      {
+        "file": "engineering/code-atlas/src/renderers/atlas-render-artifacts.cjs",
+        "lines": 751,
+        "role": "tooling",
+        "module": "tooling"
+      },
+      {
+        "file": "features/agents/agent-construction.tsx",
+        "lines": 1109,
+        "role": "production",
+        "module": "portal-agents"
+      },
+      {
+        "file": "features/agents/agent-workspace.tsx",
+        "lines": 1111,
+        "role": "production",
+        "module": "portal-agents"
+      },
+      {
+        "file": "features/chat/chat-panel.tsx",
+        "lines": 869,
+        "role": "production",
+        "module": "portal-chat"
+      },
+      {
+        "file": "features/chat/use-chat-runtime.ts",
+        "lines": 998,
+        "role": "production",
+        "module": "portal-chat"
+      },
+      {
+        "file": "features/model-settings/model-settings.tsx",
+        "lines": 622,
+        "role": "production",
+        "module": "portal-settings"
+      },
+      {
+        "file": "features/worldview/worldview.tsx",
+        "lines": 1563,
+        "role": "production",
+        "module": "portal-worldview"
+      },
+      {
+        "file": "scripts/acceptance/electron-worldview-smoke.cjs",
+        "lines": 1469,
+        "role": "tooling",
+        "module": "tooling"
+      },
+      {
+        "file": "scripts/acceptance/worldview-phase03-check.cjs",
+        "lines": 602,
+        "role": "tooling",
+        "module": "tooling"
+      },
+      {
+        "file": "scripts/acceptance/worldview-phase06-check.cjs",
+        "lines": 603,
+        "role": "tooling",
+        "module": "tooling"
+      }
+    ],
+    "undocumentedCallableDeclarations": 3935
+  },
+  "notAssessed": [
+    "Unused or unreachable exports",
+    "Runtime execution reachability",
+    "Permission correctness beyond statically visible contracts"
+  ]
+}

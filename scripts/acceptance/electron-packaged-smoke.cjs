@@ -141,7 +141,6 @@ async function main() {
           nativeScannedPdfOcr: true,
           packagedCsvWorker: true,
           customAgentCreation: true,
-          contextBoxCreation: true,
           realProviderCalls: false,
           rendererErrors: errors,
         },
@@ -150,7 +149,7 @@ async function main() {
       ),
     );
     console.log(
-      "PASS: actual packaged executable; empty state and keys; CSP; native image/scanned-PDF OCR; first custom agent and Context Box.",
+      "PASS: actual packaged executable; empty state and keys; CSP; native image/scanned-PDF OCR; packaged CSV worker and first custom agent.",
     );
   } catch (error) {
     if (app) {

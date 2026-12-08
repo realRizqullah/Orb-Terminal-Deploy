@@ -6,19 +6,13 @@ import type {
   ProviderConnection,
   AgentConfig,
   AgentConstructionConfig,
-  ConstructionFileBinding,
-  ConstructionSourceBinding,
   AgentAppearanceOptions,
   ModelRuntimeErrorValue,
-  ContextBox,
-  ContextBoxEdit,
   ModelPullStatus,
   Conversation,
-  ContextIdentity,
   ModelSettings,
   ModelCheckResult,
   RegistryState,
-  ScopeSelection,
   ChatState,
 } from "../../types/ai";
 import { connectAi } from "./desktop-client";
@@ -28,8 +22,6 @@ import { chatErrorMessage } from "./context-readiness";
 type Options = {
   gateway?: boolean;
   vaultPath: string | null;
-  contextKey: string;
-  scope: ScopeSelection;
 };
 const errorState = (error: unknown): ChatState => {
   const code = (error as { code?: string })?.code;
@@ -45,25 +37,14 @@ const errorState = (error: unknown): ChatState => {
 };
 
 /** Owns desktop conversation/model state. Gateway mode pins the coordinator identity and isolates its local selection without migrating older chats. */
-export function useChatRuntime({
-  vaultPath,
-  contextKey,
-  scope,
-  gateway = false,
-}: Options) {
-  const storagePrefix = gateway ? "orbistry-gateway" : "qterminal";
+export function useChatRuntime({ vaultPath, gateway = false }: Options) {
+  const storagePrefix = gateway ? "orbistry-gateway" : "orbterminal";
   const [runtime, dispatch] = useReducer(runtimeReducer, initialRuntime);
-  const [contextBoxes, setContextBoxes] = useState<ContextBox[]>([]);
-  const [preselectedBoxId, setPreselectedBoxId] = useState("");
-  const [boxesVersion, setBoxesVersion] = useState(0);
-  const [openAgentVersion, setOpenAgentVersion] = useState(0);
   const [creatingChat, setCreatingChat] = useState(false);
-  const [contextError, setContextError] = useState<string | null>(null);
   const [pulls, setPulls] = useState<ModelPullStatus[]>([]);
   const [draft, setDraft] = useState("");
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [conversation, setConversation] = useState<Conversation | null>(null);
-  const [context, setContext] = useState<ContextIdentity | null>(null);
   const [registry, setRegistry] = useState<RegistryState | null>(null);
   const [agent, setAgent] = useState<AgentConfig | null>(null);
   const [agents, setAgents] = useState<AgentConfig[]>([]);
@@ -89,13 +70,11 @@ export function useChatRuntime({
   } | null>(null);
   const selected = useRef<Conversation | null>(null);
   const chats = useRef<Conversation[]>([]);
-  const scopeRef = useRef(scope);
   const mutation = useRef(false);
   const checksStopped = useRef(false);
   const checkedLoadedKeys = useRef(new Set<string>());
   const scanActive = useRef(false);
   const operationDone = useRef<Promise<void>>(Promise.resolve());
-  scopeRef.current = scope;
   selected.current = conversation;
   chats.current = conversations;
 
@@ -126,11 +105,8 @@ export function useChatRuntime({
     });
     setConnected(false);
     setConversation(null);
-    setContextBoxes([]);
-    setPreselectedBoxId("");
     setCreatingChat(false);
     setConversations([]);
-    setContext(null);
     setDraft("");
     setAgent(null);
     setAgents([]);
@@ -180,19 +156,6 @@ export function useChatRuntime({
               requestId: event.requestId,
               error: event.error,
             };
-          // Bridge promise rejections may lose custom Error properties. The
-          // versioned runtime event retains the authoritative context error code.
-          if (
-            event.error &&
-            [
-              "MODEL_CONTEXT_INVALID",
-              "BRAIN_SOURCE_CHANGED",
-              "BRAIN_SOURCE_UNAVAILABLE",
-            ].includes(event.error.code)
-          ) {
-            setContext(null);
-            setContextError(event.error.message);
-          }
           dispatch({ type: "event", event });
           if (event.conversation) accept(event.conversation);
         });
@@ -203,16 +166,6 @@ export function useChatRuntime({
         if (session.current !== version) return;
         setRegistry(models);
         setConversations(list);
-        setStartup({
-          vaultPath,
-          progress: 60,
-          label: "Loading Context Boxes",
-          error: null,
-        });
-        setContextBoxes(
-          vaultPath && !gateway ? await client.listContextBoxes() : [],
-        );
-        if (session.current !== version) return;
         let savedId: string | null = null;
         try {
           savedId = localStorage.getItem(
@@ -296,9 +249,6 @@ export function useChatRuntime({
 
   useEffect(() => {
     if (!connected || !bridge.current) return;
-    let stale = false;
-    setContext(null);
-    setContextError(null);
     try {
       localStorage.setItem(
         storagePrefix + "-active-agent:" + vaultPath,
@@ -320,30 +270,7 @@ export function useChatRuntime({
         );
       }
     } catch {}
-    if (!conversation) return;
-    void bridge.current
-      .checkConversation(conversation.id)
-      .then((identity) => {
-        if (!stale) {
-          setContext(identity);
-          setContextError(null);
-        }
-      })
-      .catch((error) => {
-        if (!stale) setContextError(chatErrorMessage(error));
-      });
-    return () => {
-      stale = true;
-    };
-  }, [
-    connected,
-    conversation?.id,
-    conversation?.contextBoxId,
-    contextKey,
-    vaultPath,
-    boxesVersion,
-    activeAgentId,
-  ]);
+  }, [connected, conversation?.id, vaultPath, activeAgentId]);
 
   const interruptChecks = useCallback(async () => {
     if (!scanActive.current) return;
@@ -397,7 +324,6 @@ export function useChatRuntime({
       eventError.current?.requestId === id ? eventError.current.error : null,
     [],
   );
-  const attached = Boolean(context && conversation);
   const run = useCallback(
     async (text: string, retryOf?: string) => {
       await interruptChecks();
@@ -408,19 +334,8 @@ export function useChatRuntime({
         !text.trim()
       )
         return;
-      if (
-        !bridge.current ||
-        !conversation ||
-        !context ||
-        !attached ||
-        contextError
-      ) {
-        fail(
-          new Error(
-            contextError ??
-              "Resume this chat's approved source or start a new chat first.",
-          ),
-        );
+      if (!bridge.current || !conversation) {
+        fail(new Error("Create a chat before sending a message."));
         return;
       }
       const client = bridge.current;
@@ -432,16 +347,13 @@ export function useChatRuntime({
       setDraft("");
       try {
         const result = await client.chat({
-          ...scopeRef.current,
           conversationId: conversation.id,
-          expectedContextId: context.id,
           requestId,
           userMessage: text,
           ...(retryOf ? { retryOf } : {}),
         });
         if (version === session.current) {
           accept(result.conversation);
-          setContext(result.conversation.contextIdentity);
         }
       } catch (error) {
         if (version === session.current) {
@@ -452,15 +364,6 @@ export function useChatRuntime({
               terminalError,
             );
           fail(error);
-          const invalidContext = [
-            "MODEL_CONTEXT_INVALID",
-            "BRAIN_SOURCE_CHANGED",
-            "BRAIN_SOURCE_UNAVAILABLE",
-          ].includes((error as { code?: string }).code ?? "");
-          if (invalidContext) {
-            setContext(null);
-            setContextError(chatErrorMessage(error));
-          }
           setDraft((current) => current || text);
           try {
             const list = await client.listConversations();
@@ -469,22 +372,6 @@ export function useChatRuntime({
               const restored =
                 list.find((item) => item.id === conversation.id) ?? null;
               setConversation(restored);
-              // A failed/cancelled turn may already have recorded a newer file
-              // manifest. Keep retries attached to that persisted version.
-              if (restored && !invalidContext) {
-                // ContextBridge can drop custom Error properties, and terminal
-                // events may race promise rejection. Revalidate capabilities
-                // instead of restoring a stale saved manifest after failure.
-                try {
-                  const verified = await client.checkConversation(restored.id);
-                  if (version === session.current) setContext(verified);
-                } catch (contextFailure) {
-                  if (version === session.current) {
-                    setContext(null);
-                    setContextError(chatErrorMessage(contextFailure));
-                  }
-                }
-              }
             }
           } catch (loadError) {
             if (version === session.current) fail(loadError);
@@ -495,17 +382,7 @@ export function useChatRuntime({
         if (version === session.current) dispatch({ type: "finish" });
       }
     },
-    [
-      conversation,
-      context,
-      attached,
-      contextError,
-      requestError,
-      accept,
-      fail,
-      interruptChecks,
-      pulls,
-    ],
+    [conversation, requestError, accept, fail, interruptChecks, pulls],
   );
 
   const stop = useCallback(() => {
@@ -539,70 +416,17 @@ export function useChatRuntime({
   const newChat = () => {
     setCreatingChat(true);
   };
-  const createChat = (
-    contextBoxId: string,
-    creationId: string,
-    includeAgentKnowledge = false,
-    contextFile?: ConstructionFileBinding,
-  ) =>
+  const createChat = (creationId: string) =>
     operate(async (client, current) => {
       const value = await client.createConversation({
         agentId: gateway ? "orbistry-universe-gateway" : agentRef.current,
-        ...(contextFile ? { contextFile } : { contextBoxId }),
         creationId,
-        ...(includeAgentKnowledge
-          ? { includeAgentKnowledge }
-          : {}),
       });
       if (!current()) return;
-      setContext(value.contextIdentity);
-      setContextError(null);
       accept(value);
       setCreatingChat(false);
       setDraft("");
       dispatch({ type: "reset", state: "READY" });
-    });
-  const saveContextBox = (name: string) =>
-    operate(async (client, current) => {
-      await client.saveContextBox({ name });
-      const boxes = await client.listContextBoxes();
-      if (current()) setContextBoxes(boxes);
-    });
-  const renameContextBox = (id: string, name: string) =>
-    operate(async (client, current) => {
-      await client.renameContextBox({ id, name });
-      const boxes = await client.listContextBoxes();
-      if (current()) {
-        setContextBoxes(boxes);
-        dispatch({ type: "reset", state: "READY" });
-      }
-    });
-  const editContextBox = (input: ContextBoxEdit) =>
-    operate(async (client, current) => {
-      await client.editContextBox(input);
-      const boxes = await client.listContextBoxes();
-      if (current()) {
-        setContextBoxes(boxes);
-        if (input.action === "delete" && input.id === preselectedBoxId)
-          setPreselectedBoxId("");
-        setBoxesVersion((v) => v + 1);
-        dispatch({ type: "reset", state: "READY" });
-      }
-    });
-  const switchContextBox = (contextBoxId: string) =>
-    operate(async (client, current) => {
-      if (!conversation) return;
-      const value = await client.switchContextBox({
-        conversationId: conversation.id,
-        contextBoxId,
-      });
-      if (current()) {
-        accept(value);
-        setContext(value.contextIdentity);
-        setContextError(null);
-        setBoxesVersion((v) => v + 1);
-        dispatch({ type: "reset", state: "READY" });
-      }
     });
   const selectAgent = (id: string, chatId?: string) => {
     if (
@@ -639,8 +463,6 @@ export function useChatRuntime({
       setActiveAgentId(id);
       setConversation(next);
       setCreatingChat(false);
-      setContext(null);
-      setContextError(null);
       setDraft(agentDrafts.current.get(id) ?? "");
       dispatch({ type: "reset", state: "READY" });
     }).finally(() => {
@@ -664,15 +486,8 @@ export function useChatRuntime({
     void operate(async (client, current) => {
       if (!conversation) return;
       const value = await client.resumeConversation(conversation.id);
-      const identity = await client.checkConversation(conversation.id);
       if (!current()) return;
       accept(value);
-      setContext(identity);
-    });
-  const refreshSource = () =>
-    void operate(async (client, current) => {
-      await client.refreshSource();
-      if (!current()) return;
     });
   const rename = (title: string, id = conversation?.id) =>
     operate(async (client, current) => {
@@ -990,7 +805,6 @@ export function useChatRuntime({
           setActiveAgentId("");
           agentRef.current = "";
           setConversation(null);
-          setContext(null);
           setDraft("");
           setCreatingChat(false);
           dispatch({ type: "reset", state: "READY" });
@@ -1012,37 +826,9 @@ export function useChatRuntime({
         setActiveAgentId(profile.id);
         setConversation(null);
         setCreatingChat(false);
-        setPreselectedBoxId("");
-        setContext(null);
-        setContextError(null);
         setDraft("");
         dispatch({ type: "reset", state: "READY" });
       }, false),
-    researchDefaults: {
-      contextBoxId: undefined,
-      contextFile: undefined,
-      knowledge: undefined as ConstructionSourceBinding | undefined,
-    },
-    previewConstructionBox: async (boxId: string) => {
-      if (!bridge.current?.previewConstructionBox)
-        throw new Error(
-          "Restart Orbistry to use Context Boxes in agent construction.",
-        );
-      await interruptChecks();
-      return bridge.current.previewConstructionBox({ boxId });
-    },
-    listConstructionFiles: async () => {
-      if (!bridge.current?.listConstructionFiles)
-        throw new Error("Restart Orbistry to select node files.");
-      await interruptChecks();
-      return bridge.current.listConstructionFiles();
-    },
-    previewConstructionFile: async (relativePath: string) => {
-      if (!bridge.current?.previewConstructionFile)
-        throw new Error("Restart Orbistry to review node files.");
-      await interruptChecks();
-      return bridge.current.previewConstructionFile({ relativePath });
-    },
     effectiveSettings,
     saveConstruction: async (
       action: "draft" | "apply",
@@ -1076,43 +862,8 @@ export function useChatRuntime({
       setAgents((profiles) =>
         profiles.map((profile) => (profile.id === value.id ? value : profile)),
       );
-      const chatId = selected.current?.id;
-      if (
-        action === "apply" &&
-        chatId &&
-        agentRef.current === owner &&
-        session.current === version
-      ) {
-        try {
-          const identity = await bridge.current.checkConversation(chatId);
-          if (
-            selected.current?.id === chatId &&
-            agentRef.current === owner &&
-            session.current === version
-          ) {
-            setContext(identity);
-            setContextError(null);
-            dispatch({ type: "reset", state: "READY" });
-          }
-        } catch (error) {
-          if (
-            selected.current?.id === chatId &&
-            agentRef.current === owner &&
-            session.current === version
-          ) {
-            setContext(null);
-            setContextError(chatErrorMessage(error));
-          }
-        }
-      }
       return value;
     },
-    reportInactiveIntegration: () =>
-      fail(
-        new Error(
-          "Legacy Context Box attachment controls are inactive. Start a Universe chat to observe sources and consult assigned agents.",
-        ),
-      ),
     startup,
     proposeKnowledge: async (runId: string, extraction: unknown) => {
       if (!bridge.current?.proposeKnowledge)
@@ -1150,7 +901,6 @@ export function useChatRuntime({
     setDraft,
     conversation,
     conversations,
-    context,
     registry,
     agent,
     agents,
@@ -1202,41 +952,17 @@ export function useChatRuntime({
       );
       return value;
     },
-    attached,
     busy:
       !connected ||
       switchingAgent ||
       Boolean(runtime.requestId) ||
       (working && !modelScan?.running),
-    unavailableReason: contextError,
-    contextBoxes,
-    preselectedBoxId,
-    openAgentVersion,
-    preselectBox: (id: string) => {
-      setPreselectedBoxId(id);
-      setOpenAgentVersion((v) => v + 1);
-    },
-    previewBoxSelection: async (paths: string[]) => {
-      if (!bridge.current)
-        throw new Error("Desktop connection is unavailable.");
-      return bridge.current.previewBoxSelection(paths);
-    },
-    inspectContextBox: async (id: string) => {
-      if (!bridge.current)
-        throw new Error("Desktop connection is unavailable.");
-      return bridge.current.inspectContextBox(id);
-    },
-    editContextBox,
-    switchContextBox,
     creatingChat,
     createChat,
-    saveContextBox,
-    renameContextBox,
     cancelCreation: () => setCreatingChat(false),
     canSend:
       !!agent &&
-      attached &&
-      !contextError &&
+      !!conversation &&
       !!selectedModelAvailable &&
       !!effectiveOnline,
     submit: () => (retryOnSubmit ? retry() : void run(draft)),
@@ -1254,7 +980,6 @@ export function useChatRuntime({
     rename,
     remove,
     deleteMessage,
-    refreshSource,
     refreshModels,
     saveSettings,
     saveCredential,

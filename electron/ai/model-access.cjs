@@ -1,5 +1,4 @@
-/** Settings credential boundary. Only user BYOK credentials enter this service;
- * curated previews never resolve credentials or expose an execution handle. */
+/** Settings credential boundary for explicit user BYOK connections. */
 const { z, parse, parseCredential } = require("./schemas.cjs");
 const { GeminiProvider } = require("./providers/gemini-provider.cjs");
 const { NvidiaProvider } = require("./providers/nvidia-provider.cjs");
@@ -125,35 +124,4 @@ class ModelAccess {
   }
 }
 
-/** Public policy is deliberately unconditional: there is no trusted developer
- * authorization service yet. A renderer toggle must never reveal diagnostics.
- * Only explicit metadata fields leave this boundary; no configuration or keys. */
-function providedPreview(catalog, health = () => ({ failures: 0 })) {
-  const favorites = new Set(catalog.favorites);
-  return catalog.profiles
-    .filter(
-      (profile) =>
-        favorites.has(profile.deploymentId) &&
-        !["error", "unavailable"].includes(profile.availability) &&
-        !health(profile.deploymentId).failures,
-    )
-    .map((profile) => ({
-      providerId: profile.providerId,
-      modelId: profile.modelId,
-      displayName: profile.label,
-      contextLength: profile.contextTokens,
-      outputLimit: profile.maxOutputTokens,
-      capabilities: [
-        profile.tools === true && "tools",
-        profile.vision === true && "vision",
-        profile.structuredOutput === true && "structured output",
-      ].filter(Boolean),
-      inputUsdPerMillion: profile.inputUsdPerMillion,
-      outputUsdPerMillion: profile.outputUsdPerMillion,
-      isFavorite: true,
-      availability: "unverified",
-      executable: false,
-    }));
-}
-
-module.exports = { identifyProvider, ModelAccess, providedPreview };
+module.exports = { identifyProvider, ModelAccess };

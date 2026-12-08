@@ -56,4 +56,5 @@ class Connection {
     });
   }
 }
-module.exports = { Connection };
+// Compatibility import; relationship ownership belongs to the Connection domain.
+module.exports = require("../../connection/model/Connection.cjs");

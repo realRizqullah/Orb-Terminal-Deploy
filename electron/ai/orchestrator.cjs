@@ -17,9 +17,6 @@ const { planDataset } = require("./dataset-planner.cjs");
 const { inspectDatasetAnswer } = require("./dataset-evidence.cjs");
 const { planStatistics, wantsStatistics } = require("./statistics.cjs");
 const { selectRuntimeSources } = require("./runtime-context.cjs");
-const {
-  createBaselineObserver,
-} = require("./llm-front-office/observability.cjs");
 
 const ANSWER_FORMAT = Object.freeze({
   type: "object",
@@ -78,13 +75,7 @@ function validateRequest(rawRequest) {
       MODEL_ERROR_CODES.INVALID_REQUEST,
       "Context model request must be an object.",
     );
-  const allowed = new Set([
-    "model",
-    "userMessage",
-    "history",
-    "activeStationIds",
-    "matchMode",
-  ]);
+  const allowed = new Set(["model", "userMessage", "history"]);
   const unknown = Object.keys(rawRequest).filter(
     (field) => !allowed.has(field),
   );
@@ -99,21 +90,6 @@ function validateRequest(rawRequest) {
       MODEL_ERROR_CODES.INVALID_REQUEST,
       "A model name is required.",
       { field: "model" },
-    );
-  if (
-    !Array.isArray(rawRequest.activeStationIds) ||
-    rawRequest.activeStationIds.some((id) => typeof id !== "string" || !id)
-  )
-    throw new ModelRuntimeError(
-      MODEL_ERROR_CODES.INVALID_REQUEST,
-      "activeStationIds must be an array of Station identifiers.",
-      { field: "activeStationIds" },
-    );
-  if (!["any", "all"].includes(rawRequest.matchMode))
-    throw new ModelRuntimeError(
-      MODEL_ERROR_CODES.INVALID_REQUEST,
-      'matchMode must be either "any" or "all".',
-      { field: "matchMode" },
     );
   const history = rawRequest.history ?? [];
   if (
@@ -142,8 +118,6 @@ function validateRequest(rawRequest) {
       role: message.role,
       content: message.content.trim(),
     })),
-    activeStationIds: [...new Set(rawRequest.activeStationIds)].sort(),
-    matchMode: rawRequest.matchMode,
   };
 }
 
@@ -220,28 +194,12 @@ function createContextOrchestrator({
               },
             }
           : {}),
-        ...(options.contextBox
-          ? {
-              contextBox: {
-                id: options.contextBox.id,
-                name: options.contextBox.name,
-                revision: options.contextBox.revision,
-              },
-            }
-          : {}),
         executionLocation: providerName === "ollama" ? "local" : "remote",
       };
-      const baseline = createBaselineObserver({
-        enabled:
-          (process.env.ORBISTRY_FRONT_OFFICE_METRICS ??
-            process.env.QTERMINAL_FRONT_OFFICE_METRICS) !== "0",
-        requestId: options.requestId,
-        runId,
-        conversationId: options.conversationId,
-        providerId: providerName,
-        modelId: request.model,
-        requestLogger: options.requestLogger,
-      });
+      const observedComplete = (input, callType = "generation") =>
+        options.requestLogger?.complete
+          ? options.requestLogger.complete(provider, input, callType)
+          : provider.complete(input);
       // Share one retry across loading, initial generation and answer repair.
       // The ChatService signal still owns the original absolute deadline.
       let generationStarted = false;
@@ -300,7 +258,7 @@ function createContextOrchestrator({
           GENERATING: "Generating from approved sources.",
           VALIDATING: "Checking the response.",
           RECORDING: "Saving the response and source provenance.",
-          PREPARING_CONTEXT: "Preparing approved Brain Scope.",
+          PREPARING_CONTEXT: "Preparing the authorized source scope.",
           REMOTE_CONNECTING: "Connecting to the selected provider.",
         };
         options.onEvent?.({
@@ -326,8 +284,6 @@ function createContextOrchestrator({
       let sourcesActuallyRead = [];
       let datasetSession;
       const recordMetadata = () => {
-        const trace = baseline.snapshot();
-        if (trace) diagnostics.frontOffice = trace;
         return options.conversationId
           ? {
               schemaVersion: 2,
@@ -344,8 +300,6 @@ function createContextOrchestrator({
         scope = await measure("scopeMs", () =>
           prepareScope({
             ownerId,
-            activeStationIds: request.activeStationIds,
-            matchMode: request.matchMode,
           }),
         );
         const identity = contextIdentity(scope);
@@ -400,7 +354,7 @@ function createContextOrchestrator({
             source.type !== manifestSource.type
           ) {
             throw contextError(
-              "The controlled source read did not match the prepared Brain Scope manifest.",
+              "The controlled source read did not match the prepared source manifest.",
               { sourceId: manifestSource.id },
             );
           }
@@ -443,7 +397,7 @@ function createContextOrchestrator({
         );
         if (sources.every((source) => !source.content.trim())) {
           const answer =
-            "CONTEXT INSUFFICIENT\nInsufficient evidence in the active Context Box. The approved sources contain no readable text. Add more context or select a text-based source.";
+            "CONTEXT INSUFFICIENT\nThe available sources contain no readable text. Select a supported text source.";
           Object.assign(diagnostics, {
             contextInsufficient: true,
             evidence: "empty",
@@ -456,7 +410,6 @@ function createContextOrchestrator({
             manifestVersion: scope.manifestVersion,
           };
           stage("RECORDING");
-          baseline.finish("succeeded");
           await recordRun({
             ...recordMetadata(),
             runId,
@@ -636,8 +589,7 @@ function createContextOrchestrator({
               diagnostics,
               complete: (input) =>
                 recoverTimeout("GENERATING", () =>
-                  baseline.complete(
-                    provider,
+                  observedComplete(
                     { ...input, id: runId, scope },
                     "dataset-planning",
                   ),
@@ -675,8 +627,7 @@ function createContextOrchestrator({
               signal: options.signal,
               complete: (input) =>
                 recoverTimeout("GENERATING", () =>
-                  baseline.complete(
-                    provider,
+                  observedComplete(
                     { ...input, id: runId, scope },
                     "statistics-planning",
                   ),
@@ -742,8 +693,7 @@ function createContextOrchestrator({
         const generationStart = performance.now();
         const generate = (messages, answerRepair = false) =>
           recoverTimeout("GENERATING", () =>
-            baseline.complete(
-              provider,
+            observedComplete(
               {
                 id: runId,
                 model: request.model,
@@ -972,7 +922,6 @@ function createContextOrchestrator({
           diagnostics,
         };
         stage("RECORDING");
-        baseline.finish("succeeded");
         await recordRun({
           ...recordMetadata(),
           runId,
@@ -1024,10 +973,6 @@ function createContextOrchestrator({
           );
         const completedMs = now();
         const failure = serializeRunError(error);
-        baseline.finish(
-          failure.code === "MODEL_CANCELLED" ? "cancelled" : "failed",
-          error,
-        );
         try {
           await recordRun({
             ...recordMetadata(),

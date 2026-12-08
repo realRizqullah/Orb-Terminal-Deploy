@@ -1,14 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs/promises");
-const os = require("node:os");
-const path = require("node:path");
-const {
-  ModelAccess,
-  identifyProvider,
-  providedPreview,
-} = require("./model-access.cjs");
-const { CapabilityRegistry } = require("./llm-front-office/model-registry.cjs");
+const { ModelAccess, identifyProvider } = require("./model-access.cjs");
 
 // Synthetic credentials only. Never load a developer's local secrets in tests.
 const key = "sk-or-synthetic-test-credential";
@@ -119,73 +111,5 @@ test("custom URLs, credential scopes and client developer flags are rejected wit
       service.connect({ apiKey: key, ...extra }),
       (error) => !error.message.includes(key),
     );
-  }
-});
-
-test("public preview uses the canonical favorite IDs, filters errors and exposes only non-executable metadata", () => {
-  const profile = (id, extra = {}) => ({
-    deploymentId: `nvidia:${id}`,
-    modelId: id,
-    providerId: "nvidia",
-    label: id,
-    apiKey: key,
-    ...extra,
-  });
-  const catalog = {
-    favorites: ["nvidia:starred", "nvidia:failed", "nvidia:unavailable"],
-    profiles: [
-      profile("starred"),
-      profile("recommended", { recommended: true, favorite: true }),
-      profile("failed"),
-      profile("unavailable", { availability: "unavailable" }),
-    ],
-  };
-  const original = JSON.stringify(catalog);
-  const result = providedPreview(catalog, (id) => ({
-    failures: id.endsWith(":failed") ? 1 : 0,
-  }));
-  assert.deepEqual(
-    result.map((row) => row.modelId),
-    ["starred"],
-  );
-  assert.equal(result[0].availability, "unverified");
-  assert.equal(result[0].executable, false);
-  assert.doesNotMatch(JSON.stringify(result), new RegExp(key));
-  assert.equal(JSON.stringify(catalog), original);
-  assert.deepEqual(providedPreview({ ...catalog, favorites: [] }), []);
-});
-
-test("favorites survive catalog refresh and restart without migration or new defaults", async () => {
-  const directory = await fs.mkdtemp(
-    path.join(os.tmpdir(), "orbistry-favorites-"),
-  );
-  try {
-    const registry = {
-      providerFor: () => ({
-        listModels: async () => [
-          {
-            name: "vendor/model",
-            capabilities: ["completion"],
-            contextLength: null,
-          },
-        ],
-      }),
-    };
-    const credentials = { status: async () => ({ configured: false }) };
-    const catalog = new CapabilityRegistry(directory, registry, credentials);
-    await catalog.refresh("nvidia");
-    assert.deepEqual((await catalog.read()).favorites, []);
-    await catalog.favorite({
-      deploymentId: "nvidia:vendor/model",
-      favorite: true,
-    });
-    await catalog.refresh("nvidia");
-    const restarted = new CapabilityRegistry(directory, registry, credentials);
-    assert.deepEqual((await restarted.read()).favorites, [
-      "nvidia:vendor/model",
-    ]);
-    assert.equal(providedPreview(await restarted.state()).length, 1);
-  } finally {
-    await fs.rm(directory, { recursive: true, force: true });
   }
 });

@@ -53,7 +53,7 @@ function validateAnswer(response, question = "", history = [], sources = []) {
   )
     throw new ModelRuntimeError(
       "MODEL_INVALID_RESPONSE",
-      "The answer cites a source outside the attached Context Box.",
+      "The answer cites a source outside the authorized source set.",
       { reason: "invalid_citation" },
     );
   const answer = value.answer.trim();

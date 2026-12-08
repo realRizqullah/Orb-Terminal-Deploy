@@ -1,7 +1,7 @@
 const entities = require("../../entity/worldview-store.cjs");
-const connections = require("./legacy-connection-store.cjs");
+const connections = require("../../connection/repositories/connection-store.cjs");
 const { WorldView } = require("../model/WorldView.cjs");
-const { Connection } = require("../model/Connection.cjs");
+const { Connection } = require("../../connection/model/Connection.cjs");
 
 /**
  * Adapts the existing Entity/layout and connection stores.

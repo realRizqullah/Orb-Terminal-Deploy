@@ -551,18 +551,6 @@ body {
   color: var(--orb-muted);
   font-size: 11px;
 }
-.app-shell .agent-box-selector {
-  flex-basis: 100%;
-}
-.app-shell .agent-box-selector select {
-  width: 100%;
-  min-height: 34px;
-  margin-top: 4px;
-  background: var(--orb-panel);
-  border-color: var(--orb-slate);
-  font: 12px var(--ui-font);
-  color: var(--orb-mist);
-}
 .app-shell .agent-history-drawer {
   padding: 10px 0 0;
   max-height: 230px;
@@ -710,15 +698,14 @@ body {
   display: none;
 }
 
-/* Context-building areas keep their retro character, with usable target sizes. */
-/* Floating context details share the quiet navigation palette. */
+/* Floating creation dialogs share the quiet navigation palette. */
 .app-shell .agent-create-dialog {
   position: fixed;
   inset: 0;
   margin: auto;
   max-height: min(720px, calc(100dvh - 48px));
 }
-.app-shell .agent-create-dialog:not(.context-box-dialog) {
+.app-shell .agent-create-dialog {
   background: var(--orb-panel);
   border-color: var(--orb-slate);
   color: var(--orb-frost);
@@ -731,22 +718,6 @@ body {
   padding: 0;
   flex: 0 0 16px;
   accent-color: var(--orb-muted);
-}
-.app-shell .agent-create-dialog .agent-box-list label {
-  gap: 12px;
-  padding: 12px 4px;
-  border-bottom: 1px solid var(--orb-hover);
-}
-.app-shell .agent-create-dialog .agent-box-list label span {
-  min-width: 0;
-  flex: 1 1 0;
-}
-.app-shell .context-box-manager {
-  font-family: var(--font-terminal);
-  font-size: 11px;
-}
-.app-shell .context-summary {
-  line-height: 1.65;
 }
 
 @media (max-width: 1180px) {
@@ -787,21 +758,6 @@ body {
   object-fit: contain;
   filter: brightness(0) invert(1) !important;
 }
-/* Context windows use a rounded golden-ratio scale: 8, 13, 21, 34, 55. */
-.app-shell :is(.context-library-dialog, .context-box-dialog) {
-  --context-space-xs: 8px;
-  --context-space-sm: 13px;
-  --context-space-md: 21px;
-  --context-space-lg: 34px;
-  --context-space-xl: 55px;
-}
-@media (max-width: 540px) {
-  .app-shell
-    .agent-create-dialog:is(.context-library-dialog, .context-box-dialog) {
-    padding: var(--context-space-md);
-  }
-}
-
 /* Clear editable controls, read-only review information, and the save action. */
 
 /* Keep eight pixels of breathing room around the 32px wordmark. */

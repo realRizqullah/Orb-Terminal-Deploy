@@ -64,7 +64,7 @@ async function verifyImageCarousels({
   await waitSaved(page);
   const entityPath = path.join(
     vault,
-    ".wonnyy/worldview/entities",
+    ".orb/worldview/entities",
     `${entity.id}.md`,
   );
   const entityBefore = await fs.readFile(entityPath, "utf8");

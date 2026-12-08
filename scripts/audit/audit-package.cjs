@@ -8,7 +8,7 @@ const entries = asar
   .listPackage(archive)
   .map((entry) => entry.replaceAll("\\", "/"));
 const forbidden =
-  /(?:\.test\.cjs$|\.map$|\/(?:\.git|\.next|test-results|scripts|big-context|\.wonnyy|research-outbox)(?:\/|$)|\/node_modules\/(?:next|react|react-dom|@next|electron-builder)(?:\/|$)|\/(?:provider-credentials|agents|model-settings|vault-settings)\.json$|\.(?:pdf|csv|sqlite|db|safetensors|gguf)$)/;
+  /(?:\.test\.cjs$|\.map$|\/(?:\.git|\.next|test-results|scripts|big-context|\.orb|\.wonnyy|research-outbox)(?:\/|$)|\/node_modules\/(?:next|react|react-dom|@next|electron-builder)(?:\/|$)|\/(?:provider-credentials|agents|model-settings|vault-settings)\.json$|\.(?:pdf|csv|sqlite|db|safetensors|gguf)$)/;
 const found = entries.filter((entry) => forbidden.test(entry));
 assert.deepEqual(found, [], "Unexpected development/user files in package");
 for (const file of [

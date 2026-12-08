@@ -13,7 +13,7 @@ import type {
   KnowledgeIndexState,
   WorldViewSource,
 } from "../../types/worldview";
-import { requireWorldViewBridge } from "../worldview/chip-session";
+import { requireWorldViewBridge } from "../worldview/entity-session";
 import {
   carouselSlides,
   observationTime,

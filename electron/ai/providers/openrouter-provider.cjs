@@ -92,19 +92,7 @@ class OpenRouterProvider extends OpenAIChatProvider {
               capabilities: ["completion"],
               contextLength: item.context_length ?? null,
               outputLimit: item.top_provider?.max_completion_tokens ?? null,
-              frontOfficeMetadata: {
-                inputModalities: item.architecture?.input_modalities,
-                outputModalities: item.architecture?.output_modalities,
-                tools: item.supported_parameters
-                  ? item.supported_parameters.includes("tools")
-                  : "unknown",
-                vision: item.architecture?.input_modalities
-                  ? item.architecture.input_modalities.includes("image")
-                  : "unknown",
-                structuredOutput: item.supported_parameters
-                  ? item.supported_parameters.includes("structured_outputs")
-                  : "unknown",
-                supportedParameters: item.supported_parameters ?? null,
+              pricing: {
                 inputUsdPerMillion: pricePerMillion(item.pricing?.prompt),
                 outputUsdPerMillion: pricePerMillion(item.pricing?.completion),
               },

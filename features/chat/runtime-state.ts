@@ -38,7 +38,7 @@ export function runtimeReducer(
         requestId: action.requestId,
         status: {
           startedAt: Date.now(),
-          message: "Preparing approved Brain Scope.",
+          message: "Preparing response.",
         },
       };
     case "stop":

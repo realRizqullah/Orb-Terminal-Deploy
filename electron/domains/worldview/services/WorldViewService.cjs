@@ -1,12 +1,15 @@
 const { identifier } = require("../contracts/worldview-schema.cjs");
 const { requireInvariant } = require("../contracts/worldview-errors.cjs");
-const { Connection } = require("../model/Connection.cjs");
+const { Connection } = require("../../connection/model/Connection.cjs");
 const { WorldView } = require("../model/WorldView.cjs");
 const {
   WorldViewRepository,
 } = require("../repositories/WorldViewRepository.cjs");
 
 const { deleteKnowledgeIndex } = require("../../knowledge/knowledge-store.cjs");
+const {
+  removeEntityWorkflow,
+} = require("../../../application/workflows/entity-lifecycle/remove-entity.cjs");
 
 /** Coordinates WorldView invariants with trusted host authorization and compatible persistence. Never invokes knowledge readers or inference. */
 class WorldViewService {
@@ -80,45 +83,15 @@ class WorldViewService {
 
   /** Removes only this Entity's persisted connections and indexes; original Vault sources are never deleted. */
   async entityDelete(context, entityId) {
-    await this.entityValidateForDelete(context, entityId);
-    const connections = await this.entityConnectionFilterForDelete(
-      context,
-      entityId,
-    );
-
-    let deletedConnections = 0;
-    for (const connection of connections) {
-      try {
-        await this.entityDeleteConnection(context, connection);
-        deletedConnections += 1;
-      } catch (error) {
-        const detail =
-          error instanceof Error ? error.message : "Unknown storage error.";
-        throw new Error(
-          `Entity "${entityId}" deletion stopped after removing ${deletedConnections} of ${connections.length} related connections. The remaining connections, Knowledge index, and Entity index were left intact. Connection "${connection.id}" could not be deleted: ${detail}`,
-        );
-      }
-    }
-
-    try {
-      await this.entityDeleteKnowledge(context, entityId);
-    } catch (error) {
-      const detail =
-        error instanceof Error ? error.message : "Unknown storage error.";
-      throw new Error(
-        `Removed ${deletedConnections} related connection(s), but could not delete the Knowledge index for Entity "${entityId}"; its Entity index was left intact: ${detail}`,
-      );
-    }
-
-    try {
-      return await this.entityDeleteRecord(context, entityId);
-    } catch (error) {
-      const detail =
-        error instanceof Error ? error.message : "Unknown storage error.";
-      throw new Error(
-        `Removed ${deletedConnections} related connection(s) and the Knowledge index for Entity "${entityId}", but could not delete its Entity index: ${detail}`,
-      );
-    }
+    return removeEntityWorkflow(entityId, {
+      validateEntity: (id) => this.entityValidateForDelete(context, id),
+      findConnections: (id) =>
+        this.entityConnectionFilterForDelete(context, id),
+      deleteConnection: (connection) =>
+        this.entityDeleteConnection(context, connection),
+      deleteKnowledge: (id) => this.entityDeleteKnowledge(context, id),
+      deleteEntityRecord: (id) => this.entityDeleteRecord(context, id),
+    });
   }
 
   /** Validates semantic endpoints and membership before queued creation. Exact retries are still accepted by storage. */

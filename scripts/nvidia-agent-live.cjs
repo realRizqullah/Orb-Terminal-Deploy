@@ -76,7 +76,10 @@ async function main() {
     checkpoint("CANCEL_BACKGROUND_CHECKS");
     await stopChecks();
     const source = await app.evaluate(() => globalThis.nvidiaProbe.sourceText);
-    await fs.writeFile(path.join(env.ORBISTRY_VAULT_PATH, "archive.md"), source);
+    await fs.writeFile(
+      path.join(env.ORBISTRY_VAULT_PATH, "archive.md"),
+      source,
+    );
     await page.evaluate(() => window.orbistryDesktop.vault.rescan());
     await page.evaluate(async () => {
       await window.orbistryDesktop.ai.editContextBox({
@@ -94,7 +97,9 @@ async function main() {
       .getByRole("button", { name: "+ New Chat", exact: true })
       .first()
       .click();
-    const picker = page.getByRole("dialog", { name: "New Orbistry Agent chat" });
+    const picker = page.getByRole("dialog", {
+      name: "New Orbistry Agent chat",
+    });
     await picker.getByRole("radio", { name: /Public NVIDIA archive/ }).check();
     await picker
       .getByRole("button", { name: "Start Chat", exact: true })
@@ -170,7 +175,6 @@ async function main() {
       diagnostics: {
         preflightPromptTokens: run.diagnostics?.preflightPromptTokens,
         provider: run.diagnostics?.provider,
-        baseline: run.diagnostics?.frontOffice,
       },
       screenshot: "normal-agent-nvidia.png",
     };

@@ -11,6 +11,7 @@ public/pdfjs/
 public/pdf.worker.min.mjs
 
 # Local research and application state (never release inputs).
+.orb/
 .wonnyy/
 vault/
 vaults/

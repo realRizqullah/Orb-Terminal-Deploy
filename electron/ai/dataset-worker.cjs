@@ -20,7 +20,7 @@ parentPort.on("message", ({ id, method, sources, queries }) => {
         throw new Error("Request between 1 and 6 dataset queries.");
       value = queries.map((input) => {
         if (!datasets.has(input?.sourceId))
-          throw new Error("Dataset is outside the approved Brain Scope.");
+          throw new Error("Dataset is outside its authorized source scope.");
         return {
           sourceId: input.sourceId,
           ...query(datasets.get(input.sourceId), input),

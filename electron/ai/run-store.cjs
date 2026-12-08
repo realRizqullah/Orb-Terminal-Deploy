@@ -5,13 +5,14 @@ const { MODEL_ERROR_CODES, ModelRuntimeError } = require("./model-errors.cjs");
 const { safeDirectory, rejectSymlink } = require("./json-store.cjs");
 const { validateContextIdentity } = require("./context-identity.cjs");
 const { validateSettings } = require("./model-registry.cjs");
+const { memoryPath } = require("../core/persistence/vault-paths.cjs");
 
 const RUN_SCHEMA_VERSION = 1;
 const RUN_ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/u;
 const CONTENT_HASH_PATTERN = /^[a-f0-9]{64}$/u;
 
 const runsDirectory = (rootPath) =>
-  path.join(path.resolve(rootPath), ".wonnyy", "model-runs");
+  memoryPath(path.resolve(rootPath), "model-runs");
 
 function invalidRecord(message, details = {}) {
   throw new ModelRuntimeError(
@@ -66,7 +67,7 @@ function validateSource(value, field, allowMissingHash = false) {
 
 function validateRunRecord(value) {
   if (value?.schemaVersion === 3)
-    return require("./llm-front-office/conversation-manager.cjs").validateExperimentalRun(
+    return require("./legacy/experiment-records.cjs").validateLegacyExperimentRun(
       value,
     );
   if (!value || typeof value !== "object" || Array.isArray(value))
@@ -107,10 +108,7 @@ function validateRunRecord(value) {
   if (value.schemaVersion === 2) {
     try {
       if (value.diagnostics?.standalone === true) {
-        if (
-          value.sourcesAvailable?.length ||
-          value.sourcesActuallyRead?.length
-        )
+        if (value.sourcesAvailable?.length || value.sourcesActuallyRead?.length)
           throw new Error("Standalone runs cannot contain evidence or tools.");
         if (value.contextIdentity?.sources?.length)
           validateContextIdentity(value.contextIdentity);

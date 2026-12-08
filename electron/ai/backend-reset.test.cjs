@@ -44,10 +44,9 @@ async function fixture(t) {
   for (const name of [
     "conversations/old.json",
     "model-runs/old.json",
-    "front-office-metrics/old.json",
     "worldview/agents/gateway-tasks/old.json",
   ])
-    await put(vault, ".wonnyy/" + name, { content: "old history" });
+    await put(vault, ".orb/" + name, { content: "old history" });
   const protectedFiles = [];
   protectedFiles.push(
     await put(profile, "agents.json", {
@@ -56,7 +55,7 @@ async function fixture(t) {
   );
   for (const name of ["assignments.json"])
     protectedFiles.push(
-      await put(vault, ".wonnyy/worldview/agents/" + name, { retained: name }),
+      await put(vault, ".orb/worldview/agents/" + name, { retained: name }),
     );
   protectedFiles.push(
     await put(vault, "original-source.md", { untouched: true }),
@@ -68,7 +67,7 @@ async function fixture(t) {
   );
   const session = await put(
     vault,
-    ".wonnyy/worldview/agents/sessions/assignment.json",
+    ".orb/worldview/agents/sessions/assignment.json",
     {
       messages: [{ content: "old conversation" }],
       error: "old",
@@ -101,7 +100,7 @@ test("preview and repeated reset preserve NVIDIA, construction, assignments, Bac
     );
   const preview = await resetBackend(f);
   assert.equal(preview.applied, false);
-  assert.equal(preview.historyFiles, 4);
+  assert.equal(preview.historyFiles, 3);
   assert.ok(
     (await fs.readFile(f.session, "utf8")).includes("old conversation"),
   );
@@ -127,7 +126,7 @@ test("preview and repeated reset preserve NVIDIA, construction, assignments, Bac
   assert.deepEqual(Object.keys(session).sort(), ["error", "messages"]);
   assert.equal((await resetBackend({ ...f, apply: true })).historyFiles, 0);
   assert.equal(
-    (await fs.readdir(path.join(f.vault, ".wonnyy"))).includes("conversations"),
+    (await fs.readdir(path.join(f.vault, ".orb"))).includes("conversations"),
     false,
   );
 });
@@ -138,7 +137,7 @@ test("reset refuses a linked deletion target before clearing any history", async
   await fs.mkdir(outside);
   const marker = path.join(outside, "retain.txt");
   await fs.writeFile(marker, "retain");
-  const link = path.join(f.vault, ".wonnyy/conversations");
+  const link = path.join(f.vault, ".orb/conversations");
   await fs.rm(link, { recursive: true });
   await fs.symlink(outside, link, "junction");
   await assert.rejects(

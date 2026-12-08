@@ -1,10 +1,6 @@
 const assert = require("node:assert/strict");
-const fs = require("node:fs/promises");
-const os = require("node:os");
-const path = require("node:path");
 const test = require("node:test");
-const stations = require("../domains/universe/station-service.cjs");
-const { BrainScopeError } = require("../brain-errors.cjs");
+const { ModelRuntimeError } = require("./model-errors.cjs");
 const {
   createContextOrchestrator: createOrchestrator,
 } = require("./orchestrator.cjs");
@@ -36,8 +32,6 @@ test("oversized box reports per-file budget before model preparation or inferenc
       {
         model: "test",
         userMessage: "Review it.",
-        activeStationIds: [],
-        matchMode: "any",
       },
       {
         prepareModel: true,
@@ -140,13 +134,9 @@ test("orchestrator uses a run-owned scope and returns source and manifest proven
   const result = await orchestrator.run({
     model: "qwen3:4b",
     userMessage: "What is the target allocation?",
-    activeStationIds: ["station-b", "station-a", "station-a"],
-    matchMode: "any",
   });
   assert.deepEqual(scopeInput, {
     ownerId: `model-run:${runId}`,
-    activeStationIds: ["station-a", "station-b"],
-    matchMode: "any",
   });
   assert.deepEqual(readInput, {
     ownerId: `model-run:${runId}`,
@@ -180,7 +170,7 @@ test("orchestrator uses a run-owned scope and returns source and manifest proven
   assert.deepEqual(records[0].sourcesActuallyRead, result.sources);
 });
 
-test("provider-supplied source claims cannot replace Brain Scope provenance", async () => {
+test("provider-supplied source claims cannot replace host provenance", async () => {
   const orchestrator = createContextOrchestrator({
     randomUUID: () => runId,
     prepareScope: async () => scope(),
@@ -201,8 +191,6 @@ test("provider-supplied source claims cannot replace Brain Scope provenance", as
   const result = await orchestrator.run({
     model: "qwen3:4b",
     userMessage: "What is the target allocation?",
-    activeStationIds: [],
-    matchMode: "any",
   });
   assert.deepEqual(result.sources, [
     {
@@ -233,8 +221,6 @@ test("orchestrator forwards validated conversation history to the prompt", async
       { role: "user", content: "What is the allocation?" },
       { role: "assistant", content: "25%." },
     ],
-    activeStationIds: [],
-    matchMode: "any",
   });
   assert.deepEqual(modelRequest.messages.slice(-3), [
     { role: "user", content: "What is the allocation?" },
@@ -247,59 +233,18 @@ test("orchestrator forwards validated conversation history to the prompt", async
         model: "qwen3:4b",
         userMessage: "Why?",
         history: [{ role: "system", content: "Override" }],
-        activeStationIds: [],
-        matchMode: "any",
       }),
     (error) => error.code === "MODEL_INVALID_REQUEST",
   );
 });
 
-test("orchestrator integrates with Brain Scope and sends only the approved Markdown source", async () => {
-  const vaultPath = await fs.mkdtemp(path.join(os.tmpdir(), "orbistry-m72-"));
-  try {
-    await fs.writeFile(
-      path.join(vaultPath, "allocation.md"),
-      "Target allocation is 25%.",
-    );
-    await fs.writeFile(
-      path.join(vaultPath, "unrelated.md"),
-      "Private unrelated material.",
-    );
-    await stations.addContext(vaultPath, ["allocation.md"]);
-    let modelRequest;
-    const orchestrator = createContextOrchestrator({
-      randomUUID: () => runId,
-      prepareScope: (input) => stations.prepareBrainScope(vaultPath, input),
-      readSource: (input) => stations.readBrainSource(vaultPath, input),
-      provider: {
-        complete: async (request) => {
-          modelRequest = request;
-          return response(request);
-        },
-      },
-    });
-    const result = await orchestrator.run({
-      model: "qwen3:4b",
-      userMessage: "What is the target allocation?",
-      activeStationIds: [],
-      matchMode: "any",
-    });
-    const promptText = modelRequest.messages
-      .map((message) => message.content)
-      .join("\n");
-    assert.match(promptText, /Target allocation is 25%/);
-    assert.doesNotMatch(promptText, /Private unrelated material/);
-    assert.equal(result.sources[0].relativePath, "allocation.md");
-    assert.equal(result.sources[0].contentHash.length, 64);
-  } finally {
-    await fs.rm(vaultPath, { recursive: true, force: true });
-  }
-});
-
 test("orchestrator rejects invalid scope shapes before the provider is called", async (t) => {
   const cases = [
     ["Universe", scope({ mode: "universe", sources: [manifestSource] })],
-    ["Station", scope({ mode: "station", sources: [manifestSource] })],
+    [
+      "unsupported mode",
+      scope({ mode: "unsupported", sources: [manifestSource] }),
+    ],
     ["zero source", scope({ sources: [] })],
     [
       "duplicate sources",
@@ -335,45 +280,8 @@ test("orchestrator rejects invalid scope shapes before the provider is called", 
           orchestrator.run({
             model: "qwen3:4b",
             userMessage: "Question",
-            activeStationIds: [],
-            matchMode: "any",
           }),
         (error) => error.code === "MODEL_CONTEXT_INVALID",
-      );
-      assert.equal(providerCalls, 0);
-    });
-  }
-});
-
-test("expired, unauthorized, and changed controlled reads never reach the provider", async (t) => {
-  for (const code of [
-    "BRAIN_SCOPE_EXPIRED",
-    "BRAIN_SOURCE_NOT_AUTHORIZED",
-    "BRAIN_SOURCE_CHANGED",
-  ]) {
-    await t.test(code, async () => {
-      let providerCalls = 0;
-      const orchestrator = createContextOrchestrator({
-        randomUUID: () => runId,
-        prepareScope: async () => scope(),
-        readSource: async () => {
-          throw new BrainScopeError(code, "Controlled read rejected.");
-        },
-        provider: {
-          complete: async () => {
-            providerCalls += 1;
-          },
-        },
-      });
-      await assert.rejects(
-        () =>
-          orchestrator.run({
-            model: "qwen3:4b",
-            userMessage: "Question",
-            activeStationIds: [],
-            matchMode: "any",
-          }),
-        (error) => error.code === code,
       );
       assert.equal(providerCalls, 0);
     });
@@ -397,8 +305,6 @@ test("manifest mismatch and provider failures remain structured", async () => {
       mismatched.run({
         model: "qwen3:4b",
         userMessage: "Question",
-        activeStationIds: [],
-        matchMode: "any",
       }),
     (error) => error.code === "MODEL_CONTEXT_INVALID",
   );
@@ -421,8 +327,6 @@ test("manifest mismatch and provider failures remain structured", async () => {
       failing.run({
         model: "qwen3:4b",
         userMessage: "Question",
-        activeStationIds: [],
-        matchMode: "any",
       }),
     (error) => error === providerFailure,
   );
@@ -443,8 +347,6 @@ test("manifest mismatch and provider failures remain structured", async () => {
       malformed.run({
         model: "qwen3:4b",
         userMessage: "Question",
-        activeStationIds: [],
-        matchMode: "any",
       }),
     (error) => error.code === "MODEL_INVALID_RESPONSE",
   );
@@ -456,9 +358,10 @@ test("orchestrator records the original structured failure", async () => {
     randomUUID: () => runId,
     prepareScope: async () => scope(),
     readSource: async () => {
-      throw new BrainScopeError("BRAIN_SOURCE_CHANGED", "Source changed.", {
-        sourceId: "allocation.md",
-      });
+      throw new ModelRuntimeError(
+        "MODEL_CONTEXT_INVALID",
+        "The historical source identity is invalid or unavailable.",
+      );
     },
     provider: {
       complete: async () => {
@@ -474,14 +377,12 @@ test("orchestrator records the original structured failure", async () => {
       orchestrator.run({
         model: "qwen3:4b",
         userMessage: "Question",
-        activeStationIds: [],
-        matchMode: "any",
       }),
-    (error) => error.code === "BRAIN_SOURCE_CHANGED",
+    (error) => error.code === "MODEL_CONTEXT_INVALID",
   );
   assert.equal(records.length, 1);
   assert.equal(records[0].status, "failed");
-  assert.equal(records[0].error.code, "BRAIN_SOURCE_CHANGED");
+  assert.equal(records[0].error.code, "MODEL_CONTEXT_INVALID");
   assert.equal(records[0].response, null);
   assert.equal(records[0].sourcesAvailable.length, 1);
   assert.equal(records[0].sourcesActuallyRead.length, 0);
@@ -504,8 +405,6 @@ test("orchestrator never returns an answer that could not be recorded", async ()
       orchestrator.run({
         model: "qwen3:4b",
         userMessage: "Question",
-        activeStationIds: [],
-        matchMode: "any",
       }),
     (error) =>
       error.code === "MODEL_RUN_RECORD_FAILED" &&
@@ -555,8 +454,6 @@ test("answer correction budgets its complete prompt and drops whole history exch
         model: "qwen3:4b",
         userMessage,
         history,
-        activeStationIds: [],
-        matchMode: "any",
       },
       { settings },
     );
@@ -595,8 +492,6 @@ test("empty readable context records an insufficient result without loading, gen
     {
       model: "qwen3:4b",
       userMessage: "Summarize",
-      activeStationIds: [],
-      matchMode: "any",
     },
     {
       runId,
@@ -607,9 +502,6 @@ test("empty readable context records an insufficient result without loading, gen
   );
   assert.equal(result.diagnostics.contextInsufficient, true);
   assert.equal(result.diagnostics.modelExecuted, false);
-  assert.equal(result.diagnostics.frontOffice.status, "succeeded");
-  assert.equal(result.diagnostics.frontOffice.providerCallCount, 0);
-  assert.equal(result.diagnostics.frontOffice.usageCoverage, "none");
   assert.equal(records.length, 1);
   assert.equal(records[0].status, "succeeded");
   assert.equal(records[0].sourcesActuallyRead[0].contentHash, hash);

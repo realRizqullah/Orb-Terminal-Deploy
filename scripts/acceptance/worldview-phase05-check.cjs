@@ -86,7 +86,7 @@ async function verifyManualIndex({ page, app, vault, createChip, readChips }) {
   await waitSaved(page);
   const metadataPath = path.join(
     vault,
-    ".wonnyy",
+    ".orb",
     "worldview",
     "entities",
     `${entity.id}.md`,
@@ -295,7 +295,7 @@ async function verifyManualIndex({ page, app, vault, createChip, readChips }) {
   );
   const target = path.join(
     vault,
-    ".wonnyy",
+    ".orb",
     "worldview",
     "knowledge",
     `${entity.id}.md`,

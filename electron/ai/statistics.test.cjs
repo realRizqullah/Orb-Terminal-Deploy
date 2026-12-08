@@ -192,8 +192,6 @@ test("PDF chat sends verified local statistics to the model and retains calculat
     {
       model: "test",
       userMessage: "Calculate the geometric mean of the PDF values.",
-      activeStationIds: [],
-      matchMode: "any",
     },
     { onEvent: (event) => events.push(event) },
   );

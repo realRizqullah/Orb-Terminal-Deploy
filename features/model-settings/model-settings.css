@@ -48,21 +48,13 @@
 .ai-catalog-grid .ai-empty {
   grid-column: 1 / -1;
 }
-.ai-capabilities,
-.ai-catalog-tabs {
+.ai-capabilities {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 .ai-capabilities {
   margin: 6px 0;
-}
-.ai-catalog-tabs {
-  margin: 16px 0;
-}
-.ai-catalog-tabs button[aria-pressed="true"] {
-  border-color: var(--orb-mist);
-  color: var(--orb-mist);
 }
 .ai-terminal select {
   font: inherit;

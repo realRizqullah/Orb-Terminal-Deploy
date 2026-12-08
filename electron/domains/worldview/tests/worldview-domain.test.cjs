@@ -8,9 +8,11 @@ const {
   Connection,
   WorldViewService,
   WorldViewRepository,
+  WorldViewError,
 } = require("../index.cjs");
 const entities = require("../../entity/worldview-store.cjs");
 const legacy = require("../../entity/connector-store.cjs");
+const connectionStore = require("../../connection/repositories/connection-store.cjs");
 const { registerWorldViewIpc } = require("../../../core/ipc/worldview-ipc.cjs");
 const { saveKnowledgeIndex } = require("../../knowledge/knowledge-store.cjs");
 
@@ -90,6 +92,7 @@ test("WorldView owns unique membership/placement and exports isolated determinis
 });
 
 test("Connection validates semantic roles and round-trips the canonical record", () => {
+  assert.equal(legacy.createConnector, connectionStore.createConnector);
   const value = edge();
   const connection = Connection.fromRecord(value);
   assert.deepEqual(connection.getSnapshot(), {
@@ -133,7 +136,10 @@ test("Connection validates semantic roles and round-trips the canonical record",
         ...snapshot,
         target: { entityId: "a", portId: "input" },
       }),
-    /another entity/,
+    (error) =>
+      error instanceof WorldViewError &&
+      error.code === "INVALID_ENDPOINT" &&
+      error.message.includes("another entity"),
   );
 });
 

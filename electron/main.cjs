@@ -27,7 +27,6 @@ const {
   scanVault,
   searchPdfText,
 } = require("./domains/universe/vault-service.cjs");
-const stations = require("./domains/universe/station-service.cjs");
 const { registerWorldViewIpc } = require("./core/ipc/worldview-ipc.cjs");
 const { ChatService } = require("./ai/chat/chat-service.cjs");
 const { ModelRegistry } = require("./ai/model-registry.cjs");
@@ -148,16 +147,6 @@ function createWindow() {
   }
 }
 
-const { selectUserDataPath } = require("./user-data-path.cjs");
-app.setPath(
-  "userData",
-  selectUserDataPath(
-    app.getPath("appData"),
-    app.getPath("userData"),
-    undefined,
-    app.commandLine.hasSwitch("user-data-dir"),
-  ),
-);
 app.setName("ORB Terminal");
 
 app.whenReady().then(async () => {
@@ -198,29 +187,6 @@ app.whenReady().then(async () => {
   );
   trustedIpc.handle("vault:search", (_, query) =>
     searchPdfText(activeVaultPath, query),
-  );
-  trustedIpc.handle("stations:getState", () =>
-    stations.getStationState(activeVaultPath),
-  );
-  trustedIpc.handle("stations:create", (_, name) =>
-    stations.createStation(activeVaultPath, name),
-  );
-  trustedIpc.handle("stations:rename", (_, id, name) =>
-    stations.renameStation(activeVaultPath, id, name),
-  );
-  trustedIpc.handle("stations:delete", (_, id) =>
-    stations.deleteStation(activeVaultPath, id),
-  );
-  trustedIpc.handle(
-    "stations:setAssignments",
-    (_, paths, stationId, assigned) =>
-      stations.setAssignments(activeVaultPath, paths, stationId, assigned),
-  );
-  trustedIpc.handle("stations:suggestions", () =>
-    stations.suggestReattachments(activeVaultPath),
-  );
-  trustedIpc.handle("stations:reattach", (_, fromPath, toPath) =>
-    stations.reattach(activeVaultPath, fromPath, toPath),
   );
   const credentials = new CredentialStore(app.getPath("userData"), safeStorage);
   const provider = new NvidiaProvider({ credentials });

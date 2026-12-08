@@ -93,8 +93,8 @@ const defaultIds = (state, allowDefaults) =>
 const storedOrDefault = (state, id, allowDefaults) =>
   state.agents[id] ??
   (!allowDefaults || state.includeDefaultAgents === false ? null : seed(id));
-// Discard only the retired prototype reference in memory. Reads never rewrite
-// existing profiles; all other fields still pass the strict storage schema.
+// Remove retired construction source bindings in memory before strict parsing.
+// Reads do not rewrite profiles or delete any Vault data.
 function withoutRetiredReferences(value) {
   const copy = structuredClone(value);
   for (const row of Object.values(copy?.agents ?? {})) {
@@ -103,6 +103,10 @@ function withoutRetiredReferences(value) {
       row?.construction?.active,
     ]) {
       for (const node of Array.isArray(config?.nodes) ? config.nodes : []) {
+        if (node?.config && typeof node.config === "object") {
+          delete node.config.contextBox;
+          delete node.config.contextFile;
+        }
         if (
           node?.kind === "Skill" &&
           node.config &&

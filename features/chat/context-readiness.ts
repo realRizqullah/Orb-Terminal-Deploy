@@ -17,7 +17,5 @@ export function chatErrorMessage(error: unknown): string {
   if (code === "MODEL_CANCELLED")
     return "The current model response was stopped.";
   if (code === "MODEL_CONTEXT_INVALID") return message;
-  if (code?.startsWith("BRAIN_"))
-    return `Approved context is no longer valid: ${message}`;
   return code ? `${message} (${code})` : message;
 }

@@ -1,11 +1,10 @@
 "use client";
 import { memo, useEffect, useId, useMemo, useState } from "react";
 import type { ComponentProps } from "react";
-import type { AgentConfig, Conversation, ContextBox } from "../../types/ai";
+import type { AgentConfig, Conversation } from "../../types/ai";
 import { AgentAvatar } from "./agent-avatar";
 import { bannerStyle } from "../chat/chat-presentation";
 import { useConfirmation } from "../dialogs/use-confirmation";
-import { conversationSourceLabel } from "../chat/source-label";
 
 // Stable props keep streaming tokens in the timeline from redrawing contacts.
 const AgentContact = memo(function AgentContact({
@@ -13,7 +12,6 @@ const AgentContact = memo(function AgentContact({
   onActivate,
   agent,
   conversations,
-  contextBoxes,
   selectedId,
   busy,
   onSelect,
@@ -26,7 +24,6 @@ const AgentContact = memo(function AgentContact({
   onActivate: (id: string) => void;
   agent: AgentConfig | null;
   conversations: Conversation[];
-  contextBoxes: ContextBox[];
   selectedId?: string;
   busy: boolean;
   onSelect: (id: string) => void;
@@ -183,7 +180,6 @@ const AgentContact = memo(function AgentContact({
                             "No messages yet"}
                         </span>
                         <small>
-                          {conversationSourceLabel(chat, contextBoxes)} ·{" "}
                           <time dateTime={chat.updatedAt}>
                             {new Date(chat.updatedAt).toLocaleDateString()}
                           </time>

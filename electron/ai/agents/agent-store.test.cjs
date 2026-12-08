@@ -51,7 +51,7 @@ test("explicit empty agent setup stays empty across reads and only adds user-cre
   );
   assert.equal((await restarted.read()).includeDefaultAgents, false);
 });
-test("retired prototype references do not block file-based profiles or rewrite saved data", async (t) => {
+test("retired construction references are ignored without rewriting saved data", async (t) => {
   const { store } = await fixture(t);
   const agent = await store.get("chronoz");
   await store.saveConstruction({
@@ -64,15 +64,24 @@ test("retired prototype references do not block file-based profiles or rewrite s
   for (const config of [
     state.agents.chronoz.construction.active,
     state.agents.chronoz.construction.draft,
-  ])
+  ]) {
     config.nodes.find((node) => node.kind === "Skill").config.tabularModelId =
       "a".repeat(64);
+    config.nodes.find((node) => node.kind === "Context").config.contextBox = {
+      boxId: "retired",
+    };
+  }
   const original = JSON.stringify(state);
   await fs.writeFile(store.file, original);
   const restored = await store.get("chronoz");
   assert.equal(
     restored.construction.active.nodes.find((node) => node.kind === "Skill")
       .config.tabularModelId,
+    undefined,
+  );
+  assert.equal(
+    restored.construction.active.nodes.find((node) => node.kind === "Context")
+      .config.contextBox,
     undefined,
   );
   assert.equal(await fs.readFile(store.file, "utf8"), original);
@@ -107,7 +116,7 @@ test("new agents start from blank defaults without inheriting photos, preference
   assert.equal(agent.construction.draft.nodes.length, 4);
   assert.ok(
     agent.construction.draft.nodes.every(
-      (node) => !node.config.contextBox && !node.config.skillId,
+      (node) => !node.config.skillId,
     ),
   );
   assert.match(agent.protectedInstructions, /You are Research assistant/);

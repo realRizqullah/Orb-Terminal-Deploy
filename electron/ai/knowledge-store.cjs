@@ -584,7 +584,7 @@ class KnowledgeStore {
       estimatedTokens: tokens,
       excluded,
       limitation:
-        "Operator review and exact quotation checks do not guarantee factual or semantic correctness. Retrieval is a preview; the existing Context Box remains the only documentary evidence authority.",
+        "Operator review and exact quotation checks do not guarantee factual or semantic correctness. Retrieval is a preview and does not by itself establish approval or factual correctness.",
     };
   }
 }

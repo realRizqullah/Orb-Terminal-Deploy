@@ -12,49 +12,6 @@ const kinds = [
   "Output",
 ];
 const identifier = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/);
-const contextBoxBindingSchema = z
-  .object({
-    vaultPath: z.string().min(1).max(4096),
-    boxId: z.string().regex(/^[a-zA-Z0-9_-]{1,128}$/),
-    boxName: z.string().min(1).max(120),
-    boxRevision: z.number().int().min(1),
-    reviewedAt: z.string().datetime(),
-    estimatedTokens: z.number().int().min(0),
-    contextIdentity: z
-      .object({
-        id: z.string().regex(/^[a-f0-9]{64}$/),
-        mode: z.literal("active-context"),
-        sources: z
-          .array(
-            z
-              .object({
-                sourceId: z.string().min(1),
-                relativePath: z.string().min(1),
-                contentHash: z.string().regex(/^[a-f0-9]{64}$/),
-              })
-              .strict(),
-          )
-          .min(1)
-          .max(32),
-      })
-      .strict(),
-  })
-  .strict();
-const contextFileBindingSchema = contextBoxBindingSchema
-  .omit({ boxId: true, boxName: true, boxRevision: true })
-  .extend({ relativePath: z.string().min(1).max(4096) })
-  .strict()
-  .refine(
-    (value) =>
-      value.contextIdentity.sources.length === 1 &&
-      value.contextIdentity.sources[0].relativePath === value.relativePath &&
-      value.contextIdentity.sources[0].sourceId === value.relativePath,
-    "A file binding must identify exactly its reviewed file.",
-  );
-const constructionSourceSchema = z.union([
-  contextBoxBindingSchema,
-  contextFileBindingSchema,
-]);
 const imageReference = z
   .object({
     type: z.literal("local-asset"),
@@ -93,8 +50,6 @@ const nodeSchema = z
     config: z
       .object({
         instructions: z.string().max(1200).optional(),
-        contextBox: contextBoxBindingSchema.optional(),
-        contextFile: contextFileBindingSchema.optional(),
         maxTokens: z.number().int().min(64).max(8000).optional(),
         providerId: z
           .enum(["ollama", "openrouter", "gemini", "nvidia", "huggingface"])
@@ -216,13 +171,13 @@ function validateConstruction(value, agentId, apply = false) {
   )
     invalid("Use unique node IDs and at most one node of each category.");
   const fields = {
-    Context: ["mode", "contextBox", "contextFile"],
-    Personality: ["instructions", "contextBox", "contextFile"],
-    Skill: ["skillId", "contextBox", "contextFile"],
+    Context: ["mode"],
+    Personality: ["instructions"],
+    Skill: ["skillId"],
     LLM: ["providerId", "modelId"],
-    Workflow: ["mode", "instructions", "contextBox", "contextFile"],
-    Knowledge: ["mode", "maxTokens", "contextBox", "contextFile"],
-    Output: ["mode", "instructions", "contextBox", "contextFile"],
+    Workflow: ["mode", "instructions"],
+    Knowledge: ["mode", "maxTokens"],
+    Output: ["mode", "instructions"],
   };
   const modes = {
     Context: "bound-only",
@@ -245,16 +200,6 @@ function validateConstruction(value, agentId, apply = false) {
       !skillsFor(agentId).includes(node.config.skillId)
     )
       invalid("This skill is not registered for this agent.");
-    if (node.config.contextBox)
-      require("../context-identity.cjs").validateContextIdentity(
-        node.config.contextBox.contextIdentity,
-      );
-    if (node.config.contextBox && node.config.contextFile)
-      invalid("Choose a Context Box or a single file for each node.");
-    if (node.config.contextFile)
-      require("../context-identity.cjs").validateContextIdentity(
-        node.config.contextFile.contextIdentity,
-      );
     if (
       node.kind === "LLM" &&
       Boolean(node.config.providerId) !== Boolean(node.config.modelId)
@@ -329,9 +274,6 @@ function validateConstruction(value, agentId, apply = false) {
   };
 }
 module.exports = {
-  contextBoxBindingSchema,
-  contextFileBindingSchema,
-  constructionSourceSchema,
   appearanceSchema,
   appearanceOptions,
   defaultAppearance,

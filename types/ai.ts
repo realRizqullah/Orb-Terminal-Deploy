@@ -1,13 +1,4 @@
-import type { BrainScope, BrainScopeMode, BrainErrorCode } from "./electron";
-import type { BaselineTrace } from "./front-office";
 import type { EntityAgentBridge } from "./entity-agents";
-import type {
-  ExperimentConfig,
-  ExperimentConversation,
-  ExperimentEvent,
-  ExperimentResult,
-  FrontOfficeState,
-} from "./front-office";
 
 export type ModelMessage = {
   role: "system" | "user" | "assistant";
@@ -17,7 +8,6 @@ export type ModelRequest = {
   id: string;
   model: string;
   messages: ModelMessage[];
-  scope?: BrainScope;
   format?: Record<string, unknown>;
   contextWindow?: number;
   settings?: ModelSettings;
@@ -58,7 +48,7 @@ export type ModelErrorCode =
   | "MODEL_STORAGE_FAILED"
   | "MODEL_INTERRUPTED";
 export type ModelRuntimeErrorValue = {
-  code: ModelErrorCode | BrainErrorCode;
+  code: ModelErrorCode;
   message: string;
   details: Record<string, unknown>;
 };
@@ -115,7 +105,7 @@ export type ContextModelResult = ModelResponse & {
 };
 export type ModelRunStatus = "succeeded" | "failed";
 export type ModelRunErrorValue = {
-  code: ModelErrorCode | BrainErrorCode;
+  code: ModelErrorCode;
   message: string;
   details: Record<string, unknown>;
 };
@@ -126,7 +116,7 @@ export type ModelRunRecord = {
   startedAt: string;
   completedAt: string;
   durationMs: number;
-  scope: { id: string; mode: BrainScopeMode; manifestVersion: string } | null;
+  scope: { id: string; mode: string; manifestVersion: string } | null;
   provider: string;
   model: string;
   promptVersion: string | null;
@@ -153,10 +143,6 @@ export type ContextIdentity = {
 };
 export type ChatMessage = {
   standalone?: boolean;
-  contextFile?: { relativePath: string };
-  knowledgeBox?: { id: string; name: string };
-  contextIdentity?: ContextIdentity;
-  contextBox?: { id: string; name: string; revision: number };
   provider?: string;
   id: string;
   conversationId: string;
@@ -175,41 +161,10 @@ export type ChatAttempt = {
   status: "pending" | "succeeded" | "failed" | "cancelled" | "interrupted";
   error: ModelRuntimeErrorValue | null;
 };
-export type ContextBox = {
-  id: string;
-  name: string;
-  revision: number;
-  createdAt: string;
-  updatedAt: string;
-  contextIdentity: ContextIdentity | null;
-  items: ContextBoxItem[];
-};
-export type ContextBoxItem = {
-  id: string;
-  relativePath: string;
-  addedAt: string;
-  status?: "ready" | "unavailable";
-  message?: string;
-  contentHash?: string;
-  estimatedTokens?: number;
-  type?: string;
-};
-export type ContextBoxEdit = {
-  action: "create" | "add" | "remove" | "relink" | "delete";
-  id?: string;
-  name?: string;
-  paths?: string[];
-  itemId?: string;
-  relativePath?: string;
-};
 export type Conversation = {
-  agentKnowledge?: ConstructionSourceBinding;
-  contextFile?: ConstructionFileBinding;
   agentId?: string;
   schemaVersion: 1 | 2 | 3 | 4 | 6 | 7;
   standalone?: boolean;
-  contextBoxId?: string;
-  contextBoxRevision?: number;
   id: string;
   title: string;
   createdAt: string;
@@ -226,35 +181,6 @@ export type AgentNodeKind =
   | "Workflow"
   | "Knowledge"
   | "Output";
-export type ConstructionBoxBinding = {
-  vaultPath: string;
-  boxId: string;
-  boxName: string;
-  boxRevision: number;
-  reviewedAt: string;
-  estimatedTokens: number;
-  contextIdentity: ContextIdentity;
-};
-export type ConstructionBoxPreview = {
-  binding: ConstructionBoxBinding;
-  sources: {
-    sourceId: string;
-    relativePath: string;
-    contentHash: string;
-    content: string;
-  }[];
-  chars: number;
-};
-export type ConstructionFileBinding = Omit<
-  ConstructionBoxBinding,
-  "boxId" | "boxName" | "boxRevision"
-> & { relativePath: string };
-export type ConstructionSourceBinding =
-  ConstructionBoxBinding | ConstructionFileBinding;
-export type ConstructionFilePreview = Omit<
-  ConstructionBoxPreview,
-  "binding"
-> & { binding: ConstructionFileBinding };
 export type AgentConstructionConfig = {
   displayName: string;
   description: string;
@@ -268,8 +194,6 @@ export type AgentConstructionConfig = {
     config: {
       maxTokens?: number;
       instructions?: string;
-      contextBox?: ConstructionBoxBinding;
-      contextFile?: ConstructionFileBinding;
       providerId?: ModelSettings["providerId"];
       modelId?: string;
       skillId?: "knowledge-consolidation";
@@ -396,7 +320,6 @@ export type ModelDescriptor = {
   contextLength: number | null;
   outputLimit?: number | null;
   warnings: string[];
-  pricingClass: "unknown";
   inputUsdPerMillion?: number | null;
   outputUsdPerMillion?: number | null;
 };
@@ -416,15 +339,10 @@ export type RegistryState = {
   settings: ModelSettings;
   models: ModelDescriptor[];
 };
-export type ScopeSelection = {
-  activeStationIds: string[];
-  matchMode: "any" | "all";
-};
-export type ChatRequest = ScopeSelection & {
+export type ChatRequest = {
   conversationId: string;
   requestId: string;
   userMessage: string;
-  expectedContextId: string;
   retryOf?: string;
 };
 export type ChatRun = Omit<ModelRunRecord, "schemaVersion" | "status"> & {
@@ -434,7 +352,7 @@ export type ChatRun = Omit<ModelRunRecord, "schemaVersion" | "status"> & {
   requestId: string;
   contextIdentity: ContextIdentity;
   settings: ModelSettings;
-  diagnostics: Record<string, unknown> & { frontOffice?: BaselineTrace };
+  diagnostics: Record<string, unknown>;
 };
 export type ChatResult = { conversation: Conversation; run: ChatRun | null };
 export type ChatEvent = {
@@ -446,7 +364,7 @@ export type ChatEvent = {
   content?: string;
   conversation?: Conversation;
   error?: ModelRuntimeErrorValue;
-  diagnostics?: Record<string, unknown> & { frontOffice?: BaselineTrace };
+  diagnostics?: Record<string, unknown>;
 };
 export interface ProviderUsageSnapshot {
   status:
@@ -480,48 +398,7 @@ export type OpenRouterUsageSnapshot = ProviderUsageSnapshot & {
 
 export interface AiBridge extends EntityAgentBridge {
   connectCredential(input: { apiKey: string }): Promise<ProviderConnection>;
-  providedModels(): Promise<ProvidedModelPreview[]>;
-  modelFavorites(): Promise<string[]>;
-  frontOfficeState(
-    task?: "general" | "finance" | "format" | "retrieval" | "conversation",
-  ): Promise<FrontOfficeState>;
-  frontOfficeConfig(config: ExperimentConfig): Promise<ExperimentConfig>;
-  frontOfficeRefresh(provider: "openrouter" | "nvidia"): Promise<number>;
-  frontOfficeOverride(input: {
-    deploymentId: string;
-    patch: Record<string, unknown> | null;
-  }): Promise<void>;
-  frontOfficeEvidence(input: unknown): Promise<void>;
-  frontOfficeFavorite(input: {
-    deploymentId: string;
-    favorite: boolean;
-  }): Promise<void>;
-  frontOfficeHealth(): Promise<{
-    status: string;
-    pinnedVersion: string;
-    versionVerified: boolean;
-  }>;
-  frontOfficeList(): Promise<ExperimentConversation[]>;
-  frontOfficeRead(id: string): Promise<ExperimentConversation>;
-  frontOfficeCreate(): Promise<ExperimentConversation>;
-  frontOfficeDelete(id: string): Promise<void>;
-  frontOfficeExport(format: "json" | "csv"): Promise<string>;
-  frontOfficeChat(input: {
-    conversationId: string;
-    requestId: string;
-    userMessage: string;
-    task?: "general" | "finance" | "format" | "retrieval" | "conversation";
-    retryOf?: string;
-  }): Promise<ExperimentResult>;
-  onFrontOfficeEvent(callback: (event: ExperimentEvent) => void): () => void;
-  listConstructionFiles?(): Promise<string[]>;
-  previewConstructionFile?(input: {
-    relativePath: string;
-  }): Promise<ConstructionFilePreview>;
   getVaultIdentity?(): Promise<{ vaultPath: string }>;
-  previewConstructionBox?(input: {
-    boxId: string;
-  }): Promise<ConstructionBoxPreview>;
   listAgents?(): Promise<AgentConfig[]>;
   deleteAgent?(input: { id: string }): Promise<boolean>;
   createAgent?(input: {
@@ -553,19 +430,6 @@ export interface AiBridge extends EntityAgentBridge {
   }): Promise<AgentConfig>;
   chooseAgentAvatar(): Promise<string | null>;
   chooseAgentBackdrop?(kind: "banner" | "wallpaper"): Promise<string | null>;
-  previewBoxSelection(
-    paths: string[],
-  ): Promise<{ files: string[]; skipped: string[] }>;
-  inspectContextBox(id: string): Promise<ContextBox>;
-  editContextBox(input: ContextBoxEdit): Promise<ContextBox>;
-  switchContextBox(input: {
-    conversationId: string;
-    contextBoxId: string;
-  }): Promise<Conversation>;
-  listContextBoxes(): Promise<ContextBox[]>;
-  saveContextBox(input: { name: string }): Promise<ContextBox>;
-  renameContextBox(input: { id: string; name: string }): Promise<ContextBox>;
-  checkConversation(id: string): Promise<ContextIdentity>;
   pullModel(model: string): Promise<ModelPullStatus>;
   pullStatus(): Promise<ModelPullStatus[]>;
   cancelPull(model: string): Promise<void>;
@@ -596,13 +460,9 @@ export interface AiBridge extends EntityAgentBridge {
   removeCredential(input: {
     providerId: "gemini" | "nvidia" | "openrouter";
   }): Promise<{ configured: boolean; secureStorageAvailable: boolean }>;
-  context(input: ScopeSelection): Promise<ContextIdentity>;
   listConversations(): Promise<Conversation[]>;
   createConversation(input: {
-    includeAgentKnowledge?: boolean;
     agentId?: string;
-    contextBoxId?: string;
-    contextFile?: ConstructionFileBinding;
     creationId: string;
   }): Promise<Conversation>;
   renameConversation(input: {
@@ -617,7 +477,6 @@ export interface AiBridge extends EntityAgentBridge {
   clearConversations(): Promise<void>;
   resumeConversation(id: string): Promise<Conversation>;
   gatewayActivity(id: string): Promise<Record<string, unknown>[]>;
-  refreshSource(): Promise<unknown>;
   chat(input: ChatRequest): Promise<ChatResult>;
   cancel(requestId?: string): Promise<boolean>;
   onEvent(callback: (event: ChatEvent) => void): () => void;
@@ -637,20 +496,6 @@ export type ProviderConnection = {
   saved: boolean;
   credentialScope: "user_byok";
   message: string;
-};
-/** Metadata only. There is intentionally no managed execution API. */
-export type ProvidedModelPreview = {
-  providerId: "openrouter" | "nvidia";
-  modelId: string;
-  displayName: string;
-  contextLength: number | null;
-  outputLimit: number | null;
-  capabilities: string[];
-  inputUsdPerMillion: number | null;
-  outputUsdPerMillion: number | null;
-  isFavorite: true;
-  availability: "unverified";
-  executable: false;
 };
 export type ModelCheckResult = {
   providerId: "gemini" | "nvidia" | "openrouter";

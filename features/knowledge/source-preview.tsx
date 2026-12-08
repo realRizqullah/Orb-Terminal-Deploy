@@ -7,7 +7,7 @@ import type {
   KnowledgeSourcePreview,
   WorldViewSource,
 } from "../../types/worldview";
-import { requireWorldViewBridge } from "../worldview/chip-session";
+import { requireWorldViewBridge } from "../worldview/entity-session";
 import { IndexedDocument } from "./indexed-document-view";
 
 /** Resolves an applied source through the guarded preview API, rendering attributed document widgets and read-only original viewers. */

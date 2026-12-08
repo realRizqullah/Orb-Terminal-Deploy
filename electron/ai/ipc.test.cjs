@@ -92,6 +92,18 @@ test("preload and renderer agree with main; handshake gates versioned IPC", asyn
   assert.equal(bridge.apiVersion, API_VERSION);
   assert.equal("infrastructure" in bridge.ai, false);
   assert.equal(handlers.has("ai:infrastructure"), false);
+  assert.equal(
+    [...handlers.keys()].some((channel) =>
+      /frontOffice|providedModels|modelFavorites/.test(channel),
+    ),
+    false,
+  );
+  assert.equal(
+    Object.keys(bridge.ai).some((name) =>
+      /frontOffice|providedModels|modelFavorites/.test(name),
+    ),
+    false,
+  );
   const renderer = fs.readFileSync(
     path.join(__dirname, "../../features/chat/desktop-client.ts"),
     "utf8",

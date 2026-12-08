@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-module.schema.json",
+  "title": "Code Atlas module catalog entry",
+  "type": "object",
+  "required": ["id", "name", "purpose", "owns"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "purpose": { "type": "string" },
+    "owns": { "type": "string" },
+    "files": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "additionalProperties": false
+}

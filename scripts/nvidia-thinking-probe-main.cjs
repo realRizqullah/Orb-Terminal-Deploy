@@ -7,13 +7,10 @@ const { CredentialStore } = require("../electron/ai/credential-store.cjs");
 const {
   NvidiaProvider,
 } = require("../electron/ai/providers/nvidia-provider.cjs");
-const { selectUserDataPath } = require("../electron/user-data-path.cjs");
 if (!process.env.QT_NVIDIA_PROBE_PROFILE)
   throw Error("Disposable profile required");
-const source = selectUserDataPath(
-  app.getPath("appData"),
-  path.join(app.getPath("appData"), "orbistry"),
-);
+app.setName("ORB Terminal");
+const source = app.getPath("userData");
 const isolated = path.resolve(process.env.QT_NVIDIA_PROBE_PROFILE);
 app.setPath("userData", isolated);
 fs.mkdirSync(isolated, { recursive: true });

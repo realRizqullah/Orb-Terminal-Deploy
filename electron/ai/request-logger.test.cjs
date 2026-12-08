@@ -1,9 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createRequestLogger } = require("./request-logger.cjs");
-const {
-  createBaselineObserver,
-} = require("./llm-front-office/observability.cjs");
 const { DEFAULTS } = require("./model-registry.cjs");
 const { ANSWER_FORMAT } = require("./orchestrator.cjs");
 const { ModelRuntimeError } = require("./model-errors.cjs");
@@ -69,24 +66,16 @@ test("logging is optional and a broken stdout cannot fail inference", async () =
     write: () => {
       throw Error("closed terminal");
     },
-  });
-  const observer = createBaselineObserver({
-    requestLogger: c.logger,
     enabled: false,
-    requestId: "request-1",
-    runId: "run-1",
-    providerId: "ollama",
-    modelId: "qwen3:4b",
   });
   const result = { content: "Done.", finishReason: "stop", usage: null };
   assert.equal(
-    await observer.complete(
+    await c.logger.complete(
       { complete: async () => result },
       { model: "qwen3:4b", messages: [] },
     ),
     result,
   );
-  assert.equal(observer.snapshot(), null);
 });
 
 test("a later attempt failure keeps its own boundary while preserving the first recovered error", () => {
@@ -106,13 +95,7 @@ test("a later attempt failure keeps its own boundary while preserving the first 
 
 test("waiting messages stop when the provider call completes, and first-content logging is bounded", async () => {
   const c = capture({ heartbeatMs: 5 });
-  const observer = createBaselineObserver({
-    requestLogger: c.logger,
-    runId: "run-1",
-    providerId: "nvidia",
-    modelId: "nvidia/test",
-  });
-  await observer.complete(
+  await c.logger.complete(
     {
       complete: async (request) => {
         await new Promise((resolve) => setTimeout(resolve, 25));
@@ -215,13 +198,7 @@ for (const providerId of ["nvidia", "openrouter", "gemini", "ollama"]) {
           : providerId === "gemini"
             ? new GeminiProvider({ credentials, fetchImpl })
             : new OllamaProvider({ fetchImpl });
-    const observer = createBaselineObserver({
-      requestLogger: c.logger,
-      runId: "run-1",
-      providerId,
-      modelId: model,
-    });
-    const result = await observer.complete(provider, {
+    const result = await c.logger.complete(provider, {
       id: "run-1",
       model,
       format: ANSWER_FORMAT,
@@ -246,6 +223,13 @@ for (const providerId of ["nvidia", "openrouter", "gemini", "ollama"]) {
     ])
       assert.ok(stages.includes(required), required);
     assert.equal(
+      typeof c
+        .records()
+        .find((record) => record.stage === "LLM_REQUEST_STARTED")
+        ?.inputTokensEstimated,
+      "number",
+    );
+    assert.equal(
       stages.filter((s) => s === "FIRST_CONTENT_RECEIVED").length,
       1,
     );
@@ -255,18 +239,12 @@ for (const providerId of ["nvidia", "openrouter", "gemini", "ollama"]) {
 
 test("HTTP rejection is attributed to the failing provider boundary, not a successful normalization", async () => {
   const c = capture();
-  const observer = createBaselineObserver({
-    requestLogger: c.logger,
-    runId: "run-1",
-    providerId: "nvidia",
-    modelId: "nvidia/test",
-  });
   const provider = new NvidiaProvider({
     credentials: { get: async () => "PRIVATE_KEY" },
     fetchImpl: async () => new Response("PRIVATE_BODY", { status: 401 }),
   });
   await assert.rejects(
-    observer.complete(provider, {
+    c.logger.complete(provider, {
       model: "nvidia/test",
       messages: [
         { role: "system", content: "PRIVATE_SYSTEM" },

@@ -141,8 +141,14 @@ test("Markdown saves preserve text, reject stale edits and leave no temporary fi
 
 test("Markdown save rejects other types, metadata, wrong vault, invalid and oversized input", async () => {
   await withVault(async (vaultPath) => {
+    await fs.mkdir(path.join(vaultPath, ".orb"));
     await fs.mkdir(path.join(vaultPath, ".wonnyy"));
-    for (const name of ["data.csv", ".wonnyy/note.md", "note.md"])
+    for (const name of [
+      "data.csv",
+      ".orb/note.md",
+      ".wonnyy/note.md",
+      "note.md",
+    ])
       await fs.writeFile(path.join(vaultPath, name), "original");
     const request = {
       vaultPath,
@@ -150,7 +156,12 @@ test("Markdown save rejects other types, metadata, wrong vault, invalid and over
       originalContent: "original",
       content: "edited",
     };
-    for (const relativePath of ["data.csv", ".wonnyy/note.md", "../outside.md"])
+    for (const relativePath of [
+      "data.csv",
+      ".orb/note.md",
+      ".wonnyy/note.md",
+      "../outside.md",
+    ])
       await assert.rejects(
         saveMarkdownFile(vaultPath, { ...request, relativePath }),
       );
@@ -380,43 +391,6 @@ test("snapshot reads reuse the scan until explicit refresh and report missing va
     const missing = await getVaultSnapshot(path.join(root, "absent"));
     assert.equal(missing.status, "missing");
     assert.equal(missing.totalFiles, 0);
-  });
-});
-
-test("Brain Scope reuses scan metadata but still rejects changed sources", async () => {
-  const stations = require("./station-service.cjs");
-  await withVault(async (root) => {
-    await fs.writeFile(path.join(root, "source.md"), "Approved text");
-    await stations.addContext(root, ["source.md"]);
-    const originalReadDir = fs.readdir;
-    let scans = 0;
-    fs.readdir = async (...args) => {
-      scans++;
-      return originalReadDir(...args);
-    };
-    try {
-      const scope = await stations.prepareBrainScope(root, {
-        ownerId: "runtime-test",
-        activeStationIds: [],
-        matchMode: "any",
-      });
-      const input = {
-        ownerId: "runtime-test",
-        scopeId: scope.id,
-        sourceId: "source.md",
-      };
-      assert.equal(
-        (await stations.readBrainSource(root, input)).content,
-        "Approved text",
-      );
-      await fs.writeFile(path.join(root, "source.md"), "Changed text");
-      await assert.rejects(stations.readBrainSource(root, input), {
-        code: "BRAIN_SOURCE_CHANGED",
-      });
-      assert.equal(scans, 0);
-    } finally {
-      fs.readdir = originalReadDir;
-    }
   });
 });
 

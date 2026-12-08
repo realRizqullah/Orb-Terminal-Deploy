@@ -4,6 +4,10 @@ const { randomUUID } = require("node:crypto");
 const { validId } = require("./chat/conversation-store.cjs");
 const { validateRunRecord } = require("./run-store.cjs");
 const { rejectSymlink } = require("./json-store.cjs");
+const {
+  MEMORY_DIRECTORY,
+  memoryPath,
+} = require("../core/persistence/vault-paths.cjs");
 const { KnowledgeStore } = require("./knowledge-store.cjs");
 const {
   readVaultFile,
@@ -13,9 +17,9 @@ const { ModelRuntimeError } = require("./model-errors.cjs");
 async function readCompletedRun(vault, id) {
   validId(id);
   const root = await fs.realpath(vault);
-  const directory = path.join(root, ".wonnyy", "model-runs");
+  const directory = memoryPath(root, "model-runs");
   // No mkdir/recovery on the source side: this feature is strictly read-only there.
-  await rejectSymlink(path.join(root, ".wonnyy"));
+  await rejectSymlink(path.join(root, MEMORY_DIRECTORY));
   await rejectSymlink(directory);
   const file = path.join(directory, `${id}.json`);
   await rejectSymlink(file);

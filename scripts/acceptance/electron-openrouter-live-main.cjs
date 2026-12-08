@@ -1,14 +1,5 @@
 // Permit real discovery, but never forward inference during catalog acceptance.
 const { app } = require("electron");
-const path = require("node:path");
-const { selectUserDataPath } = require("../../electron/user-data-path.cjs");
-app.setPath(
-  "userData",
-  selectUserDataPath(
-    app.getPath("appData"),
-    path.join(app.getPath("appData"), "orbistry"),
-  ),
-);
 const originalFetch = globalThis.fetch;
 globalThis.catalogOnlyReport = {
   blockedRequests: 0,

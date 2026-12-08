@@ -40,7 +40,7 @@ async function verifyWorldTagSearch({ page, vault, readChips, gridImage }) {
     originals.set(
       id,
       await fs.readFile(
-        path.join(vault, ".wonnyy/worldview/entities", `${id}.md`),
+        path.join(vault, ".orb/worldview/entities", `${id}.md`),
         "utf8",
       ),
     );
@@ -182,7 +182,7 @@ async function verifyWorldTagSearch({ page, vault, readChips, gridImage }) {
   for (const [id, original] of originals)
     assert.equal(
       await fs.readFile(
-        path.join(vault, ".wonnyy/worldview/entities", `${id}.md`),
+        path.join(vault, ".orb/worldview/entities", `${id}.md`),
         "utf8",
       ),
       original,

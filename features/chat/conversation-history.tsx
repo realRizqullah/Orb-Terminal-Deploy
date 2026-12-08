@@ -2,22 +2,15 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChatController } from "./use-chat-runtime";
 import { useConfirmation } from "../dialogs/use-confirmation";
-import type { ConstructionFileBinding } from "../../types/ai";
-import {
-  constructionSourceLabel,
-  conversationSourceLabel,
-} from "./source-label";
 
 export function ConversationHistory({
   chat,
   onCompose,
   workspace = false,
-  onManageContext,
 }: {
   chat: ChatController;
   onCompose: () => void;
   workspace?: boolean;
-  onManageContext?: () => void;
 }) {
   const agentName = chat.agent?.displayName ?? "Orbistry Agent";
   const ownedConversations = chat.conversations.filter(
@@ -25,15 +18,8 @@ export function ConversationHistory({
   );
   const [history, setHistory] = useState(false);
   const [query, setQuery] = useState("");
-  const [boxQuery, setBoxQuery] = useState("");
-  const [boxId, setBoxId] = useState("");
-  const [selectedFile, setSelectedFile] =
-    useState<ConstructionFileBinding | null>(null);
-  const availableFile =
-    chat.researchDefaults.contextFile ?? chat.conversation?.contextFile;
-  const [includeKnowledge, setIncludeKnowledge] = useState(false);
   const [name, setName] = useState("");
-  const [edit, setEdit] = useState<"chat" | "box" | "save" | null>(null);
+  const [edit, setEdit] = useState(false);
   const [editId, setEditId] = useState("");
   const creationId = useRef("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -41,28 +27,15 @@ export function ConversationHistory({
   useEffect(() => {
     if (chat.creatingChat) {
       creationId.current = crypto.randomUUID();
-      const preferred =
-        chat.preselectedBoxId ||
-        chat.researchDefaults.contextBoxId ||
-        (!chat.researchDefaults.contextFile &&
-          chat.conversation?.contextBoxId) ||
-        "";
-      setIncludeKnowledge(Boolean(chat.researchDefaults.knowledge));
-      setBoxId(preferred);
-      setSelectedFile(preferred ? null : (availableFile ?? null));
-      setBoxQuery("");
       dialog.current?.showModal();
     } else {
       dialog.current?.close();
     }
   }, [chat.creatingChat]);
-  const boxName = (id?: string) =>
-    chat.contextBoxes.find((b) => b.id === id)?.name ??
-    (id ? "Unavailable Context Box" : "Legacy context");
-  const startRename = (id: string, value: string, kind: "chat" | "box") => {
+  const startRename = (id: string, value: string) => {
     setEditId(id);
     setName(value);
-    setEdit(kind);
+    setEdit(true);
   };
   return (
     <section className="agent-session-controls" aria-label="Chat sessions">
@@ -77,7 +50,6 @@ export function ConversationHistory({
               startRename(
                 chat.conversation!.id,
                 chat.conversation!.title,
-                "chat",
               )
             }
           >
@@ -95,146 +67,17 @@ export function ConversationHistory({
           </button>
         </div>
       )}
-      <details className="chat-context-tools">
-        <summary>Context Box · choose or manage</summary>
-        {onManageContext && (
-          <button onClick={onManageContext}>Manage context</button>
-        )}
-        <div className="agent-context-label">
-          Context:{" "}
-          {chat.conversation
-            ? conversationSourceLabel(chat.conversation, chat.contextBoxes)
-            : "None attached"}
-          {chat.conversation?.contextBoxRevision
-            ? ` / revision ${chat.conversation.contextBoxRevision}`
-            : ""}
-          {chat.conversation?.agentKnowledge && (
-            <span>
-              {" "}
-              + {constructionSourceLabel(chat.conversation.agentKnowledge)}{" "}
-              (agent knowledge)
-            </span>
-          )}
-          {chat.contextBoxes.some(
-            (box) => box.id === chat.conversation?.contextBoxId,
-          ) && (
-            <button
-              disabled={chat.busy}
-              onClick={() =>
-                startRename(
-                  chat.conversation!.contextBoxId!,
-                  boxName(chat.conversation!.contextBoxId),
-                  "box",
-                )
-              }
-            >
-              Rename box
-            </button>
-          )}
-        </div>
-        <div className="agent-actions">
-          <label className="agent-box-selector">
-            Context Box
-            <select
-              aria-label={`${agentName} Context Box`}
-              disabled={chat.busy}
-              value={chat.conversation?.contextBoxId ?? chat.preselectedBoxId}
-              onChange={async (e) => {
-                const id = e.target.value;
-                if (!id) return;
-                if (chat.conversation) {
-                  if (
-                    await confirm(
-                      "Use this Context Box for future turns? Previous answers keep their original evidence. Earlier exchanges from other source versions will be excluded from the next prompt.",
-                      "Switch Context Box",
-                    )
-                  )
-                    await chat.switchContextBox(id);
-                } else chat.preselectBox(id);
-              }}
-            >
-              <option value="">Choose a Context Box</option>
-              {chat.conversation?.contextBoxId &&
-                !chat.contextBoxes.some(
-                  (box) => box.id === chat.conversation?.contextBoxId,
-                ) && (
-                  <option value={chat.conversation.contextBoxId} disabled>
-                    Unavailable Context Box — choose another
-                  </option>
-                )}
-              {chat.contextBoxes.map((box) => (
-                <option key={box.id} value={box.id}>
-                  {box.name} ({box.items.length} files)
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            disabled={chat.busy}
-            onClick={() => {
-              setName("");
-              setEdit("save");
-            }}
-          >
-            Save Active Context as box
-          </button>
-        </div>
-      </details>
-      {!chat.conversation && chat.preselectedBoxId && (
-        <p className="chat-memory">
-          Box selected. Choose + New Chat to review and create a chat.
-        </p>
-      )}
-      {chat.conversation &&
-        chat.preselectedBoxId &&
-        chat.preselectedBoxId !== chat.conversation.contextBoxId && (
-          <p className="chat-notice">
-            Selected: {boxName(chat.preselectedBoxId)}. Use + New Chat, or{" "}
-            <button
-              disabled={chat.busy}
-              onClick={async () => {
-                if (
-                  await confirm(
-                    "Switch this chat to the selected box for future turns? Previous answers retain their original evidence.",
-                    "Switch Context Box",
-                  )
-                )
-                  await chat.switchContextBox(chat.preselectedBoxId);
-              }}
-            >
-              Use in this chat
-            </button>
-          </p>
-        )}
-      {chat.context &&
-        chat.conversation &&
-        chat.context.id !== chat.conversation.contextIdentity.id && (
-          <p className="chat-notice">
-            Context Box files changed since the previous turn. Your next message
-            uses their latest readable contents. Previous answers retain their
-            recorded sources.
-          </p>
-        )}
       {edit && (
         <form
           className="agent-name-form"
           onSubmit={async (e) => {
             e.preventDefault();
-            const saved =
-              edit === "chat"
-                ? await chat.rename(name, editId)
-                : edit === "box"
-                  ? await chat.renameContextBox(editId, name)
-                  : await chat.saveContextBox(name);
-            if (saved) setEdit(null);
+            const saved = await chat.rename(name, editId);
+            if (saved) setEdit(false);
           }}
         >
           <label>
-            {edit === "save"
-              ? "New Context Box name"
-              : edit === "box"
-                ? "Context Box name"
-                : "Chat title"}
+            Chat title
             <input
               autoFocus
               maxLength={120}
@@ -243,13 +86,13 @@ export function ConversationHistory({
               onKeyDown={(e) => {
                 if (e.key === "Escape") {
                   e.preventDefault();
-                  setEdit(null);
+                  setEdit(false);
                 }
               }}
             />
           </label>
           <button disabled={chat.busy || !name.trim()}>Save</button>
-          <button type="button" onClick={() => setEdit(null)}>
+          <button type="button" onClick={() => setEdit(false)}>
             Cancel
           </button>
         </form>
@@ -304,14 +147,13 @@ export function ConversationHistory({
                 >
                   <strong>{c.title}</strong>
                   <small>
-                    {conversationSourceLabel(c, chat.contextBoxes)} ·{" "}
                     {new Date(c.updatedAt).toLocaleString()}
                   </small>
                 </button>
                 <button
                   disabled={chat.busy}
                   aria-label={`Rename ${c.title}`}
-                  onClick={() => startRename(c.id, c.title, "chat")}
+                  onClick={() => startRename(c.id, c.title)}
                 >
                   Rename
                 </button>
@@ -345,15 +187,13 @@ export function ConversationHistory({
       >
         <h2 id="agent-create-title">New {agentName} chat</h2>
         <p>
-          Start directly. The AI can observe the active Universe, browse
-          relevant documents, find entities and assigned agents by tag, and
-          consult those agents for information. No Context Box is required.
+          Create a chat without attaching Vault documents.
         </p>
         <div className="agent-actions">
           <button
             disabled={chat.busy}
             onClick={() =>
-              void chat.createChat("", creationId.current).then(onCompose)
+              void chat.createChat(creationId.current).then(onCompose)
             }
           >
             Start Chat

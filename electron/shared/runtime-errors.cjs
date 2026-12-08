@@ -43,22 +43,10 @@ class ModelRuntimeError extends Error {
   }
 }
 
-/** Serializes recognized shared/Brain errors; unknown exceptions become a content-free internal error. Pure; details must already be redacted by their producer. */
+/** Serializes recognized runtime errors; unknown exceptions become a content-free internal error. Pure; details must already be redacted by their producer. */
 function serializeModelError(error) {
   if (error instanceof ModelRuntimeError) {
     return { code: error.code, message: error.message, details: error.details };
-  }
-  if (
-    error?.name === "BrainScopeError" &&
-    typeof error.code === "string" &&
-    error.code.startsWith("BRAIN_")
-  ) {
-    return {
-      code: error.code,
-      message: error.message,
-      details:
-        error.details && typeof error.details === "object" ? error.details : {},
-    };
   }
   return {
     code: MODEL_ERROR_CODES.INTERNAL,

@@ -5,6 +5,7 @@ const { createReadStream } = require("node:fs");
 const { DEFAULTS, validateSettings } = require("./model-registry.cjs");
 const { validateCredentialState } = require("./credential-store.cjs");
 const { writeJson } = require("./json-store.cjs");
+const { MEMORY_DIRECTORY } = require("../core/persistence/vault-paths.cjs");
 
 /** Resolves an allowlisted reset target inside an explicit root and rejects linked ancestors. Missing targets are safe no-ops; no provider/source data is read. */
 async function target(root, relative) {
@@ -73,19 +74,14 @@ async function resetBackend({ profile, vault, apply = false }) {
   )
     throw Error("Profile and Universe roots must not overlap.");
   const history = [
-    ".wonnyy/conversations",
-    ".wonnyy/model-runs",
-    ".wonnyy/front-office-metrics",
-    ".wonnyy/worldview/agents/gateway-tasks",
+    path.join(MEMORY_DIRECTORY, "conversations"),
+    path.join(MEMORY_DIRECTORY, "model-runs"),
+    path.join(MEMORY_DIRECTORY, "worldview", "agents", "gateway-tasks"),
   ];
   const directories = await Promise.all(
     history.map((relative) => target(vault, relative)),
   );
-  const disposable = [
-    "front-office-settings.json",
-    "front-office-catalog.json",
-    "huggingface-infrastructure.json",
-  ];
+  const disposable = ["huggingface-infrastructure.json"];
   const profileFiles = await Promise.all(
     disposable.map((relative) => target(profile, relative)),
   );
@@ -107,7 +103,10 @@ async function resetBackend({ profile, vault, apply = false }) {
   if (settings !== null) validateSettings(settings);
   const protectedFiles = [
     await target(profile, "agents.json"),
-    await target(vault, ".wonnyy/worldview/agents/assignments.json"),
+    await target(
+      vault,
+      path.join(MEMORY_DIRECTORY, "worldview", "agents", "assignments.json"),
+    ),
   ];
   const preserved = new Map();
   for (const file of apply ? protectedFiles : []) {
@@ -120,17 +119,14 @@ async function resetBackend({ profile, vault, apply = false }) {
   const files = (await Promise.all(directories.map(inventory))).flat();
   const sessionsDirectory = await target(
     vault,
-    ".wonnyy/worldview/agents/sessions",
+    path.join(MEMORY_DIRECTORY, "worldview", "agents", "sessions"),
   );
   const sessions = [];
   for (const file of await inventory(sessionsDirectory)) {
     if (!file.endsWith(".json"))
       throw Error("Unexpected assigned session file.");
     const session = await optional(file);
-    if (
-      !session ||
-      !Array.isArray(session.messages)
-    )
+    if (!session || !Array.isArray(session.messages))
       throw Error("Invalid assigned session; reset aborted.");
     sessions.push({ file, session });
   }

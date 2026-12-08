@@ -1,10 +1,5 @@
 const fs = require("node:fs/promises");
-const { ContextBoxStore } = require("../context-box-store.cjs");
-const { randomUUID } = require("node:crypto");
-const stations = require("../../domains/universe/station-service.cjs");
 const { ConversationStore, validId } = require("./conversation-store.cjs");
-const { inactiveIntegration } = require("../agents/assigned-chat.cjs");
-const { contextIdentity } = require("../context-identity.cjs");
 const { readModelRun } = require("../run-store.cjs");
 const { ModelRuntimeError } = require("../model-errors.cjs");
 
@@ -22,10 +17,9 @@ function assertFields(value, fields) {
 }
 
 class ChatService {
-  constructor({ provider, registry, knowledge = stations, agents }) {
+  constructor({ provider, registry, agents }) {
     this.provider = provider;
     this.registry = registry;
-    this.knowledge = knowledge;
     this.agents = agents;
     this.stores = new Map();
     this.active = null;
@@ -40,7 +34,7 @@ class ChatService {
           readModelRun(root, id),
         );
         await store.recover();
-        return { root, store, boxes: new ContextBoxStore(root) };
+        return { root, store };
       })();
       this.stores.set(root, loading);
       loading.catch(() => this.stores.delete(root));
@@ -98,14 +92,6 @@ class ChatService {
     this.mutationTail = result.catch(() => {});
     return result;
   }
-  /** Cancels admitted inference immediately, then serializes a Vault/knowledge mutation after the cancelled request settles. Never waits behind a request that needs this abort to finish. */
-  changeKnowledge(operation) {
-    const stopped = this.cancelAll();
-    return this.queueMutation(async () => {
-      await stopped;
-      return await operation();
-    });
-  }
   async cancel(ownerId, requestId) {
     const active = this.active;
     if (
@@ -124,183 +110,21 @@ class ChatService {
     const active = this.active;
     if (active) await this.cancel(active.ownerId, active.requestId);
   }
-  async context(vault, scopeInput) {
-    assertFields(scopeInput, ["activeStationIds", "matchMode"]);
-    const scope = await this.knowledge.prepareBrainScope(vault, {
-      ...scopeInput,
-      ownerId: `context:${randomUUID()}`,
-    });
-    return contextIdentity(scope);
+  async changeKnowledge(operation) {
+    await this.cancelAll();
+    return this.queueMutation(operation);
   }
   async list(vault) {
     return (await (await this.store(vault)).store.list()).filter(
       (c) => c.schemaVersion !== 5,
     );
   }
-  async listBoxes(vault) {
-    return (await this.store(vault)).boxes.list();
-  }
-  async previewConstructionBox() {
-    inactiveIntegration();
-  }
-  async listConstructionFiles() {
-    return [];
-  }
-  async previewConstructionFile() {
-    inactiveIntegration();
-  }
   async saveConstruction(vault, input) {
     return this.exclusive(() => this.agents.saveConstruction(input));
   }
-  async saveBox(vault, input) {
-    assertFields(input, ["name"]);
-    return this.exclusive(async () => {
-      const { root, boxes } = await this.store(vault);
-      return boxes.create(
-        input.name,
-        await this.context(root, { activeStationIds: [], matchMode: "any" }),
-      );
-    });
-  }
-  async renameBox(vault, input) {
-    assertFields(input, ["id", "name"]);
-    return this.exclusive(async () =>
-      (await this.store(vault)).boxes.rename(input.id, input.name),
-    );
-  }
-  async previewBoxSelection(vault, paths) {
-    return this.knowledge.previewBoxSelection(
-      (await this.store(vault)).root,
-      paths,
-    );
-  }
-  async inspectBox(vault, id) {
-    const { root, boxes } = await this.store(vault),
-      box = await boxes.get(id);
-    return {
-      ...box,
-      items: await this.knowledge.inspectBoxSources(root, box.items),
-    };
-  }
-  async editBox(vault, input) {
-    assertFields(input, [
-      "action",
-      "id",
-      "name",
-      "paths",
-      "itemId",
-      "relativePath",
-    ]);
-    return this.exclusive(async () => {
-      const { root, boxes } = await this.store(vault);
-      if (input.action === "delete") return boxes.remove(input.id);
-      if (input.action === "remove")
-        return boxes.removeItem(input.id, input.itemId);
-      if (input.action === "relink") {
-        const preview = await this.knowledge.previewBoxSelection(root, [
-          input.relativePath,
-        ]);
-        if (
-          preview.files.length !== 1 ||
-          preview.files[0] !== input.relativePath
-        )
-          throw new ModelRuntimeError(
-            "MODEL_INVALID_REQUEST",
-            "Choose one supported file in this vault.",
-          );
-        return boxes.relink(input.id, input.itemId, input.relativePath);
-      }
-      if (!["create", "add"].includes(input.action))
-        throw new ModelRuntimeError(
-          "MODEL_INVALID_REQUEST",
-          "Unknown Context Box action.",
-        );
-      const preview = await this.knowledge.previewBoxSelection(
-        root,
-        input.paths ?? [],
-      );
-      if (preview.skipped.length)
-        throw new ModelRuntimeError(
-          "MODEL_INVALID_REQUEST",
-          "Selection changed. Review supported files again before saving.",
-        );
-      return input.action === "create"
-        ? boxes.create(input.name, null, preview.files)
-        : boxes.add(input.id, preview.files);
-    });
-  }
-  async switchBox() {
-    inactiveIntegration();
-  }
-  async boundScope(root, conversation, scope, pinned = false) {
-    if (!conversation.contextBoxId && !conversation.contextFile)
-      throw new ModelRuntimeError(
-        "MODEL_CONTEXT_INVALID",
-        "Legacy chat is read-only. Create a bound chat with a Context Box.",
-      );
-    const box = conversation.contextFile
-      ? null
-      : await (await this.store(root)).boxes.get(conversation.contextBoxId);
-    const { readBinding } = require("../agents/construction-context.cjs");
-    if (conversation.contextFile && !pinned)
-      await readBinding(this, root, conversation.contextFile);
-    const knowledge = conversation.agentKnowledge;
-    if (knowledge && !pinned) await readBinding(this, root, knowledge);
-    const paths = [
-      ...new Set([
-        ...(box
-          ? box.items.map((item) => item.relativePath)
-          : conversation.contextFile.contextIdentity.sources.map(
-              (source) => source.relativePath,
-            )),
-        ...(knowledge?.contextIdentity.sources.map(
-          (source) => source.relativePath,
-        ) ?? []),
-      ]),
-    ];
-    const prepared = await this.knowledge.prepareBrainScope(
-      root,
-      { ...scope, activeStationIds: [], matchMode: "any" },
-      pinned
-        ? conversation.contextIdentity.sources
-        : paths.map((relativePath) => ({
-            sourceId: relativePath,
-            relativePath,
-          })),
-      !pinned,
-    );
-    if (
-      [conversation.contextFile, knowledge]
-        .filter(Boolean)
-        .flatMap((binding) => binding.contextIdentity.sources)
-        .some(
-          (expected) =>
-            !prepared.sources.some(
-              (source) =>
-                source.id === expected.sourceId &&
-                source.contentHash === expected.contentHash,
-            ),
-        )
-    )
-      throw new ModelRuntimeError(
-        "MODEL_CONTEXT_INVALID",
-        "A reviewed research file or agent Knowledge source changed. Review it in agent settings and explicitly create a new chat.",
-      );
-    return prepared;
-  }
-  async checkConversation(vault, id) {
-    // Stored bindings are historical metadata; never resolve them at runtime.
-    return (await (await this.store(vault)).store.read(id)).contextIdentity;
-  }
   async create(vault, input) {
     return this.exclusive(async () => {
-      assertFields(input, [
-        "contextBoxId",
-        "contextFile",
-        "creationId",
-        "agentId",
-        "includeAgentKnowledge",
-      ]);
+      assertFields(input, ["creationId", "agentId"]);
       validId(input.creationId);
       const agentId = input.agentId ?? "wonnyy-agent";
       validId(agentId);
@@ -324,15 +148,10 @@ class ChatService {
           );
         return existing;
       }
-      // Ignore legacy attachment inputs without resolving or persisting them.
       return store.create(
         require("../context-identity.cjs").standaloneIdentity(agentId),
-        null,
         input.creationId,
         agentId,
-        null,
-        null,
-        true,
       );
     });
   }
@@ -395,18 +214,12 @@ class ChatService {
   }
   async resume(vault, id) {
     return this.exclusive(async () => {
-      const { root, store } = await this.store(vault);
-      const conversation = await store.read(id);
-      await this.checkConversation(root, id);
-      return conversation;
+      return (await this.store(vault)).store.read(id);
     });
   }
   /** Retains the renderer contract after removal of Universe orchestration; no historical task data is loaded. */
   async gatewayActivity() {
     return [];
-  }
-  async refreshSource() {
-    inactiveIntegration();
   }
   /** Universe generation was removed by the reset. Preserve IPC/UI compatibility without executing a model, tool or writing a chat attempt. */
   async run() {

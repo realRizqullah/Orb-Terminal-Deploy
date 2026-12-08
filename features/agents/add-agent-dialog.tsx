@@ -53,8 +53,8 @@ export function AddAgentDialog({
       >
         <h2 id="agent-add-title">Add agent</h2>
         <p>
-          Start with a blank agent: no profile image, instructions, skills or
-          attached Context Boxes. Configure it through its three-dot menu.
+          Start with a blank agent: no profile image, instructions or skills.
+          Configure it through its three-dot menu.
         </p>
         <label>
           Agent name

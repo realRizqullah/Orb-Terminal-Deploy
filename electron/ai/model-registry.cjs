@@ -72,11 +72,8 @@ class ModelRegistry {
             ? (PROFILES[model.name] ?? "unprofiled")
             : "online",
         recommended: status.id === "ollama" && model.name === "qwen3:4b",
-        pricingClass: "unknown",
-        inputUsdPerMillion:
-          model.frontOfficeMetadata?.inputUsdPerMillion ?? null,
-        outputUsdPerMillion:
-          model.frontOfficeMetadata?.outputUsdPerMillion ?? null,
+        inputUsdPerMillion: model.pricing?.inputUsdPerMillion ?? null,
+        outputUsdPerMillion: model.pricing?.outputUsdPerMillion ?? null,
         capabilities: model.capabilities,
         contextLength: model.contextLength,
         outputLimit: model.outputLimit,

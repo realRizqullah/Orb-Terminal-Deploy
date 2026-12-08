@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { KnowledgeSourcePreview } from "../../types/worldview";
-import { requireWorldViewBridge } from "../worldview/chip-session";
+import { requireWorldViewBridge } from "../worldview/entity-session";
 
 /** Resolves one applied source through the existing read-only Vault preview boundary. Discards stale results and performs no processing. */
 export function useCarouselSource(

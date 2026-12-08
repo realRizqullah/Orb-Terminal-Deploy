@@ -8,6 +8,7 @@ const {
   safeDirectory,
   rejectSymlink,
 } = require("../json-store.cjs");
+const { memoryPath } = require("../../core/persistence/vault-paths.cjs");
 const { ModelRuntimeError } = require("../model-errors.cjs");
 const { validateContextIdentity } = require("../context-identity.cjs");
 
@@ -21,20 +22,38 @@ function validId(id) {
   return id;
 }
 
-/** Validates existing conversation versions and assistant provenance; provider additions preserve all historical identity/source/run checks. */
+function validateLegacySourceBinding(binding) {
+  if (
+    !binding ||
+    typeof binding !== "object" ||
+    typeof binding.vaultPath !== "string" ||
+    !Number.isInteger(binding.estimatedTokens) ||
+    binding.estimatedTokens < 0 ||
+    !Number.isFinite(Date.parse(binding.reviewedAt))
+  )
+    throw new Error("Invalid historical source binding.");
+  validateContextIdentity(binding.contextIdentity);
+  if (binding.boxId !== undefined) {
+    if (
+      typeof binding.boxId !== "string" ||
+      !/^[a-zA-Z0-9_-]{1,128}$/.test(binding.boxId) ||
+      typeof binding.boxName !== "string" ||
+      !binding.boxName ||
+      !Number.isInteger(binding.boxRevision) ||
+      binding.boxRevision < 1
+    )
+      throw new Error("Invalid historical Context Box binding.");
+  } else if (typeof binding.relativePath !== "string" || !binding.relativePath)
+    throw new Error("Invalid historical file binding.");
+}
+
+/** Validates current conversations and legacy source bindings as inert history metadata; no retired binding authorizes source reads. */
 function validateConversation(value) {
   if (value?.schemaVersion === 5)
-    return require("../llm-front-office/conversation-manager.cjs").validateExperimentalConversation(
+    return require("../legacy/experiment-records.cjs").validateLegacyExperimentConversation(
       value,
     );
-  if (value?.agentKnowledge) {
-    require("../schemas.cjs").parse(
-      require("../agents/agent-construction.cjs").constructionSourceSchema,
-      value.agentKnowledge,
-      "MODEL_STORAGE_INVALID",
-    );
-    validateContextIdentity(value.agentKnowledge.contextIdentity);
-  }
+  if (value?.agentKnowledge) validateLegacySourceBinding(value.agentKnowledge);
   if (
     !value ||
     ![1, 2, 3, 4, 7].includes(value.schemaVersion) ||
@@ -44,8 +63,7 @@ function validateConversation(value) {
     !Number.isFinite(Date.parse(value.updatedAt)) ||
     !/^[a-f0-9]{64}$/.test(value.contextIdentity?.id ?? "") ||
     value.contextIdentity.mode !== "active-context" ||
-    (!value.contextIdentity.sources?.length &&
-      value.schemaVersion !== 7) ||
+    (!value.contextIdentity.sources?.length && value.schemaVersion !== 7) ||
     !Array.isArray(value.messages) ||
     !Array.isArray(value.attempts)
   )
@@ -74,12 +92,9 @@ function validateConversation(value) {
   )
     throw new Error("Invalid Context Box binding.");
   if (value.schemaVersion === 4) {
-    require("../schemas.cjs").parse(
-      require("../agents/agent-construction.cjs").contextFileBindingSchema,
-      value.contextFile,
-      "MODEL_STORAGE_INVALID",
-    );
-    validateContextIdentity(value.contextFile.contextIdentity);
+    validateLegacySourceBinding(value.contextFile);
+    if (value.contextFile.boxId !== undefined)
+      throw new Error("Invalid historical direct-file chat binding.");
     if (
       value.contextBoxId !== undefined ||
       value.contextBoxRevision !== undefined ||
@@ -109,8 +124,7 @@ function validateConversation(value) {
   for (const message of value.messages) {
     if (
       message.standalone !== undefined &&
-      (message.standalone !== true ||
-        message.role !== "assistant")
+      (message.standalone !== true || message.role !== "assistant")
     )
       throw new Error("Invalid standalone message marker.");
     if (
@@ -269,7 +283,7 @@ function applyRun(conversation, attempt, record) {
 
 class ConversationStore {
   constructor(rootPath, readRun) {
-    this.directory = path.join(rootPath, ".wonnyy", "conversations");
+    this.directory = memoryPath(rootPath, "conversations");
     this.readRun = readRun;
     this.queue = serialQueue();
   }
@@ -303,36 +317,16 @@ class ConversationStore {
       );
     });
   }
-  create(
-    contextIdentity,
-    box = null,
-    creationId = null,
-    agentId = "wonnyy-agent",
-    agentKnowledge = null,
-    contextFile = null,
-    standalone = false,
-  ) {
+  create(contextIdentity, creationId, agentId = "wonnyy-agent") {
     return this.queue(async () => {
       const timestamp = new Date().toISOString();
       const value = {
-        schemaVersion: standalone ? 7 : contextFile ? 4 : box ? 3 : 1,
-        ...(standalone ? { standalone: true, creationId } : {}),
+        schemaVersion: 7,
+        standalone: true,
+        creationId,
         agentId: validId(agentId),
-        ...(agentKnowledge ? { agentKnowledge } : {}),
-        ...(contextFile ? { contextFile, creationId } : {}),
-        ...(box
-          ? {
-              contextBoxId: box.id,
-              contextBoxRevision: box.revision,
-              creationId,
-            }
-          : {}),
         id: randomUUID(),
-        title: standalone
-          ? "Untitled chat"
-          : box || contextFile
-              ? "Untitled chat"
-              : path.basename(contextIdentity.sources[0].relativePath),
+        title: "Untitled chat",
         createdAt: timestamp,
         updatedAt: timestamp,
         contextIdentity,
@@ -348,25 +342,6 @@ class ConversationStore {
       const value = await this.read(id);
       await operation(value);
       value.updatedAt = new Date().toISOString();
-      await this.write(value);
-      return value;
-    });
-  }
-  /** Create an explicitly isolated experiment in the same durable store. */
-  createExperimental(selection = null) {
-    return this.queue(async () => {
-      const timestamp = new Date().toISOString();
-      const value = {
-        schemaVersion: 5,
-        mode: "front-office",
-        id: randomUUID(),
-        title: "Experimental chat",
-        createdAt: timestamp,
-        updatedAt: timestamp,
-        selection,
-        messages: [],
-        attempts: [],
-      };
       await this.write(value);
       return value;
     });

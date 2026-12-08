@@ -107,9 +107,8 @@ export function KnowledgeProposal({
       {result && <pre aria-label="Knowledge result">{result}</pre>}
       <p>
         Retrieval previews only approved knowledge for this entity, topic and
-        period whose source hashes still match this chat. It does not add
-        sources or change the Context Box. /loop is not installed in this
-        repository.
+        period whose source hashes still match this chat. /loop is not
+        installed in this repository.
       </p>
       <div className="confirmation-actions">
         <button disabled={busy} onClick={() => void act(true)}>

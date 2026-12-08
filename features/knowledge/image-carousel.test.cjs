@@ -15,7 +15,7 @@ const component = new Module(filename);
 const nativeRequire = Module.createRequire(filename);
 /** Isolates presentation rendering and rejects any accidental desktop processing call. */
 component.require = function dependencies(specifier) {
-  if (specifier === "../worldview/chip-session")
+  if (specifier === "../worldview/entity-session")
     return {
       requireWorldViewBridge() {
         throw new Error("No processing in the viewer");

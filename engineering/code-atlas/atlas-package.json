@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "name": "Orbistry Code Atlas",
+  "version": 1,
+  "generator": "src/cli/atlas-generate.cjs",
+  "validator": "src/validators/atlas-validate-output.cjs",
+  "outputDirectory": "output/current",
+  "snapshotDirectory": "output/snapshots",
+  "schemas": [
+    "schemas/atlas-manifest.schema.json",
+    "schemas/atlas-module.schema.json",
+    "schemas/atlas-symbol.schema.json",
+    "schemas/atlas-dependency.schema.json"
+  ],
+  "commands": {
+    "generate": "npm run atlas:generate",
+    "validate": "npm run atlas:validate",
+    "check": "npm run atlas:check",
+    "test": "npm run test:atlas"
+  }
+}

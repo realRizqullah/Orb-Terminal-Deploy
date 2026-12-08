@@ -1,8 +1,10 @@
 const { createHash } = require("node:crypto");
 const { identifier, position } = require("../contracts/worldview-schema.cjs");
 const { requireInvariant } = require("../contracts/worldview-errors.cjs");
-const { Connection } = require("./Connection.cjs");
-const { directConnections } = require("../queries/connection-queries.cjs");
+const { Connection } = require("../../connection/model/Connection.cjs");
+const {
+  directConnections,
+} = require("../../connection/queries/connection-queries.cjs");
 
 /** Pure WorldView aggregate. Holds references/placement/connections only; no Entity metadata, UI camera, filesystem or providers. */
 class WorldView {

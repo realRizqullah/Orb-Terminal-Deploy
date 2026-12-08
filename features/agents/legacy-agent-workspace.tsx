@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import type { ChatController } from "../chat/use-chat-runtime";
-import type { ContextBox } from "../../types/ai";
 import { ChatPanel } from "../chat/chat-panel";
 import { AgentContacts } from "./agent-contacts";
 import { AddAgentDialog } from "./add-agent-dialog";
@@ -16,21 +15,15 @@ import "./agent.css";
 export function LegacyAgentWorkspace({
   chat,
   onSettings,
-  onManageContext,
-  onOpenSource,
 }: {
   chat: ChatController;
   onSettings: () => void;
-  onManageContext: () => void;
-  onOpenSource: (path: string) => void;
 }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [addingAgent, setAddingAgent] = useState(false);
   const [widths, setWidths] = useState<AgentWidths>(DEFAULT_AGENT_WIDTHS),
     [available, setAvailable] = useState(1200),
     [drawer, setDrawer] = useState<"history" | "details" | null>(null);
-  const [box, setBox] = useState<ContextBox | null>(null),
-    [boxError, setBoxError] = useState("");
   const host = useRef<HTMLElement>(null),
     drag = useRef<{
       side: "history" | "details";
@@ -104,17 +97,6 @@ export function LegacyAgentWorkspace({
         );
       } catch {}
   }, [widths, restored]);
-  const boxId = chat.conversation?.contextBoxId;
-  /** Clears legacy source details and explains inactive knowledge integration without starting an asynchronous reader. */
-  useEffect(() => {
-    setBox(null);
-    setBoxError("");
-    // Legacy bindings remain metadata; opening agent details never reads sources.
-    if (showDetails && boxId)
-      setBoxError(
-        "This is a legacy Context Box binding. Universe chats observe sources directly and can consult assigned agents.",
-      );
-  }, [boxId, chat.contextBoxes, chat.context, showDetails]);
   const effective = clampAgentWidths(widths, available);
   const move = (event: ReactPointerEvent<HTMLDivElement>) => {
     const start = drag.current;
@@ -177,11 +159,6 @@ export function LegacyAgentWorkspace({
       }}
     />
   );
-  const boxLabel =
-    chat.conversation?.contextFile?.relativePath ??
-    box?.name ??
-    chat.contextBoxes.find((b) => b.id === boxId)?.name ??
-    (boxId ? "Legacy Context Box" : "Active Universe");
   return (
     <section
       ref={host}
@@ -201,7 +178,6 @@ export function LegacyAgentWorkspace({
           onActivate={activateAgent}
           onAdd={() => setAddingAgent(true)}
           conversations={chat.conversations}
-          contextBoxes={chat.contextBoxes}
           selectedId={chat.conversation?.id}
           busy={chat.busy}
           onSelect={selectChat}
@@ -244,8 +220,6 @@ export function LegacyAgentWorkspace({
           <ChatPanel
             variant="workspace"
             controller={chat}
-            onOpenSource={onOpenSource}
-            onExpandContext={onManageContext}
             onOpenAgentSettings={onSettings}
             detailsOpen={showDetails}
             onToggleDetails={() => {
@@ -260,72 +234,15 @@ export function LegacyAgentWorkspace({
       {showDetails && (
         <aside
           className="agent-details-pane"
-          aria-label="Agent context details"
+          aria-label="Agent details"
         >
-          <h2>CONTEXT / DETAILS</h2>
-          <h3>
-            {chat.conversation?.contextFile
-              ? "Active research file"
-              : "Active Context Box"}
-          </h3>
-          <strong>{boxLabel}</strong>
-          {boxError && <p role="alert">{boxError}</p>}
-          {chat.unavailableReason && (
-            <p role="status">{chat.unavailableReason}</p>
-          )}
-          {box && (
-            <>
-              <p>
-                {box.items.length} sources · ~
-                {box.items
-                  .reduce((sum, item) => sum + (item.estimatedTokens ?? 0), 0)
-                  .toLocaleString()}{" "}
-                estimated tokens
-              </p>
-              <small>Membership revision {box.revision}</small>
-              <ul>
-                {box.items.map((item) => (
-                  <li key={item.id}>
-                    <span>{item.relativePath}</span>
-                    <small>
-                      {item.status === "unavailable"
-                        ? "Missing / unreadable"
-                        : item.estimatedTokens === 0
-                          ? "Empty source"
-                          : "Readable"}
-                    </small>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-          {chat.conversation?.contextFile && (
-            <p>
-              Single reviewed file · ~
-              {chat.conversation.contextFile.estimatedTokens.toLocaleString()}{" "}
-              tokens.{" "}
-              <button
-                onClick={() =>
-                  onOpenSource(chat.conversation!.contextFile!.relativePath)
-                }
-              >
-                Open source
-              </button>
-            </p>
-          )}
-          {chat.runtime.state === "CONTEXT_TOO_LARGE" && (
-            <p role="alert">
-              Over Budget. Reduce the box membership explicitly before retrying;
-              no sources are silently omitted.
-            </p>
-          )}
-          <button onClick={onManageContext}>View / Manage Context Boxes</button>
-          <hr />
+          <h2>AGENT / DETAILS</h2>
+          <h3>{chat.agent?.displayName ?? "Orbistry Agent"}</h3>
           <h3>Universe observation</h3>
           <p>
             Observe the active Universe and consult assigned agents. Only
-            retrieved source evidence and actual engine results support facts;
-            no Context Box is needed to start.
+            authorized Entity knowledge and actual engine results support
+            facts.
           </p>
           <p>
             {chat.registry?.online

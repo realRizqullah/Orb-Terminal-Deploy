@@ -155,9 +155,6 @@ body {
 .app-shell
   :is(
     .knowledge-sidebar,
-    .context-box-manager,
-    .context-box-dialog,
-    .context-library-dialog,
     .chat-context-tools,
     .agent-construction-dialog,
     .agent-studio
@@ -165,9 +162,6 @@ body {
 .app-shell
   :is(
     .knowledge-sidebar,
-    .context-box-manager,
-    .context-box-dialog,
-    .context-library-dialog,
     .chat-context-tools,
     .agent-construction-dialog,
     .agent-studio

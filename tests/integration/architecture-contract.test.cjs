@@ -236,6 +236,14 @@ test("neutral helper ports preserve legacy error, parser, queue and estimator id
     require("../../electron/core/persistence/json-store.cjs"),
   );
   assert.equal(
+    require("../../electron/core/persistence/json-store.cjs"),
+    require("../../electron/infrastructure/persistence/json-store.cjs"),
+  );
+  assert.equal(
+    require("../../electron/core/persistence/vault-paths.cjs"),
+    require("../../electron/infrastructure/filesystem/vault-paths.cjs"),
+  );
+  assert.equal(
     require("../../electron/ai/context-limits.cjs"),
     require("../../electron/shared/context-limits.cjs"),
   );

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas-dependency.schema.json",
+  "title": "Code Atlas aggregated production dependency graph",
+  "type": "object",
+  "required": ["scope", "modules", "edges"],
+  "properties": {
+    "scope": { "const": "literal-runtime-production-imports" },
+    "modules": {
+      "type": "array",
+      "items": { "$ref": "atlas-module.schema.json" }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "sites", "evidence"],
+        "properties": {
+          "from": { "type": "string", "minLength": 1 },
+          "to": { "type": "string", "minLength": 1 },
+          "sites": { "type": "integer", "minimum": 1 },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["file", "line", "target", "deferred"],
+              "properties": {
+                "file": { "type": "string", "minLength": 1 },
+                "line": { "type": "integer", "minimum": 1 },
+                "target": { "type": "string", "minLength": 1 },
+                "deferred": { "type": "boolean" }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

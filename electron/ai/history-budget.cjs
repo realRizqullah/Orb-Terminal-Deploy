@@ -9,7 +9,7 @@ function budgetHistory(baseMessages, history, settings) {
   if (baseTokens > available)
     throw new ModelRuntimeError(
       "MODEL_CONTEXT_TOO_LARGE",
-      `Context Box, agent references and question need approximately ${baseTokens} input tokens; ${available} are available (${settings.contextWindow} window minus ${settings.outputLimit} output and 256 reserve). In Settings, set the context window to at least ${baseTokens + settings.outputLimit + 256} tokens if ${settings.providerId}/${settings.modelId} supports it, or use smaller research/guidance boxes. No sources were truncated.`,
+      `The prompt and question need approximately ${baseTokens} input tokens; ${available} are available (${settings.contextWindow} window minus ${settings.outputLimit} output and 256 reserve). In Settings, set the context window to at least ${baseTokens + settings.outputLimit + 256} tokens if ${settings.providerId}/${settings.modelId} supports it. No conversation history was truncated.`,
       {
         estimatedTokens: baseTokens,
         available,

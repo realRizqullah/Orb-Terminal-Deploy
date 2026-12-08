@@ -7,7 +7,6 @@ import type {
   AgentAppearanceOptions,
 } from "../../types/ai";
 import type { ChatController } from "../chat/use-chat-runtime";
-import { ConstructionSourcePicker } from "./construction-source-picker";
 import type { AssignmentContext } from "../../types/entity-agents";
 import { AgentAvatar } from "./agent-avatar";
 import "./agent-construction.css";
@@ -33,18 +32,18 @@ const marks: Record<AgentNodeKind, string> = {
 };
 const explanations: Record<AgentNodeKind, string> = {
   Context:
-    "Choose a reviewed single file or Context Box as the default research context for new chats. Confirm the source selection when starting a chat.",
+    "The assigned Entity and authorized tools provide operational context.",
   Personality:
-    "Use a full file or Context Box of personality notes, tone examples and principles, plus optional preferences. These guide style separately from research evidence.",
+    "Set optional preferences for tone and principles. These guide style separately from operational evidence.",
   Skill:
-    "Attach a full method document or Context Box as reference guidance for this agent.",
+    "Select an installed skill to provide a reusable method for this agent.",
   LLM: "Inherit shared Settings, or select a provider/model for this agent. Credentials stay in shared secure settings. Availability is checked before each send.",
   Workflow:
     "Single-pass research through the existing chat runtime. /loop is unavailable; this node cannot enable it.",
   Knowledge:
-    "Attach a single file or Context Box to offer its reviewed research sources when creating a new chat. Existing chats are not silently expanded.",
+    "Retrieves authorized Entity knowledge when available.",
   Output:
-    "Attach a full template file or Context Box of output examples. Format preferences cannot override evidence or citation requirements.",
+    "Set output-format preferences. These cannot override evidence or citation requirements.",
 };
 /** Edits the existing revisioned construction canvas. Assignment context is presentation-only so a reusable definition never captures entity knowledge. */
 export function AgentConstruction({
@@ -717,30 +716,20 @@ export function AgentConstruction({
                           </span>
                         </div>
                         <small>
-                          {item.config.contextFile
-                            ? item.config.contextFile.relativePath
-                            : item.config.contextBox
-                              ? (chat.contextBoxes.find(
-                                  (box) =>
-                                    box.id === item.config.contextBox?.boxId,
-                                )?.name ?? item.config.contextBox.boxName)
-                              : item.kind === "LLM"
-                                ? item.config.modelId || "Shared model"
-                                : item.kind === "Skill"
-                                  ? item.config.skillId
-                                    ? "Configured"
-                                    : "Not configured"
-                                  : (item.config.mode ?? "Preferences")}
+                          {item.kind === "LLM"
+                            ? item.config.modelId || "Shared model"
+                            : item.kind === "Skill"
+                              ? item.config.skillId
+                                ? "Configured"
+                                : "Not configured"
+                              : (item.config.mode ?? "Preferences")}
                         </small>
                         <span className="studio-node-caption">
                           {item.kind === "LLM"
-                              ? "PROVIDER / MODEL"
-                              : item.kind === "Output"
-                                ? "STREAMED / TEXT"
-                                : item.config.contextBox ||
-                                    item.config.contextFile
-                                  ? "SOURCE / ATTACHED"
-                                  : "NODE / CONFIGURE"}
+                            ? "PROVIDER / MODEL"
+                            : item.kind === "Output"
+                              ? "STREAMED / TEXT"
+                              : "NODE / CONFIGURE"}
                         </span>
                       </div>
                       {item.kind !== "Context" && (
@@ -861,29 +850,6 @@ export function AgentConstruction({
                       />
                     </label>
                   </>
-                )}
-                {node.kind !== "LLM" && (
-                  <ConstructionSourcePicker
-                    key={node.id}
-                    node={node}
-                    chat={chat}
-                    blocked={blocked}
-                    onConfig={(config) => updateNode(node.id, { config })}
-                    onBusy={setBusy}
-                    onError={setError}
-                    onNotice={setNotice}
-                  />
-                )}
-                {node.kind === "Context" && (
-                  <p>
-                    Current chat:{" "}
-                    {chat.conversation?.contextFile?.relativePath ??
-                      chat.contextBoxes.find(
-                        (box) => box.id === chat.conversation?.contextBoxId,
-                      )?.name ??
-                      "No bound chat"}{" "}
-                    · {chat.context?.sources.length ?? 0} sources
-                  </p>
                 )}
                 {node.kind === "Knowledge" &&
                   profile.availableSkills.includes(
@@ -1067,11 +1033,7 @@ export function AgentConstruction({
           <div>
             <h3>Execution preview</h3>
             <p>
-              {config.nodes.find((node) => node.kind === "Context")?.config
-                .contextFile?.relativePath ??
-                config.nodes.find((node) => node.kind === "Context")?.config
-                  .contextBox?.boxName ??
-                "Reviewed research source"}{" "}
+              Assigned Entity context{" "}
               →{" "}
               {previewModel?.modelId
                 ? `${previewModel.providerId} / ${previewModel.modelId}`
@@ -1079,9 +1041,7 @@ export function AgentConstruction({
               → streamed text
             </p>
             <small>
-              Reviewed files and boxes guide their configured roles. Knowledge
-              sources require confirmation for new chats. No automatic tool
-              execution.
+              Entity knowledge remains governed by assignment permissions.
             </small>
           </div>
           <details className="studio-saved-activity">

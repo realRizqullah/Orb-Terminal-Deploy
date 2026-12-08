@@ -786,46 +786,8 @@ button {
 
 /* Details panel (right column, both views) */
 
-/* Human-authored Station registry and explicit Active Context. */
-.context-summary {
-  color: var(--orb-muted);
-  line-height: 1.4;
-}
-.context-list {
-  max-height: 140px;
-  overflow-y: auto;
-  margin: 5px 0;
-}
-.context-list div {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 0;
-  border-bottom: 1px solid rgba(38, 48, 56, 0.45);
-}
-.context-list span {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--orb-mist);
-}
-.context-list button {
-  border: 0;
-  background: transparent;
-  color: #77625b;
-  cursor: pointer;
-}
-.context-list .missing span {
-  color: #b66c67;
-  text-decoration: line-through;
-}
-
 .top-bar:hover .menu {
   opacity: 1;
-}
-.context-list .changed span {
-  color: #c69a55;
 }
 
 .vault-change {
@@ -1198,26 +1160,6 @@ button {
   }
 }
 
-/* Context-building controls: quarter-strength enlargement for compact, readable desktop controls. */
-.context-summary {
-  color: var(--orb-mist);
-}
-.context-list {
-  max-height: 158px;
-}
-.context-list div {
-  min-height: 25px;
-  gap: 5px;
-}
-.context-list span {
-  min-width: 0;
-}
-.context-list button {
-  flex: 0 0 24px;
-  min-height: 24px;
-  font-size: 14px;
-  color: #c39484;
-}
 .file-row {
   min-height: 24px;
   align-items: center;

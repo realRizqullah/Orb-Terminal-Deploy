@@ -86,7 +86,7 @@ test("model run records are created once, readable, ordered, and hidden from the
       ["note.md"],
     );
     const stored = await fs.readFile(
-      path.join(vaultPath, ".wonnyy", "model-runs", `${later.runId}.json`),
+      path.join(vaultPath, ".orb", "model-runs", `${later.runId}.json`),
       "utf8",
     );
     assert.equal(
@@ -167,7 +167,7 @@ test("missing and malformed run records return structured errors", async () => {
       () => readModelRun(vaultPath, "missing-run"),
       (error) => error.code === "MODEL_RUN_RECORD_NOT_FOUND",
     );
-    const directory = path.join(vaultPath, ".wonnyy", "model-runs");
+    const directory = path.join(vaultPath, ".orb", "model-runs");
     await fs.mkdir(directory, { recursive: true });
     await fs.writeFile(path.join(directory, "bad-run.json"), "{bad json");
     await assert.rejects(

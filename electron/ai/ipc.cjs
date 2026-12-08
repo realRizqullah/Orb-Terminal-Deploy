@@ -16,7 +16,7 @@ const {
   observeProviderUsage,
 } = require("./provider-usage.cjs");
 const { ModelAccess } = require("./model-access.cjs");
-const API_VERSION = 23;
+const API_VERSION = 24;
 const { createRequestLogger } = require("./request-logger.cjs");
 
 /** Registers version-gated provider, construction and assignment operations through the trusted main-frame bridge. Mutations retain ChatService admission control. */
@@ -40,9 +40,6 @@ function registerAiIpc({
       registry,
       getVault,
     });
-  // Universe/experimental generation has been removed. EntityAgentService owns
-  // direct assigned chat and retains the existing construction boundaries.
-  const frontOffice = null;
   const nvidiaOnly =
     registry?.providers?.entries?.().every(([id]) => id === "nvidia") === true;
   const checks = new Map();
@@ -87,12 +84,13 @@ function registerAiIpc({
   });
   const handle = (name, operation) =>
     ipcMain.handle(`ai:${name}`, async (event, input) => {
-      const requestLogger = ["chat", "frontOfficeChat"].includes(name)
-        ? requestLoggerFactory({
-            requestId: input?.requestId,
-            mode: name === "chat" ? "agent" : "experiment",
-          })
-        : null;
+      const requestLogger =
+        name === "chat"
+          ? requestLoggerFactory({
+              requestId: input?.requestId,
+              mode: "agent",
+            })
+          : null;
       requestLogger?.step("REQUEST_RECEIVED", {
         messageCharacters:
           typeof input?.userMessage === "string"
@@ -144,10 +142,7 @@ function registerAiIpc({
           error?.code === "MODEL_CANCELLED" ? "cancelled" : "error",
           error,
         );
-        if (
-          !(error instanceof ModelRuntimeError) &&
-          error?.name !== "BrainScopeError"
-        )
+        if (!(error instanceof ModelRuntimeError))
           console.error(
             "Orbistry runtime operation failed.",
             error?.name ?? "Error",
@@ -156,17 +151,6 @@ function registerAiIpc({
       }
     });
   handle("pullStatus", () => pulls.list());
-  const front = () => {
-    if (!frontOffice)
-      throw new ModelRuntimeError(
-        "UNIVERSE_CHAT_RESET",
-        "Universe and experimental chat have been reset. Use an assigned Entity agent.",
-      );
-    return frontOffice;
-  };
-  handle("frontOfficeState", (_, task) => front().state(task ?? "general"));
-  handle("modelFavorites", () => []);
-  handle("providedModels", () => []);
   handle("connectCredential", (_, input) =>
     service.exclusive(async () => {
       const result = await modelAccess.connect(input);
@@ -176,38 +160,6 @@ function registerAiIpc({
       }
       return result;
     }),
-  );
-  handle("frontOfficeConfig", (_, input) => front().saveConfig(input));
-  handle("frontOfficeRefresh", (_, input) => front().refresh(input));
-  handle("frontOfficeOverride", (_, input) =>
-    service.exclusive(() => front().catalog.override(input)),
-  );
-  handle("frontOfficeEvidence", (_, input) =>
-    service.exclusive(() => front().catalog.addEvidence(input)),
-  );
-  handle("frontOfficeFavorite", (_, input) =>
-    service.exclusive(() => front().catalog.favorite(input)),
-  );
-  handle("frontOfficeHealth", () => front().health());
-  handle("frontOfficeList", () => front().list(getVault()));
-  handle("frontOfficeRead", (_, id) => front().read(getVault(), id));
-  handle("frontOfficeCreate", () => front().create(getVault()));
-  handle("frontOfficeDelete", (_, id) => front().remove(getVault(), id));
-  handle("frontOfficeExport", (_, format) =>
-    front().export(getVault(), parse(z.enum(["json", "csv"]), format)),
-  );
-  handle("frontOfficeChat", (event, input, requestLogger) =>
-    front().run(
-      getVault(),
-      event.sender.id,
-      input,
-      (value) => {
-        if (event.sender.isDestroyed()) return false;
-        event.sender.send("ai:frontOfficeEvent", value);
-        return true;
-      },
-      requestLogger,
-    ),
   );
   handle("pullModel", (event, model) => {
     service.assertIdle();
@@ -280,15 +232,6 @@ function registerAiIpc({
   }));
   handle("saveAgentConstruction", (_, input) =>
     service.saveConstruction(getVault(), input),
-  );
-  handle("previewConstructionBox", (_, input) =>
-    service.exclusive(() => service.previewConstructionBox(getVault(), input)),
-  );
-  handle("listConstructionFiles", () =>
-    service.exclusive(() => service.listConstructionFiles(getVault())),
-  );
-  handle("previewConstructionFile", (_, input) =>
-    service.exclusive(() => service.previewConstructionFile(getVault(), input)),
   );
   if (researchKnowledge) {
     handle("proposeKnowledge", inactive);
@@ -370,23 +313,6 @@ function registerAiIpc({
       return value;
     }),
   );
-  handle("previewBoxSelection", (_, paths) =>
-    service.previewBoxSelection(getVault(), paths),
-  );
-  handle("inspectContextBox", (_, id) => service.inspectBox(getVault(), id));
-  handle("editContextBox", (_, input) => service.editBox(getVault(), input));
-  handle("switchContextBox", (_, input) =>
-    service.switchBox(getVault(), input),
-  );
-  handle("listContextBoxes", () => service.listBoxes(getVault()));
-  handle("saveContextBox", (_, input) => service.saveBox(getVault(), input));
-  handle("renameContextBox", (_, input) =>
-    service.renameBox(getVault(), input),
-  );
-  handle("checkConversation", (_, id) =>
-    service.checkConversation(getVault(), id),
-  );
-  handle("context", (_, input) => service.context(getVault(), input));
   handle("listConversations", () => service.list(getVault()));
   handle("createConversation", (_, input) => service.create(getVault(), input));
   handle("renameConversation", (_, input) => service.rename(getVault(), input));
@@ -397,7 +323,6 @@ function registerAiIpc({
   handle("clearConversations", () => service.clear(getVault()));
   handle("resumeConversation", (_, id) => service.resume(getVault(), id));
   handle("gatewayActivity", (_, id) => service.gatewayActivity(getVault(), id));
-  handle("refreshSource", () => service.refreshSource(getVault()));
   handle("cancel", (event, id) => service.cancel(event.sender.id, id));
   handle("chat", (event, input, requestLogger) =>
     pulls.list().some((p) => p.phase === "model-pulling")

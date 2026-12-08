@@ -13,13 +13,19 @@ const SUPPORTED_EXTENSIONS = new Set([
 const IMAGE_EXTENSIONS = new Set([".png", ".jpg", ".jpeg"]);
 const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
 const { recognizeFile } = require("../../local-ocr.cjs");
+const {
+  ENGINE_DIRECTORY,
+  LEGACY_MEMORY_DIRECTORY,
+  MEMORY_DIRECTORY,
+} = require("../../core/persistence/vault-paths.cjs");
 const imageIndexes = new Map();
 const pdfOcrJobs = new Map();
 const TEXT_EXTENSIONS = new Set([".md", ".markdown", ".csv"]);
 const IGNORED_DIRECTORIES = new Set([
   ".git",
-  ".wonnyy",
-  ".engine",
+  MEMORY_DIRECTORY,
+  LEGACY_MEMORY_DIRECTORY,
+  ENGINE_DIRECTORY,
   "node_modules",
 ]);
 const MAX_PDF_BYTES = 100 * 1024 * 1024;

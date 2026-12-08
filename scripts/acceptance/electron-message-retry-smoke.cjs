@@ -14,7 +14,7 @@ async function main() {
     const env = {
       ...process.env,
       ORBISTRY_VAULT_PATH: root,
-      ORBISTRY_SMOKE_DATA: path.join(root, ".wonnyy", "app-data"),
+      ORBISTRY_SMOKE_DATA: path.join(root, ".orb", "app-data"),
     };
     delete env.ELECTRON_RUN_AS_NODE;
     delete env.ELECTRON_START_URL;

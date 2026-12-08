@@ -27,11 +27,8 @@ npm run build
 
 ## Data and privacy
 
-Vault originals and Entity source associations remain independent of derived Backend Identity snapshots. Backend Identity data is stored under the reserved `.engine/backend-identity` path inside a Universe and is excluded from Vault source browsing. Provider requests are made through the selected provider adapter; credentials remain in the Electron main process and encrypted profile storage.
+The default Vault is `%USERPROFILE%\Documents\orbterminal`. Existing Vault files are copied there without deleting the original; `.engine` remains the Engine metadata directory, and application memory uses `.orb`. Legacy `.wonnyy` memory is copied into `.orb`; conversation histories, model runs, and assigned-Agent session/task records are intentionally not copied, so the new Vault starts with fresh sessions. They remain in the old Vault. Electron's private profile remains in its existing AppData location, keeping encrypted provider credentials separate from the Vault. Backend Identity data remains under `.engine/backend-identity` and is excluded from Vault source browsing. Provider requests are made through the selected provider adapter.
 
 ## Documentation
 
-- [Documentation index](docs/README.md)
-- [Knowledge Card indexing](docs/worldview/INDEXING.md)
-- [Backend Identity guide](docs/worldview/packages/backend-identity-v1.md)
-- [Current architecture](docs/architecture/README.md)
+- [Entity-centric naming refactor](docs/architecture/ENTITY_CENTRIC_NAMING_REFACTOR.md)
