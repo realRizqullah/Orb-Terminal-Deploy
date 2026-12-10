@@ -1,6 +1,6 @@
 const path = require("node:path");
 const { EntityService } = require("../../domains/entity/index.cjs");
-const knowledge = require("../../domains/knowledge/knowledge-store.cjs");
+const knowledge = require("../../domains/entity/knowledge/knowledge-store.cjs");
 const { WorldViewService } = require("../../domains/worldview/index.cjs");
 const {
   listVaultMetadata,
@@ -15,7 +15,7 @@ function registerWorldViewIpc(trustedIpc, getRoot, shell, clipboard) {
   const worldView = new WorldViewService({ authorization });
   const entities = new EntityService({ authorization });
   const inspectIdentity = (root, operation, input) =>
-    require("../../domains/knowledge/backend-identity-service.cjs").inspect(
+    require("../../domains/entity/knowledge/backend-identity-service.cjs").inspect(
       root,
       operation,
       input,
@@ -102,7 +102,7 @@ function registerWorldViewIpc(trustedIpc, getRoot, shell, clipboard) {
     },
     load: (root) => worldView.load({ root }),
     save: (root, input) =>
-      worldView.entitySaveWorldView({ root }, input.entity ?? input.chip),
+      worldView.entitySaveWorldView({ root }, input.entity),
     delete: (root, input) => worldView.entityDelete({ root }, input.id),
     list: (root, input) => listVaultMetadata(root, input),
     assign: (root, input) =>

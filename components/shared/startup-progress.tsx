@@ -19,7 +19,7 @@ export function StartupProgress({
       <div className="startup-card">
         <img
           className="startup-brand"
-          src="./orbistry-logo.png"
+          src="./images/orbistry-logo.png"
           alt="Orbistry"
           width={360}
           height={120}

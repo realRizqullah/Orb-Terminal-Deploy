@@ -30,7 +30,7 @@ async function main() {
       expectedRevision: 0,
       config: agent.construction.draft,
     });
-    await require("../../electron/domains/entity/worldview-store.cjs").saveWorldViewChip(
+    await require("../../electron/domains/entity/worldview-store.cjs").entitySaveWorldViewRecord(
       vault,
       {
         id: "tsmc",
@@ -41,7 +41,7 @@ async function main() {
         position: { x: 0, y: 0 },
       },
     );
-    await require("../../electron/domains/knowledge/knowledge-store.cjs").saveKnowledgeIndex(
+    await require("../../electron/domains/entity/knowledge/knowledge-store.cjs").saveKnowledgeIndex(
       vault,
       "tsmc",
       "# Company\nTSMC research fixture",

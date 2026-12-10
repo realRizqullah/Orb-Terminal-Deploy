@@ -10,7 +10,7 @@
   background-image:
     linear-gradient(90deg, #0009 0%, #0005 52%, #0004 100%),
     linear-gradient(0deg, #0009 0%, transparent 48%, #0002 100%),
-    url("../public/startup-space.svg");
+    url("../public/images/startup-space.svg");
   background-position: center;
   background-size: cover;
   color: var(--orb-frost);

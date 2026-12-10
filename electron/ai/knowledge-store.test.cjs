@@ -93,7 +93,7 @@ test("synthetic GOTO multi-iteration pilot: explicit operator CLI approval, rest
   await promisify(execFile)(
     process.execPath,
     [
-      "scripts/knowledge-review.cjs",
+      "scripts/operator/knowledge-review.cjs",
       "--app-data",
       f.appData,
       "--vault",

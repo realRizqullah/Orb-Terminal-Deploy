@@ -19,7 +19,7 @@ class WorldViewRepository {
     const state = await this.entities.loadWorldView(root, { metadataOnly });
     const relationships = await this.connections.loadConnectors(root);
 
-    const entities = state.entities ?? state.chips;
+    const entities = state.entities;
     const ids = new Set(entities.map((entity) => entity.id));
 
     const world = new WorldView({

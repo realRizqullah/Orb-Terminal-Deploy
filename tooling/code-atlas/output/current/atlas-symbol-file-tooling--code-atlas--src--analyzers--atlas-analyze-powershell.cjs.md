@@ -1,0 +1,383 @@
+# tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs: symbols
+
+[Atlas](<atlas-index.md>) / [Development and acceptance tooling](<atlas-module-tooling.md>) / [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:1](<../../src/analyzers/atlas-analyze-powershell.cjs#L1>)
+
+Compiler-inferred contracts exclude external/global types. No static relationship establishes execution, authorization or coverage.
+
+## Declarations
+
+- [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-e7d15a715c99332f>) (Module)
+- [appendPowerShell](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-327d7a525eb91749>) (FunctionDeclaration)
+- [appendPowerShell.&lt;anonymous@11:13&gt;](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-48fdf79ddc5fb258>) (ArrowFunction)
+- [appendPowerShell.&lt;anonymous@12:10&gt;](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-ee9d5fc4815d84e3>) (ArrowFunction)
+- [appendPowerShell.&lt;anonymous@37:31&gt;](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-8c5fff47605c01cd>) (ArrowFunction)
+- [appendPowerShell.record](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-ad950c8db0aa9a52>) (FunctionDeclaration)
+- [appendPowerShell.record.&lt;anonymous@88:44&gt;](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-9218e4976e87fc59>) (ArrowFunction)
+- [appendPowerShell.&lt;anonymous@164:9&gt;](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-743110f3b29857bd>) (ArrowFunction)
+- [appendPowerShell.&lt;anonymous@215:26&gt;](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-135c19b0df552669>) (ArrowFunction)
+- [appendPowerShell.&lt;anonymous@218:26&gt;](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-4d19930353926bd2>) (ArrowFunction)
+
+<a id="s-e7d15a715c99332f"></a>
+
+## tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs
+
+[tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:1](<../../src/analyzers/atlas-analyze-powershell.cjs#L1>) · Module · tooling · [Development and acceptance tooling](<atlas-module-tooling.md>)
+
+Source-file initialization scope; call edges here describe top-level expressions.
+
+Purpose evidence: structural.
+
+**Calls (statically resolved):**
+
+No resolved sites. This does not prove absence of runtime callers or callees.
+
+**Called by (statically resolved):**
+
+No resolved sites. This does not prove absence of runtime callers or callees.
+
+Unresolved / external call sites: 6.
+
+- require — module-loader; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:1](<../../src/analyzers/atlas-analyze-powershell.cjs#L1>)
+- require — module-loader; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:2](<../../src/analyzers/atlas-analyze-powershell.cjs#L2>)
+- require — module-loader; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:3](<../../src/analyzers/atlas-analyze-powershell.cjs#L3>)
+- require — module-loader; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:4](<../../src/analyzers/atlas-analyze-powershell.cjs#L4>)
+- require — module-loader; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:5](<../../src/analyzers/atlas-analyze-powershell.cjs#L5>)
+- require — module-loader; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:6](<../../src/analyzers/atlas-analyze-powershell.cjs#L6>)
+
+**Related tests / acceptance harnesses:**
+
+- [tooling/code-atlas/tests/atlas-generator.test.cjs:13](<../../tests/atlas-generator.test.cjs#L13>) — file-import-only; coverage not established.
+
+<a id="s-327d7a525eb91749"></a>
+
+## appendPowerShell
+
+[tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:9](<../../src/analyzers/atlas-analyze-powershell.cjs#L9>) · FunctionDeclaration · tooling · [Development and acceptance tooling](<atlas-module-tooling.md>)
+
+Appends native PowerShell AST declarations/calls to the common index. Starts only a development parser, never the inventoried scripts; fails if that parser is unavailable or syntax is invalid.
+
+Purpose evidence: jsdoc.
+
+Exported as: appendPowerShell ([tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:1](<../../src/analyzers/atlas-analyze-powershell.cjs#L1>)).
+
+Lexical owner: [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-e7d15a715c99332f>).
+
+| Parameter | Contract | Evidence | Optional / rest |
+| --- | --- | --- | --- |
+| root | any | compiler-inferred | required |
+| inventory | any | compiler-inferred | required |
+| data | any | compiler-inferred | required |
+
+Returns: void (compiler-inferred). Implementation present.
+
+**Calls (statically resolved):**
+
+- [moduleFor](<atlas-symbol-file-tooling--code-atlas--src--utils--atlas-catalog.cjs.md#s-82d830674e00b5b0>) — [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:38](<../../src/analyzers/atlas-analyze-powershell.cjs#L38>)
+- [roleFor](<atlas-symbol-file-tooling--code-atlas--src--utils--atlas-catalog.cjs.md#s-577441681ee946f5>) — [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:39](<../../src/analyzers/atlas-analyze-powershell.cjs#L39>)
+- [appendPowerShell.record](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-ad950c8db0aa9a52>) — [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:108](<../../src/analyzers/atlas-analyze-powershell.cjs#L108>)
+- [appendPowerShell.record](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-ad950c8db0aa9a52>) — [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:119](<../../src/analyzers/atlas-analyze-powershell.cjs#L119>)
+- [appendPowerShell.record](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-ad950c8db0aa9a52>) — [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:135](<../../src/analyzers/atlas-analyze-powershell.cjs#L135>)
+
+**Called by (statically resolved):**
+
+- [buildAtlas](<atlas-symbol-file-tooling--code-atlas--src--cli--atlas-generate.cjs.md#s-cfcb2b3cfdc19594>) — [tooling/code-atlas/src/cli/atlas-generate.cjs:137](<../../src/cli/atlas-generate.cjs#L137>)
+- [&lt;anonymous@320:99&gt;](<atlas-symbol-file-tooling--code-atlas--tests--atlas-generator.test.cjs.md#s-25bec6ac974f5458>) — [tooling/code-atlas/tests/atlas-generator.test.cjs:326](<../../tests/atlas-generator.test.cjs#L326>)
+
+Unresolved / external call sites: 30.
+
+- inventory .filter((file) =&gt; file.endsWith(".ps1")) .map — external-or-dynamic-dispatch; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:10](<../../src/analyzers/atlas-analyze-powershell.cjs#L10>)
+- inventory .filter — external-or-dynamic-dispatch; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:10](<../../src/analyzers/atlas-analyze-powershell.cjs#L10>)
+- fs.readFileSync — external-or-dynamic-dispatch; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:17](<../../src/analyzers/atlas-analyze-powershell.cjs#L17>)
+- path.join — external-or-dynamic-dispatch; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:18](<../../src/analyzers/atlas-analyze-powershell.cjs#L18>)
+- JSON.parse — external-or-dynamic-dispatch; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:21](<../../src/analyzers/atlas-analyze-powershell.cjs#L21>)
+- execFileSync( process.platform === "win32" ? "powershell.exe" : "pwsh", &#91;"-NoProfile", "-NonInteractive", "-Command", parser&#93;, { input: JSON.stringify({ files: inputs }), encoding: — external-or-dynamic-dispatch; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:22](<../../src/analyzers/atlas-analyze-powershell.cjs#L22>)
+- execFileSync — external-or-dynamic-dispatch; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:22](<../../src/analyzers/atlas-analyze-powershell.cjs#L22>)
+- JSON.stringify — external-or-dynamic-dispatch; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:26](<../../src/analyzers/atlas-analyze-powershell.cjs#L26>)
+- 22 additional sites in [symbol-index.json](<atlas-symbol-index.json>).
+
+**Related tests / acceptance harnesses:**
+
+- [tooling/code-atlas/tests/atlas-generator.test.cjs:326](<../../tests/atlas-generator.test.cjs#L326>) — static-call-site; coverage not established.
+- [tooling/code-atlas/tests/atlas-generator.test.cjs:13](<../../tests/atlas-generator.test.cjs#L13>) — file-import-only; coverage not established.
+
+<a id="s-48fdf79ddc5fb258"></a>
+
+## appendPowerShell.&lt;anonymous@11:13&gt;
+
+[tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:11](<../../src/analyzers/atlas-analyze-powershell.cjs#L11>) · ArrowFunction · tooling · [Development and acceptance tooling](<atlas-module-tooling.md>)
+
+No purpose documentation on this declaration; inspect the linked implementation.
+
+Purpose evidence: undocumented.
+
+Lexical owner: [appendPowerShell](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-327d7a525eb91749>).
+
+| Parameter | Contract | Evidence | Optional / rest |
+| --- | --- | --- | --- |
+| file | any | compiler-inferred | required |
+
+Returns: any (compiler-inferred). Implementation present.
+
+**Calls (statically resolved):**
+
+No resolved sites. This does not prove absence of runtime callers or callees.
+
+**Called by (statically resolved):**
+
+No resolved sites. This does not prove absence of runtime callers or callees.
+
+Unresolved / external call sites: 1.
+
+- file.endsWith — external-or-dynamic-dispatch; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:11](<../../src/analyzers/atlas-analyze-powershell.cjs#L11>)
+
+**Related tests / acceptance harnesses:**
+
+- [tooling/code-atlas/tests/atlas-generator.test.cjs:13](<../../tests/atlas-generator.test.cjs#L13>) — file-import-only; coverage not established.
+
+<a id="s-ee9d5fc4815d84e3"></a>
+
+## appendPowerShell.&lt;anonymous@12:10&gt;
+
+[tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:12](<../../src/analyzers/atlas-analyze-powershell.cjs#L12>) · ArrowFunction · tooling · [Development and acceptance tooling](<atlas-module-tooling.md>)
+
+No purpose documentation on this declaration; inspect the linked implementation.
+
+Purpose evidence: undocumented.
+
+Lexical owner: [appendPowerShell](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-327d7a525eb91749>).
+
+| Parameter | Contract | Evidence | Optional / rest |
+| --- | --- | --- | --- |
+| file | any | compiler-inferred | required |
+
+Returns: { path: any; text: any; } (compiler-inferred). Implementation present.
+
+**Calls (statically resolved):**
+
+No resolved sites. This does not prove absence of runtime callers or callees.
+
+**Called by (statically resolved):**
+
+No resolved sites. This does not prove absence of runtime callers or callees.
+
+Unresolved / external call sites: 2.
+
+- fs.readFileSync — external-or-dynamic-dispatch; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:14](<../../src/analyzers/atlas-analyze-powershell.cjs#L14>)
+- path.join — external-or-dynamic-dispatch; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:14](<../../src/analyzers/atlas-analyze-powershell.cjs#L14>)
+
+**Related tests / acceptance harnesses:**
+
+- [tooling/code-atlas/tests/atlas-generator.test.cjs:13](<../../tests/atlas-generator.test.cjs#L13>) — file-import-only; coverage not established.
+
+<a id="s-8c5fff47605c01cd"></a>
+
+## appendPowerShell.&lt;anonymous@37:31&gt;
+
+[tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:37](<../../src/analyzers/atlas-analyze-powershell.cjs#L37>) · ArrowFunction · tooling · [Development and acceptance tooling](<atlas-module-tooling.md>)
+
+No purpose documentation on this declaration; inspect the linked implementation.
+
+Purpose evidence: undocumented.
+
+Lexical owner: [appendPowerShell](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-327d7a525eb91749>).
+
+| Parameter | Contract | Evidence | Optional / rest |
+| --- | --- | --- | --- |
+| item | any | compiler-inferred | required |
+
+Returns: boolean (compiler-inferred). Implementation present.
+
+**Calls (statically resolved):**
+
+No resolved sites. This does not prove absence of runtime callers or callees.
+
+**Called by (statically resolved):**
+
+No resolved sites. This does not prove absence of runtime callers or callees.
+
+Unresolved / external call sites: 0.
+
+
+**Related tests / acceptance harnesses:**
+
+- [tooling/code-atlas/tests/atlas-generator.test.cjs:13](<../../tests/atlas-generator.test.cjs#L13>) — file-import-only; coverage not established.
+
+<a id="s-ad950c8db0aa9a52"></a>
+
+## appendPowerShell.record
+
+[tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:43](<../../src/analyzers/atlas-analyze-powershell.cjs#L43>) · FunctionDeclaration · tooling · [Development and acceptance tooling](<atlas-module-tooling.md>)
+
+Creates a common symbol record from native syntax, retaining dynamic return behavior explicitly.
+
+Purpose evidence: jsdoc.
+
+Lexical owner: [appendPowerShell](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-327d7a525eb91749>).
+
+| Parameter | Contract | Evidence | Optional / rest |
+| --- | --- | --- | --- |
+| id | any | compiler-inferred | required |
+| name | any | compiler-inferred | required |
+| kind | any | compiler-inferred | required |
+| line | any | compiler-inferred | required |
+| column | any | compiler-inferred | required |
+| endLine | any | compiler-inferred | required |
+| parameters | any | compiler-inferred | required |
+| purpose | any | compiler-inferred | required |
+| ownerId | any | compiler-inferred | required |
+
+Returns: { id: any; anchor: string; name: any; qualifiedName: any; kind: any; file: any; line: any; column: any; endLine: any; module: string; role: string; callable: boolean; hasBody: boolean; ownerId: any; purpose: { text: any; evidence: string; }; exports: {}; callers: {}; callees: {}; relatedTests: {}; } (compiler-inferred). Implementation present.
+
+**Calls (statically resolved):**
+
+- [anchor](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-repository.cjs.md#s-072f22eca9981f14>) — [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:57](<../../src/analyzers/atlas-analyze-powershell.cjs#L57>)
+
+**Called by (statically resolved):**
+
+- [appendPowerShell](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-327d7a525eb91749>) — [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:108](<../../src/analyzers/atlas-analyze-powershell.cjs#L108>)
+- [appendPowerShell](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-327d7a525eb91749>) — [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:119](<../../src/analyzers/atlas-analyze-powershell.cjs#L119>)
+- [appendPowerShell](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-327d7a525eb91749>) — [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:135](<../../src/analyzers/atlas-analyze-powershell.cjs#L135>)
+
+Unresolved / external call sites: 3.
+
+- parameters.map — external-or-dynamic-dispatch; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:88](<../../src/analyzers/atlas-analyze-powershell.cjs#L88>)
+- local.push — external-or-dynamic-dispatch; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:104](<../../src/analyzers/atlas-analyze-powershell.cjs#L104>)
+- data.symbols.push — external-or-dynamic-dispatch; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:105](<../../src/analyzers/atlas-analyze-powershell.cjs#L105>)
+
+**Related tests / acceptance harnesses:**
+
+- [tooling/code-atlas/tests/atlas-generator.test.cjs:13](<../../tests/atlas-generator.test.cjs#L13>) — file-import-only; coverage not established.
+
+<a id="s-9218e4976e87fc59"></a>
+
+## appendPowerShell.record.&lt;anonymous@88:44&gt;
+
+[tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:88](<../../src/analyzers/atlas-analyze-powershell.cjs#L88>) · ArrowFunction · tooling · [Development and acceptance tooling](<atlas-module-tooling.md>)
+
+No purpose documentation on this declaration; inspect the linked implementation.
+
+Purpose evidence: undocumented.
+
+Lexical owner: [appendPowerShell.record](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-ad950c8db0aa9a52>).
+
+| Parameter | Contract | Evidence | Optional / rest |
+| --- | --- | --- | --- |
+| parameter | any | compiler-inferred | required |
+
+Returns: { name: string; optional: any; rest: boolean; defaultPresent: any; contract: { text: any; evidence: string; }; } (compiler-inferred). Implementation present.
+
+**Calls (statically resolved):**
+
+No resolved sites. This does not prove absence of runtime callers or callees.
+
+**Called by (statically resolved):**
+
+No resolved sites. This does not prove absence of runtime callers or callees.
+
+Unresolved / external call sites: 0.
+
+
+**Related tests / acceptance harnesses:**
+
+- [tooling/code-atlas/tests/atlas-generator.test.cjs:13](<../../tests/atlas-generator.test.cjs#L13>) — file-import-only; coverage not established.
+
+<a id="s-743110f3b29857bd"></a>
+
+## appendPowerShell.&lt;anonymous@164:9&gt;
+
+[tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:164](<../../src/analyzers/atlas-analyze-powershell.cjs#L164>) · ArrowFunction · tooling · [Development and acceptance tooling](<atlas-module-tooling.md>)
+
+No purpose documentation on this declaration; inspect the linked implementation.
+
+Purpose evidence: undocumented.
+
+Lexical owner: [appendPowerShell](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-327d7a525eb91749>).
+
+| Parameter | Contract | Evidence | Optional / rest |
+| --- | --- | --- | --- |
+| item | any | compiler-inferred | required |
+
+Returns: boolean (compiler-inferred). Implementation present.
+
+**Calls (statically resolved):**
+
+No resolved sites. This does not prove absence of runtime callers or callees.
+
+**Called by (statically resolved):**
+
+No resolved sites. This does not prove absence of runtime callers or callees.
+
+Unresolved / external call sites: 2.
+
+- item.name.toLowerCase — external-or-dynamic-dispatch; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:167](<../../src/analyzers/atlas-analyze-powershell.cjs#L167>)
+- command.name.toLowerCase — external-or-dynamic-dispatch; [tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:167](<../../src/analyzers/atlas-analyze-powershell.cjs#L167>)
+
+**Related tests / acceptance harnesses:**
+
+- [tooling/code-atlas/tests/atlas-generator.test.cjs:13](<../../tests/atlas-generator.test.cjs#L13>) — file-import-only; coverage not established.
+
+<a id="s-135c19b0df552669"></a>
+
+## appendPowerShell.&lt;anonymous@215:26&gt;
+
+[tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:215](<../../src/analyzers/atlas-analyze-powershell.cjs#L215>) · ArrowFunction · tooling · [Development and acceptance tooling](<atlas-module-tooling.md>)
+
+No purpose documentation on this declaration; inspect the linked implementation.
+
+Purpose evidence: undocumented.
+
+Lexical owner: [appendPowerShell](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-327d7a525eb91749>).
+
+| Parameter | Contract | Evidence | Optional / rest |
+| --- | --- | --- | --- |
+| symbol | any | compiler-inferred | required |
+
+Returns: any (compiler-inferred). Implementation present.
+
+**Calls (statically resolved):**
+
+No resolved sites. This does not prove absence of runtime callers or callees.
+
+**Called by (statically resolved):**
+
+No resolved sites. This does not prove absence of runtime callers or callees.
+
+Unresolved / external call sites: 0.
+
+
+**Related tests / acceptance harnesses:**
+
+- [tooling/code-atlas/tests/atlas-generator.test.cjs:13](<../../tests/atlas-generator.test.cjs#L13>) — file-import-only; coverage not established.
+
+<a id="s-4d19930353926bd2"></a>
+
+## appendPowerShell.&lt;anonymous@218:26&gt;
+
+[tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs:218](<../../src/analyzers/atlas-analyze-powershell.cjs#L218>) · ArrowFunction · tooling · [Development and acceptance tooling](<atlas-module-tooling.md>)
+
+No purpose documentation on this declaration; inspect the linked implementation.
+
+Purpose evidence: undocumented.
+
+Lexical owner: [appendPowerShell](<atlas-symbol-file-tooling--code-atlas--src--analyzers--atlas-analyze-powershell.cjs.md#s-327d7a525eb91749>).
+
+| Parameter | Contract | Evidence | Optional / rest |
+| --- | --- | --- | --- |
+| error | any | compiler-inferred | required |
+
+Returns: any (compiler-inferred). Implementation present.
+
+**Calls (statically resolved):**
+
+No resolved sites. This does not prove absence of runtime callers or callees.
+
+**Called by (statically resolved):**
+
+No resolved sites. This does not prove absence of runtime callers or callees.
+
+Unresolved / external call sites: 0.
+
+
+**Related tests / acceptance harnesses:**
+
+- [tooling/code-atlas/tests/atlas-generator.test.cjs:13](<../../tests/atlas-generator.test.cjs#L13>) — file-import-only; coverage not established.

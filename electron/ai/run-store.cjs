@@ -191,7 +191,7 @@ function validateRunRecord(value) {
     )
   )
     invalidRecord("Model run scope metadata is malformed.");
-  if (scope && !["universe", "station", "active-context"].includes(scope.mode))
+  if (scope && !["universe", "active-context"].includes(scope.mode))
     invalidRecord("Model run scope mode is invalid.");
   const succeeded = value.status === "succeeded";
   if (

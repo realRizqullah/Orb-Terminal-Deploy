@@ -508,7 +508,7 @@
   border-radius: 8px;
 }
 
-.worldview-chip-dialog {
+.worldview-entity-dialog {
   width: min(420px, calc(100vw - 40px));
   max-height: calc(100dvh - 48px);
   overflow: auto;
@@ -521,30 +521,30 @@
   font: 13px/1.5 var(--ui-font);
 }
 
-.worldview-chip-dialog::backdrop {
+.worldview-entity-dialog::backdrop {
   background: #0009;
 }
 
-.worldview-chip-dialog h2 {
+.worldview-entity-dialog h2 {
   margin: 0 0 8px;
   color: var(--orb-frost);
   font-size: 17px;
   font-weight: 500;
 }
 
-.worldview-chip-dialog p {
+.worldview-entity-dialog p {
   margin: 0 0 20px;
   color: var(--orb-muted);
   font-size: 12px;
 }
 
-.worldview-chip-dialog form > label {
+.worldview-entity-dialog form > label {
   display: grid;
   gap: 6px;
   margin-bottom: 16px;
 }
 
-.worldview-chip-dialog
+.worldview-entity-dialog
   input:not([type="radio"]):not([type="range"]):not([type="file"]) {
   width: 100%;
   min-height: 36px;
@@ -556,24 +556,24 @@
   font: inherit;
 }
 
-.worldview-chip-dialog fieldset {
+.worldview-entity-dialog fieldset {
   margin: 0 0 16px;
   padding: 0;
   border: 0;
 }
 
-.worldview-chip-dialog legend {
+.worldview-entity-dialog legend {
   margin-bottom: 6px;
 }
 
-.worldview-chip-metadata {
+.worldview-entity-metadata {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
 }
 
 .worldview-icon-upload label,
-.worldview-chip-metadata label,
+.worldview-entity-metadata label,
 .worldview-color-values label {
   display: grid;
   align-content: start;
@@ -729,7 +729,7 @@
   border-color: #b37843;
 }
 
-.worldview-chip-dialog .worldview-form-error {
+.worldview-entity-dialog .worldview-form-error {
   color: #efa990;
 }
 
@@ -1172,6 +1172,7 @@
   flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 12px;
+  margin-top: 16px;
 }
 
 .worldview-tag-generation button {

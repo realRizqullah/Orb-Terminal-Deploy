@@ -137,6 +137,12 @@ test("an immutable model run cannot be overwritten, including concurrently", asy
 });
 
 test("successful and failed run schemas fail closed", () => {
+  const stationRecord = successfulRecord();
+  stationRecord.scope.mode = "station";
+  assert.throws(
+    () => validateRunRecord(stationRecord),
+    (error) => error.code === "MODEL_RUN_RECORD_INVALID",
+  );
   assert.throws(
     () =>
       validateRunRecord({ ...successfulRecord(), rawSourceContent: "secret" }),

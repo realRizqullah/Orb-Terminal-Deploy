@@ -25,10 +25,18 @@ npm run build
 
 `npm run build` creates the static web export and Electron application assets. `npm start` opens Electron.
 
+## Static assets
+
+- `public/images/` contains the application logo and startup background.
+- `public/icons/` contains the icon source image and generated browser/Electron icons. Regenerate them with `npm run prepare:icons`.
+- `public/fonts/` contains self-hosted fonts and their license files.
+- `public/pdf.worker.min.mjs` is the local PDF.js worker used by the viewer.
+- OCR test fixtures and generated Code Atlas diagrams stay beside their tests/tooling; they are not app runtime assets.
+
 ## Data and privacy
 
 The default Vault is `%USERPROFILE%\Documents\orbterminal`. Existing Vault files are copied there without deleting the original; `.engine` remains the Engine metadata directory, and application memory uses `.orb`. Legacy `.wonnyy` memory is copied into `.orb`; conversation histories, model runs, and assigned-Agent session/task records are intentionally not copied, so the new Vault starts with fresh sessions. They remain in the old Vault. Electron's private profile remains in its existing AppData location, keeping encrypted provider credentials separate from the Vault. Backend Identity data remains under `.engine/backend-identity` and is excluded from Vault source browsing. Provider requests are made through the selected provider adapter.
 
 ## Documentation
 
-- [Entity-centric naming refactor](docs/architecture/ENTITY_CENTRIC_NAMING_REFACTOR.md)
+- [Entity-centric naming refactor](noncode/docs/architecture/ENTITY_CENTRIC_NAMING_REFACTOR.md)

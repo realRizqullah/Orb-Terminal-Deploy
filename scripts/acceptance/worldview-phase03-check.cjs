@@ -112,7 +112,7 @@ async function verifyUniverseAssignments({
   assert.match(await empty.locator("..").innerText(), /0 bytes/);
   await picker.getByRole("button", { name: "Cancel", exact: true }).click();
   assert.equal(
-    (await savedState(page, vault)).chips[0].sources.length,
+    (await savedState(page, vault)).entities[0].sources.length,
     0,
     "picker Cancel writes no associations",
   );
@@ -199,7 +199,7 @@ async function verifyUniverseAssignments({
   }, research);
   const buildingData = await page
     .locator(
-      `.worldview-sr-only[aria-label="File buildings"] button[data-chip-id="${research.id}"]`,
+      `.worldview-sr-only[aria-label="File buildings"] button[data-entity-id="${research.id}"]`,
     )
     .evaluateAll((buttons) =>
       buttons.map((button) => ({
@@ -267,7 +267,7 @@ async function verifyUniverseAssignments({
   assert.equal(
     await page
       .locator(
-        `.worldview-sr-only[aria-label="File buildings"] button[data-chip-id="${archive.id}"]`,
+        `.worldview-sr-only[aria-label="File buildings"] button[data-entity-id="${archive.id}"]`,
       )
       .getAttribute("data-building-height"),
     "34",
@@ -297,7 +297,7 @@ async function verifyUniverseAssignments({
   assert.deepEqual(
     await page
       .locator(
-        `.worldview-sr-only[aria-label="File buildings"] button[data-chip-id="${notes.id}"]`,
+        `.worldview-sr-only[aria-label="File buildings"] button[data-entity-id="${notes.id}"]`,
       )
       .evaluateAll((buttons) =>
         buttons.map((button) => Number(button.dataset.buildingHeight)),
@@ -317,7 +317,7 @@ async function verifyUniverseAssignments({
   assert.equal(
     await page
       .locator(
-        `.worldview-sr-only[aria-label="File buildings"] button[data-chip-id="${research.id}"]`,
+        `.worldview-sr-only[aria-label="File buildings"] button[data-entity-id="${research.id}"]`,
       )
       .count(),
     5,
@@ -365,7 +365,7 @@ async function verifyUniverseAssignments({
   await confirmation
     .getByRole("button", { name: "Cancel", exact: true })
     .click();
-  assert.equal((await savedState(page, vault)).chips[0].sources.length, 5);
+  assert.equal((await savedState(page, vault)).entities[0].sources.length, 5);
   await inspector
     .getByRole("button", { name: "Unassign File", exact: true })
     .click();
@@ -376,18 +376,18 @@ async function verifyUniverseAssignments({
   await page.waitForFunction(
     (id) =>
       document.querySelectorAll(
-        `.worldview-sr-only[aria-label="File buildings"] button[data-chip-id="${id}"]`,
+        `.worldview-sr-only[aria-label="File buildings"] button[data-entity-id="${id}"]`,
       ).length === 4,
     research.id,
   );
   const unassigned = await savedState(page, vault);
   assert.equal(
-    unassigned.chips[0].sources.some(
+    unassigned.entities[0].sources.some(
       (source) => source.sourceId === "reports/large.bin",
     ),
     false,
   );
-  assert.equal(unassigned.chips[1].sources[0].sourceId, "reports/large.bin");
+  assert.equal(unassigned.entities[1].sources[0].sourceId, "reports/large.bin");
   assert.equal(
     (await fs.stat(path.join(vault, "reports", "large.bin"))).size,
     9999,
@@ -427,7 +427,7 @@ async function verifyUniverseAssignments({
   );
   const visible = await page
     .locator(
-      `.worldview-sr-only[aria-label="File buildings"] button[data-chip-id="${research.id}"]`,
+      `.worldview-sr-only[aria-label="File buildings"] button[data-entity-id="${research.id}"]`,
     )
     .evaluateAll((buttons) =>
       buttons.map((button) => ({
@@ -495,13 +495,13 @@ async function verifyUniverseAssignments({
     .click();
   await picker.waitFor({ state: "hidden" });
   const overflowButtons = page.locator(
-    `.worldview-sr-only[aria-label="File buildings"] button[data-chip-id="${overflowChip.id}"]`,
+    `.worldview-sr-only[aria-label="File buildings"] button[data-entity-id="${overflowChip.id}"]`,
   );
   assert.equal(await overflowButtons.count(), 11);
   assert.equal(
     await page
       .locator(
-        `.worldview-sr-only button[data-chip-id="${overflowChip.id}"][data-building-overflow="30"]`,
+        `.worldview-sr-only button[data-entity-id="${overflowChip.id}"][data-building-overflow="30"]`,
       )
       .count(),
     1,
@@ -554,7 +554,7 @@ async function verifyUniverseAssignments({
   await page.reload();
   await page.locator(".startup-screen").waitFor({ state: "hidden" });
   await waitSaved(page);
-  const missing = (await savedState(page, vault)).chips[0].sources.find(
+  const missing = (await savedState(page, vault)).entities[0].sources.find(
     (source) => source.sourceId === "reports/deep/equal-a.bin",
   );
   assert.equal(missing.status, "missing");
@@ -562,7 +562,7 @@ async function verifyUniverseAssignments({
   assert.equal(
     await page
       .locator(
-        `.worldview-sr-only button[data-chip-id="${research.id}"][data-source-id="reports/deep/equal-a.bin"]`,
+        `.worldview-sr-only button[data-entity-id="${research.id}"][data-source-id="reports/deep/equal-a.bin"]`,
       )
       .getAttribute("data-building-height"),
     "",
@@ -592,7 +592,7 @@ async function verifyUniverseAssignments({
     sourceReference: "existing Vault forward-slash relativePath",
     originals: `${hashes.size} files verified unchanged`,
     maximumVisible: 36,
-    sourcesAfterRefresh: (await savedState(page, vault)).chips.map(
+    sourcesAfterRefresh: (await savedState(page, vault)).entities.map(
       (chip) => chip.sources.length,
     ),
   };

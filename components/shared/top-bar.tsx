@@ -17,7 +17,7 @@ export function TopBar({
       <div className="brand">
         <img
           className="brand-mark"
-          src="./orbistry-logo.png"
+          src="./images/orbistry-logo.png"
           alt="Orbistry"
           width={96}
           height={32}

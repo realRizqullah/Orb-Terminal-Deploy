@@ -82,8 +82,11 @@ function createWindow() {
     path.join(
       __dirname,
       "..",
-      "build",
-      process.platform === "win32" ? "orbistry-window-icon.png" : "icon.png",
+      "public",
+      "icons",
+      process.platform === "win32"
+        ? "orbistry-window-icon.png"
+        : "app-icon.png",
     ),
   );
   const window = new BrowserWindow({

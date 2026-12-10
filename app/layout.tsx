@@ -17,6 +17,9 @@ export const metadata: Metadata = {
   title: "ORB Terminal - 1.0.0 Alpha",
   description:
     "Orbistry — your knowledge, context and conversations in one workspace.",
+  icons: {
+    icon: "./icons/app-icon.png",
+  },
 };
 
 export default function RootLayout({

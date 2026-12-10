@@ -34,8 +34,8 @@ async function withUniverse(run) {
     await fs.rm(temporary, { recursive: true, force: true });
   }
 }
-/** Returns renderer-owned chip metadata without source contents or invented source IDs. */
-function chip(id) {
+/** Returns renderer-owned Entity metadata without source contents or invented source IDs. */
+function entity(id) {
   return {
     id,
     name: id,
@@ -54,7 +54,7 @@ function indexPath(root, id) {
 test("Knowledge Card menus persist separately from source associations and Markdown body", async () => {
   await withUniverse(async (root) => {
     await fs.writeFile(path.join(root, "report.csv"), "a,b\n1,2\n");
-    const first = await entitySaveWorldViewRecord(root, chip("tsmc"));
+    const first = await entitySaveWorldViewRecord(root, entity("tsmc"));
     assert.deepEqual(first.knowledgeMenus, [
       { id: "overview", title: "Overview" },
     ]);
@@ -64,7 +64,7 @@ test("Knowledge Card menus persist separately from source associations and Markd
     );
     await fs.writeFile(indexPath(root, "tsmc"), legacy);
     assert.deepEqual(
-      (await loadWorldView(root)).chips[0].knowledgeMenus,
+      (await loadWorldView(root)).entities[0].knowledgeMenus,
       first.knowledgeMenus,
     );
     const menus = [
@@ -72,19 +72,19 @@ test("Knowledge Card menus persist separately from source associations and Markd
       { id: "overview", title: "Overview" },
     ];
     await entitySaveWorldViewRecord(root, { ...first, knowledgeMenus: menus });
-    await entitySaveWorldViewRecord(root, chip("nvidia"));
+    await entitySaveWorldViewRecord(root, entity("nvidia"));
     await assignWorldViewFiles(root, "tsmc", ["report.csv"]);
     await entitySaveWorldViewRecord(root, {
-      ...chip("tsmc"),
+      ...entity("tsmc"),
       position: { x: 3, y: 2 },
     });
     const restored = await loadWorldView(root);
     assert.deepEqual(
-      restored.chips.find((item) => item.id === "tsmc").knowledgeMenus,
+      restored.entities.find((item) => item.id === "tsmc").knowledgeMenus,
       menus,
     );
     assert.deepEqual(
-      restored.chips.find((item) => item.id === "nvidia").knowledgeMenus,
+      restored.entities.find((item) => item.id === "nvidia").knowledgeMenus,
       first.knowledgeMenus,
     );
     await unassignWorldViewFile(root, "tsmc", "report.csv");
@@ -118,7 +118,7 @@ test("Knowledge Card menus persist separately from source associations and Markd
 /** Checks that a concurrent human edit is retained instead of overwritten and failed writes leave no temp files. */
 test("atomic metadata writes detect external edits without replacing the user's document", async () => {
   await withUniverse(async (root) => {
-    await entitySaveWorldViewRecord(root, chip("conflict"));
+    await entitySaveWorldViewRecord(root, entity("conflict"));
     const target = indexPath(root, "conflict");
     const original = await fs.readFile(target, "utf8");
     const edited = original + "\nUser-authored notes.\n";
@@ -162,7 +162,7 @@ test("Universe metadata browsing and assignments never parse, copy, or move orig
     };
     try {
       const initial = await loadWorldView(root);
-      assert.deepEqual(initial.chips, []);
+      assert.deepEqual(initial.entities, []);
       const listing = await listVaultMetadata(root);
       assert.deepEqual(
         listing.entries.map((entry) => entry.name),
@@ -174,8 +174,8 @@ test("Universe metadata browsing and assignments never parse, copy, or move orig
       assert.equal(nested.entries[0].sizeBytes, 1234);
       const search = await listVaultMetadata(root, { query: "REPORT" });
       assert.equal(search.entries[0].relativePath, "nested/deep/Report.pdf");
-      await entitySaveWorldViewRecord(root, chip("entity-a"));
-      await entitySaveWorldViewRecord(root, chip("entity-b"));
+      await entitySaveWorldViewRecord(root, entity("entity-a"));
+      await entitySaveWorldViewRecord(root, entity("entity-b"));
       const a = await assignWorldViewFiles(root, "entity-a", [
         "nested/deep/Report.pdf",
         "empty.bin",
@@ -196,10 +196,10 @@ test("Universe metadata browsing and assignments never parse, copy, or move orig
       ]);
       assert.equal(b.sources[0].sourceId, "nested/deep/Report.pdf");
       const restored = await loadWorldView(root);
-      assert.equal(restored.chips.length, 2);
-      assert.equal(restored.chips[0].sources.length, 2);
+      assert.equal(restored.entities.length, 2);
+      assert.equal(restored.entities[0].sources.length, 2);
       await unassignWorldViewFile(root, "entity-a", "nested/deep/Report.pdf");
-      assert.equal((await loadWorldView(root)).chips[1].sources.length, 1);
+      assert.equal((await loadWorldView(root)).entities[1].sources.length, 1);
       await entityDeleteWorldViewRecord(root, "entity-a");
       assert.equal(
         (await fs.stat(path.join(root, "nested", "deep", "Report.pdf"))).size,
@@ -220,7 +220,7 @@ test("Universe metadata browsing and assignments never parse, copy, or move orig
 test("Markdown indexes preserve unrelated metadata and body while associations persist atomically", async () => {
   await withUniverse(async (root) => {
     await fs.writeFile(path.join(root, "notes.md"), "source untouched");
-    await entitySaveWorldViewRecord(root, chip("entity"));
+    await entitySaveWorldViewRecord(root, entity("entity"));
     const record = parseEntityIndex(
       await fs.readFile(indexPath(root, "entity"), "utf8"),
       "entity",
@@ -235,7 +235,7 @@ test("Markdown indexes preserve unrelated metadata and body while associations p
     await fs.writeFile(indexPath(root, "entity"), serialized);
     await assignWorldViewFiles(root, "entity", ["notes.md"]);
     await entitySaveWorldViewRecord(root, {
-      ...chip("entity"),
+      ...entity("entity"),
       name: "Renamed",
       position: { x: 4, y: -2 },
     });
@@ -274,21 +274,21 @@ test("concurrent assignments remain unique; missing sources and corrupt indexes 
   await withUniverse(async (root) => {
     await fs.writeFile(path.join(root, "one.bin"), "12345");
     await fs.writeFile(path.join(root, "two.bin"), "123456789");
-    await entitySaveWorldViewRecord(root, chip("valid"));
+    await entitySaveWorldViewRecord(root, entity("valid"));
     await Promise.all([
       assignWorldViewFiles(root, "valid", ["one.bin"]),
       assignWorldViewFiles(root, "valid", ["two.bin", "one.bin"]),
     ]);
-    assert.equal((await loadWorldView(root)).chips[0].sources.length, 2);
+    assert.equal((await loadWorldView(root)).entities[0].sources.length, 2);
     await fs.unlink(path.join(root, "one.bin"));
     await fs.writeFile(
       indexPath(root, "damaged"),
       "---\nnot: valid\n---\nKeep this",
     );
     const restored = await loadWorldView(root);
-    assert.equal(restored.chips.length, 1);
+    assert.equal(restored.entities.length, 1);
     assert.equal(restored.issues.length, 1);
-    const missing = restored.chips[0].sources.find(
+    const missing = restored.entities[0].sources.find(
       (source) => source.sourceId === "one.bin",
     );
     assert.equal(missing.status, "missing");
@@ -296,13 +296,13 @@ test("concurrent assignments remain unique; missing sources and corrupt indexes 
     assert.equal(missing.recordedSizeBytes, 5);
     await fs.unlink(path.join(root, "two.bin"));
     await fs.mkdir(path.join(root, "two.bin"));
-    const unavailable = (await loadWorldView(root)).chips[0].sources.find(
+    const unavailable = (await loadWorldView(root)).entities[0].sources.find(
       (source) => source.sourceId === "two.bin",
     );
     assert.equal(unavailable.status, "unavailable");
     assert.equal(unavailable.sizeBytes, null);
     await assert.rejects(
-      entitySaveWorldViewRecord(root, chip("damaged")),
+      entitySaveWorldViewRecord(root, entity("damaged")),
       /schema|ID/,
     );
     assert.equal(
@@ -317,7 +317,7 @@ test("Universe boundaries prevent folder assignments and traversal", async () =>
   await withUniverse(async (root, temporary) => {
     await fs.mkdir(path.join(root, "folder"));
     await fs.writeFile(path.join(temporary, "outside.bin"), "outside");
-    await entitySaveWorldViewRecord(root, chip("entity"));
+    await entitySaveWorldViewRecord(root, entity("entity"));
     for (const reference of [
       "../outside.bin",
       ".orb/worldview/entities/entity.md",
@@ -331,10 +331,10 @@ test("Universe boundaries prevent folder assignments and traversal", async () =>
       /Only files/,
     );
     await assert.rejects(
-      entitySaveWorldViewRecord(root, chip("../../outside")),
+      entitySaveWorldViewRecord(root, entity("../../outside")),
       /Invalid/,
     );
-    assert.equal((await loadWorldView(root)).chips[0].sources.length, 0);
+    assert.equal((await loadWorldView(root)).entities[0].sources.length, 0);
     const outside = path.join(temporary, "external");
     await fs.mkdir(outside);
     await fs.writeFile(path.join(outside, "secret.bin"), "not a source");

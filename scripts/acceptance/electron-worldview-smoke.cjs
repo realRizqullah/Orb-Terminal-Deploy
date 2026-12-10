@@ -235,7 +235,7 @@ async function readChips(page) {
     .locator('.worldview-sr-only[aria-label="WorldView chips"] button')
     .evaluateAll((buttons) =>
       buttons.map((button) => ({
-        id: button.dataset.chipId,
+        id: button.dataset.entityId,
         name: button.textContent,
         icon: button.dataset.icon,
         iconImage: button.dataset.iconImage === "true",
@@ -573,7 +573,7 @@ async function verifyChipCustomization(page) {
   await page.mouse.click(location.x, location.y);
   const selected = await readChips(page);
   const entityTitle = page.locator(
-    `.worldview-entity-name[data-chip-id="${target.id}"]`,
+    `.worldview-entity-name[data-entity-id="${target.id}"]`,
   );
   const darkTitleColors = await entityTitle.evaluate((element) => ({
     text: getComputedStyle(element).color,
@@ -856,7 +856,7 @@ async function verifyGeneratedEntityMetadata(page, vault) {
     return page.evaluate(
       async (vaultPath) =>
         (await window.orbistryDesktop.worldview.request("load", { vaultPath }))
-          .chips[0],
+          .entities[0],
       vault,
     );
   }
@@ -864,7 +864,7 @@ async function verifyGeneratedEntityMetadata(page, vault) {
   /** Opens the selected entity's existing staged metadata editor. */
   async function edit() {
     await page
-      .locator(`[aria-label="WorldView chips"] [data-chip-id="${before.id}"]`)
+      .locator(`[aria-label="WorldView chips"] [data-entity-id="${before.id}"]`)
       .evaluate((button) => button.click());
     const more = page.getByRole("button", {
       name: "More entity options",

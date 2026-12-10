@@ -1,0 +1,517 @@
+[
+  {
+    "id": "entity-domain",
+    "name": "Entity domain",
+    "purpose": "Owns stable Entity keys, metadata, logical ports and recorded Vault references. Adapts shared Markdown persistence.",
+    "owns": "electron/domains/entity/ (except the connector compatibility entry)",
+    "files": [
+      "electron/domains/entity/contracts/entity-schema.cjs",
+      "electron/domains/entity/index.cjs",
+      "electron/domains/entity/model/Entity.cjs",
+      "electron/domains/entity/repositories/EntityRepository.cjs",
+      "electron/domains/entity/services/EntityService.cjs",
+      "electron/domains/entity/tests/entity-domain.test.cjs",
+      "electron/domains/entity/tests/entity-repository.test.cjs",
+      "electron/domains/entity/tests/entity-service.test.cjs",
+      "electron/domains/entity/worldview-store.cjs",
+      "electron/domains/entity/worldview-store.test.cjs"
+    ]
+  },
+  {
+    "id": "worldview-domain",
+    "name": "WorldView domain aggregate",
+    "purpose": "Owns membership, placement and connection invariants; coordinates authorized compatible persistence with Entity storage.",
+    "owns": "electron/domains/worldview/",
+    "files": [
+      "electron/domains/worldview/contracts/worldview-errors.cjs",
+      "electron/domains/worldview/contracts/worldview-schema.cjs",
+      "electron/domains/worldview/index.cjs",
+      "electron/domains/worldview/model/Connection.cjs",
+      "electron/domains/worldview/model/WorldView.cjs",
+      "electron/domains/worldview/queries/connection-queries.cjs",
+      "electron/domains/worldview/repositories/WorldViewRepository.cjs",
+      "electron/domains/worldview/repositories/legacy-connection-store.cjs",
+      "electron/domains/worldview/services/WorldViewService.cjs",
+      "electron/domains/worldview/tests/worldview-domain.test.cjs"
+    ]
+  },
+  {
+    "id": "connection",
+    "name": "Connection relationships",
+    "purpose": "Owns relationship identity, endpoint semantics, metadata persistence and direct relationship queries.",
+    "owns": "electron/domains/connection/",
+    "files": [
+      "electron/domains/connection/contracts/connection-schema.cjs",
+      "electron/domains/connection/model/Connection.cjs",
+      "electron/domains/connection/queries/connection-queries.cjs",
+      "electron/domains/connection/repositories/connection-store.cjs"
+    ]
+  },
+  {
+    "id": "application",
+    "name": "Application workflows",
+    "purpose": "Coordinates operations across domain ports without owning domain persistence or authorization policy.",
+    "owns": "electron/application/",
+    "files": [
+      "electron/application/workflows/entity-lifecycle/remove-entity.cjs"
+    ]
+  },
+  {
+    "id": "portal-entities",
+    "name": "Entity UI",
+    "purpose": "Edits Entity metadata, source assignments and navigation; excludes its Knowledge and Assigned Agent subfeatures.",
+    "owns": "features/worldview/entity/ excluding knowledge/ and agents/",
+    "files": [
+      "features/worldview/entity/buildings.test.cjs",
+      "features/worldview/entity/buildings.ts",
+      "features/worldview/entity/dialogue/assign-files-dialog.tsx",
+      "features/worldview/entity/dialogue/chip-icon.ts",
+      "features/worldview/entity/dialogue/color-wheel.tsx",
+      "features/worldview/entity/dialogue/entity-dialog.tsx",
+      "features/worldview/entity/entities.test.cjs",
+      "features/worldview/entity/entities.ts",
+      "features/worldview/entity/entity-colors.test.cjs",
+      "features/worldview/entity/entity-colors.ts",
+      "features/worldview/entity/entity-images.ts",
+      "features/worldview/entity/interface/building-renderer.ts",
+      "features/worldview/entity/interface/entity-actions.tsx",
+      "features/worldview/entity/interface/entity-labels.test.cjs",
+      "features/worldview/entity/interface/entity-labels.ts",
+      "features/worldview/entity/interface/entity-renderer.ts",
+      "features/worldview/entity/interface/entity-sidebar.tsx",
+      "features/worldview/entity/interface/identity-window.tsx"
+    ]
+  },
+  {
+    "id": "portal-shell",
+    "name": "Portal shell",
+    "purpose": "Composes the static React application, navigation, dialogs and workspace surfaces.",
+    "owns": "app/, components/ and features/dialogs/",
+    "files": [
+      "app/app-shell.tsx",
+      "app/layout.tsx",
+      "app/page.tsx",
+      "components/shared/startup-progress.tsx",
+      "components/shared/status-bar.tsx",
+      "components/shared/top-bar.tsx",
+      "features/dialogs/use-confirmation.tsx"
+    ]
+  },
+  {
+    "id": "portal-worldview",
+    "name": "WorldView (Portal)",
+    "purpose": "Presents Entities, relationships and WorldView navigation.",
+    "owns": "features/worldview/ excluding features/worldview/entity/",
+    "files": [
+      "features/worldview/backend/worldview-session.ts",
+      "features/worldview/connector/connector-dialog.tsx",
+      "features/worldview/connector/connector-labels.ts",
+      "features/worldview/connector/connectors.test.cjs",
+      "features/worldview/connector/connectors.ts",
+      "features/worldview/entity-persistence.test.cjs",
+      "features/worldview/shared/coordinates.test.cjs",
+      "features/worldview/shared/coordinates.ts",
+      "features/worldview/shared/grid.ts",
+      "features/worldview/world-search.tsx",
+      "features/worldview/worldview.tsx"
+    ]
+  },
+  {
+    "id": "portal-agents",
+    "name": "Agent workspace and construction (Portal)",
+    "purpose": "Presents assigned-agent conversations, assignment controls and retained agent construction.",
+    "owns": "features/agents/ and features/worldview/entity/agents/",
+    "files": [
+      "features/agents/add-agent-dialog.tsx",
+      "features/agents/agent-avatar.tsx",
+      "features/agents/agent-construction.tsx",
+      "features/agents/agent-contacts.tsx",
+      "features/agents/agent-layout.ts",
+      "features/agents/agent-settings.tsx",
+      "features/agents/agent-workspace.tsx",
+      "features/agents/knowledge-proposal.tsx",
+      "features/agents/legacy-agent-workspace.tsx",
+      "features/worldview/entity/agents/entity-agents-dialog.tsx"
+    ]
+  },
+  {
+    "id": "portal-knowledge",
+    "name": "Entity Knowledge Cards and readers",
+    "purpose": "Presents Entity indexes, source readers and Knowledge Card data views.",
+    "owns": "features/worldview/entity/knowledge/",
+    "files": [
+      "features/worldview/entity/knowledge/carousel/carousel-model.ts",
+      "features/worldview/entity/knowledge/carousel/carousel-source.tsx",
+      "features/worldview/entity/knowledge/carousel/image-carousel.test.cjs",
+      "features/worldview/entity/knowledge/carousel/image-carousel.tsx",
+      "features/worldview/entity/knowledge/csv-preview/csv-preview.test.cjs",
+      "features/worldview/entity/knowledge/csv-preview/csv-preview.ts",
+      "features/worldview/entity/knowledge/indexer/default/indexed-document-view.tsx",
+      "features/worldview/entity/knowledge/indexer/default/indexed-document.test.cjs",
+      "features/worldview/entity/knowledge/indexer/default/indexed-document.ts",
+      "features/worldview/entity/knowledge/indexer/default/knowledge-card.tsx",
+      "features/worldview/entity/knowledge/indexer/default/knowledge-workspace.tsx",
+      "features/worldview/entity/knowledge/indexer/default/source-preview.tsx",
+      "features/worldview/entity/knowledge/sources/file-inspector.tsx"
+    ]
+  },
+  {
+    "id": "portal-chat",
+    "name": "Conversation presentation",
+    "purpose": "Owns conversation rendering, bridge connection, state hooks and history controls.",
+    "owns": "features/chat/ and components/chat-panel.tsx",
+    "files": [
+      "components/chat-panel.tsx",
+      "features/chat/agent-layout.test.cjs",
+      "features/chat/chat-markdown.tsx",
+      "features/chat/chat-panel.tsx",
+      "features/chat/chat-presentation.ts",
+      "features/chat/context-readiness.test.cjs",
+      "features/chat/context-readiness.ts",
+      "features/chat/conversation-history.tsx",
+      "features/chat/desktop-client.ts",
+      "features/chat/markdown-format.test.cjs",
+      "features/chat/markdown-format.ts",
+      "features/chat/panel-geometry.test.cjs",
+      "features/chat/panel-geometry.ts",
+      "features/chat/runtime-state.test.cjs",
+      "features/chat/runtime-state.ts",
+      "features/chat/use-chat-popout.ts",
+      "features/chat/use-chat-runtime.ts"
+    ]
+  },
+  {
+    "id": "portal-settings",
+    "name": "Model settings",
+    "purpose": "Presents shared provider settings and model selection.",
+    "owns": "features/model-settings/",
+    "files": [
+      "features/model-settings/model-settings.tsx",
+      "features/model-settings/provider-key-form.tsx"
+    ]
+  },
+  {
+    "id": "portal-documents",
+    "name": "Document workspace",
+    "purpose": "Presents Vault documents, PDF navigation and the knowledge sidebar.",
+    "owns": "features/workspace/",
+    "files": [
+      "features/workspace/document-workspace.tsx",
+      "features/workspace/knowledge-sidebar.tsx",
+      "features/workspace/pdf-viewer.tsx"
+    ]
+  },
+  {
+    "id": "desktop",
+    "name": "Electron composition and IPC security",
+    "purpose": "Composes backend services, creates isolated windows and exposes the narrow desktop bridge.",
+    "owns": "Electron entry, preload, security, launch and window modules",
+    "files": [
+      "electron/chat-window.cjs",
+      "electron/chat-window.test.cjs",
+      "electron/core/security/desktop-security.cjs",
+      "electron/core/security/desktop-security.test.cjs",
+      "electron/launch.cjs",
+      "electron/main.cjs",
+      "electron/preload.cjs"
+    ]
+  },
+  {
+    "id": "worldview",
+    "name": "WorldView desktop IPC",
+    "purpose": "Routes validated desktop WorldView operations to their owners.",
+    "owns": "electron/core/ipc/worldview-ipc.cjs and its tests",
+    "files": [
+      "electron/core/ipc/worldview-ipc.cjs",
+      "electron/core/ipc/worldview-ipc.test.cjs"
+    ]
+  },
+  {
+    "id": "vault",
+    "name": "Vault and OCR",
+    "purpose": "Owns controlled file access, Vault settings and OCR adapters.",
+    "owns": "Vault/OCR services under electron/",
+    "files": [
+      "electron/document-ocr.test.cjs",
+      "electron/domains/universe/vault-service.cjs",
+      "electron/domains/universe/vault-service.test.cjs",
+      "electron/domains/universe/vault-settings.cjs",
+      "electron/domains/universe/vault-settings.test.cjs",
+      "electron/local-ocr.cjs",
+      "electron/windows-ocr.ps1"
+    ]
+  },
+  {
+    "id": "knowledge",
+    "name": "Knowledge indexing and source access",
+    "purpose": "Parses applied index declarations and resolves authorized source references and editor state.",
+    "owns": "electron/domains/entity/knowledge/",
+    "files": [
+      "electron/domains/entity/knowledge/indexer/knowledge-index.cjs",
+      "electron/domains/entity/knowledge/knowledge-source-access.cjs",
+      "electron/domains/entity/knowledge/knowledge-store.cjs",
+      "electron/domains/entity/knowledge/knowledge-store.test.cjs"
+    ]
+  },
+  {
+    "id": "connectors",
+    "name": "Connectors",
+    "purpose": "Persists explicit relationship metadata; relationships do not grant endpoint permissions.",
+    "owns": "electron/domains/entity/connector-store.cjs",
+    "files": [
+      "electron/domains/entity/connector-store.cjs",
+      "electron/domains/entity/connector-store.test.cjs"
+    ]
+  },
+  {
+    "id": "identity",
+    "name": "Backend Identity",
+    "purpose": "Compiles versioned Entity identity and knowledge snapshots with scoped retrieval.",
+    "owns": "electron/engines/backend-identity/ and electron/domains/entity/knowledge/backend-identity-service.cjs",
+    "files": [
+      "electron/backend-identity.test.cjs",
+      "electron/domains/entity/knowledge/backend-identity-service.cjs",
+      "electron/engines/backend-identity/capability-registry.cjs",
+      "electron/engines/backend-identity/connector-encoder.cjs",
+      "electron/engines/backend-identity/identity-compiler.cjs",
+      "electron/engines/backend-identity/identity-runtime.cjs",
+      "electron/engines/backend-identity/markdown-chunker.cjs",
+      "electron/engines/backend-identity/package-sources.cjs",
+      "electron/engines/backend-identity/schema.cjs",
+      "electron/engines/backend-identity/snapshot-store.cjs"
+    ]
+  },
+  {
+    "id": "agents",
+    "name": "Assigned Agents and jurisdiction",
+    "purpose": "Owns Entity assignment, construction, scoped consultation, proposals and authorized execution integration.",
+    "owns": "Assignment/jurisdiction/construction modules under electron/ai/",
+    "files": [
+      "electron/ai/agents/agent-construction.cjs",
+      "electron/ai/agents/agent-construction.test.cjs",
+      "electron/ai/agents/agent-policy.cjs",
+      "electron/ai/agents/agent-store.cjs",
+      "electron/ai/agents/agent-store.test.cjs",
+      "electron/ai/agents/assigned-chat.cjs",
+      "electron/ai/agents/entity-agent-protocol.cjs",
+      "electron/ai/agents/entity-agent-protocol.test.cjs",
+      "electron/ai/agents/entity-agents.cjs",
+      "electron/ai/agents/entity-agents.test.cjs",
+      "electron/ai/agents/entity-jurisdiction.cjs",
+      "electron/ai/agents/gateway-profile.cjs"
+    ]
+  },
+  {
+    "id": "providers",
+    "name": "Model-provider adapters",
+    "purpose": "Isolates optional inference transports from deterministic application services.",
+    "owns": "electron/ai/providers/",
+    "files": [
+      "electron/ai/providers/gemini-provider.cjs",
+      "electron/ai/providers/gemini-provider.test.cjs",
+      "electron/ai/providers/nvidia-provider.cjs",
+      "electron/ai/providers/nvidia-provider.test.cjs",
+      "electron/ai/providers/ollama-provider.cjs",
+      "electron/ai/providers/ollama-provider.test.cjs",
+      "electron/ai/providers/ollama-stream.cjs",
+      "electron/ai/providers/ollama-stream.test.cjs",
+      "electron/ai/providers/openai-chat-provider.cjs",
+      "electron/ai/providers/openrouter-provider.cjs",
+      "electron/ai/providers/openrouter-provider.test.cjs",
+      "electron/ai/providers/remote-json.cjs"
+    ]
+  },
+  {
+    "id": "ai-runtime",
+    "name": "Retained AI runtime",
+    "purpose": "Owns optional model configuration, context, conversation stores and legacy/experimental runtime modules. Presence does not imply active composition.",
+    "owns": "Remaining electron/ai/ modules",
+    "files": [
+      "electron/ai/backend-audit.test.cjs",
+      "electron/ai/backend-reset.cjs",
+      "electron/ai/backend-reset.test.cjs",
+      "electron/ai/chat/chat-service.cjs",
+      "electron/ai/chat/conversation-store.cjs",
+      "electron/ai/chat/conversation-store.test.cjs",
+      "electron/ai/context-identity.cjs",
+      "electron/ai/context-limits.cjs",
+      "electron/ai/context-limits.d.cts",
+      "electron/ai/context-limits.test.cjs",
+      "electron/ai/credential-store.cjs",
+      "electron/ai/credential-store.test.cjs",
+      "electron/ai/dataset-engine.cjs",
+      "electron/ai/dataset-evidence.cjs",
+      "electron/ai/dataset-evidence.test.cjs",
+      "electron/ai/dataset-planner.cjs",
+      "electron/ai/dataset-session.cjs",
+      "electron/ai/dataset-worker.cjs",
+      "electron/ai/dataset.test.cjs",
+      "electron/ai/history-budget.cjs",
+      "electron/ai/inference/prompt-builder.cjs",
+      "electron/ai/inference/prompt-builder.test.cjs",
+      "electron/ai/inference/response-validation.cjs",
+      "electron/ai/ipc.cjs",
+      "electron/ai/ipc.test.cjs",
+      "electron/ai/json-store.cjs",
+      "electron/ai/knowledge-store.cjs",
+      "electron/ai/knowledge-store.test.cjs",
+      "electron/ai/legacy/experiment-records.cjs",
+      "electron/ai/legacy/experiment-schema.cjs",
+      "electron/ai/legacy/metrics-trace-schema.cjs",
+      "electron/ai/legacy/response-schema.cjs",
+      "electron/ai/model-access.cjs",
+      "electron/ai/model-access.test.cjs",
+      "electron/ai/model-check.cjs",
+      "electron/ai/model-check.test.cjs",
+      "electron/ai/model-errors.cjs",
+      "electron/ai/model-errors.test.cjs",
+      "electron/ai/model-pull.cjs",
+      "electron/ai/model-pull.test.cjs",
+      "electron/ai/model-registry.cjs",
+      "electron/ai/numeric-equations.cjs",
+      "electron/ai/openrouter-usage.cjs",
+      "electron/ai/openrouter-usage.test.cjs",
+      "electron/ai/orchestrator.cjs",
+      "electron/ai/orchestrator.test.cjs",
+      "electron/ai/provider-registry.cjs",
+      "electron/ai/provider-usage.cjs",
+      "electron/ai/provider-usage.test.cjs",
+      "electron/ai/read-limited-json.cjs",
+      "electron/ai/request-logger.cjs",
+      "electron/ai/request-logger.d.cts",
+      "electron/ai/request-logger.test.cjs",
+      "electron/ai/research-knowledge.cjs",
+      "electron/ai/run-store.cjs",
+      "electron/ai/run-store.test.cjs",
+      "electron/ai/runtime-context.cjs",
+      "electron/ai/runtime-context.test.cjs",
+      "electron/ai/schemas.cjs",
+      "electron/ai/skills.cjs",
+      "electron/ai/statistics.cjs",
+      "electron/ai/statistics.test.cjs"
+    ]
+  },
+  {
+    "id": "shared",
+    "name": "Shared deterministic infrastructure",
+    "purpose": "Owns neutral persistence, validation, errors and context arithmetic with compatibility exports retained elsewhere.",
+    "owns": "electron/shared/, electron/infrastructure/ and compatibility exports under electron/core/persistence/",
+    "files": [
+      "electron/core/persistence/json-store.cjs",
+      "electron/core/persistence/vault-paths.cjs",
+      "electron/infrastructure/filesystem/vault-paths.cjs",
+      "electron/infrastructure/persistence/json-store.cjs",
+      "electron/shared/context-limits.cjs",
+      "electron/shared/context-limits.d.cts",
+      "electron/shared/domain-invariants.cjs",
+      "electron/shared/runtime-errors.cjs",
+      "electron/shared/token-budget.cjs",
+      "electron/shared/validation.cjs"
+    ]
+  },
+  {
+    "id": "contracts",
+    "name": "Cross-boundary TypeScript contracts",
+    "purpose": "Declares renderer/backend DTOs and public types; declarations do not implement authorization.",
+    "owns": "types/",
+    "files": [
+      "types/ai.ts",
+      "types/backend-identity.ts",
+      "types/electron.d.ts",
+      "types/entity-agents.ts",
+      "types/worldview.ts"
+    ]
+  },
+  {
+    "id": "tooling",
+    "name": "Development and acceptance tooling",
+    "purpose": "Owns CLI commands, package/build tooling, architecture checks, Atlas generation and acceptance harnesses.",
+    "owns": "scripts/",
+    "files": [
+      "scripts/acceptance/electron-agent-gateway-smoke.cjs",
+      "scripts/acceptance/electron-appearance-smoke.cjs",
+      "scripts/acceptance/electron-backend-identity-smoke.cjs",
+      "scripts/acceptance/electron-backend-reset-smoke.cjs",
+      "scripts/acceptance/electron-construction-smoke.cjs",
+      "scripts/acceptance/electron-core-only.cjs",
+      "scripts/acceptance/electron-empty-agents-smoke.cjs",
+      "scripts/acceptance/electron-entity-agents-smoke.cjs",
+      "scripts/acceptance/electron-entity-runtime-live-main.cjs",
+      "scripts/acceptance/electron-entity-runtime-live.cjs",
+      "scripts/acceptance/electron-markdown-editor-smoke.cjs",
+      "scripts/acceptance/electron-message-retry-smoke.cjs",
+      "scripts/acceptance/electron-model-settings-smoke.cjs",
+      "scripts/acceptance/electron-online-smoke-main.cjs",
+      "scripts/acceptance/electron-openrouter-live-catalog.cjs",
+      "scripts/acceptance/electron-openrouter-live-main.cjs",
+      "scripts/acceptance/electron-packaged-smoke.cjs",
+      "scripts/acceptance/electron-pdf-image-smoke.cjs",
+      "scripts/acceptance/electron-provider-budget-smoke.cjs",
+      "scripts/acceptance/electron-release-smoke-main.cjs",
+      "scripts/acceptance/electron-release-smoke.cjs",
+      "scripts/acceptance/electron-smoke-main.cjs",
+      "scripts/acceptance/electron-startup-smoke-main.cjs",
+      "scripts/acceptance/electron-startup-smoke.cjs",
+      "scripts/acceptance/electron-usage-monitor-smoke.cjs",
+      "scripts/acceptance/electron-worldview-smoke.cjs",
+      "scripts/acceptance/worldview-phase03-check.cjs",
+      "scripts/acceptance/worldview-phase04-check.cjs",
+      "scripts/acceptance/worldview-phase05-check.cjs",
+      "scripts/acceptance/worldview-phase06-check.cjs",
+      "scripts/acceptance/worldview-phase07-check.cjs",
+      "scripts/acceptance/worldview-phase08-check.cjs",
+      "scripts/acceptance/worldview-price-check.cjs",
+      "scripts/audit/audit-architecture.cjs",
+      "scripts/audit/audit-package.cjs",
+      "scripts/audit/audit-source.cjs",
+      "scripts/audit/release-secret-audit.cjs",
+      "scripts/audit/release-size-audit.cjs",
+      "scripts/build/build-core-only.cjs",
+      "scripts/build/prepare-icons.cjs",
+      "scripts/build/prepare-pdf-worker.cjs",
+      "scripts/build/secure-export.cjs",
+      "scripts/code-atlas.cjs",
+      "scripts/diagnostics/nvidia-agent-live.cjs",
+      "scripts/diagnostics/nvidia-thinking-probe-main.cjs",
+      "scripts/diagnostics/nvidia-thinking-probe.cjs",
+      "scripts/fixtures/cmap-pdf.cjs",
+      "scripts/fixtures/image-pdf.cjs",
+      "scripts/fixtures/legacy-agents.cjs",
+      "scripts/fixtures/online-smoke-fetch.cjs",
+      "scripts/fixtures/text-pdf.cjs",
+      "scripts/operator/enable-entity-agent-read-access.cjs",
+      "scripts/operator/knowledge-review.cjs",
+      "scripts/operator/reset-universe-chat.cjs",
+      "scripts/reports/runtime-kernel-report.cjs",
+      "tests/integration/architecture-contract.test.cjs",
+      "tooling/code-atlas/src/analyzers/atlas-analyze-ipc.cjs",
+      "tooling/code-atlas/src/analyzers/atlas-analyze-powershell.cjs",
+      "tooling/code-atlas/src/analyzers/atlas-analyze-repository.cjs",
+      "tooling/code-atlas/src/cli/atlas-generate.cjs",
+      "tooling/code-atlas/src/renderers/atlas-render-artifacts.cjs",
+      "tooling/code-atlas/src/renderers/atlas-render-graphs.cjs",
+      "tooling/code-atlas/src/utils/atlas-catalog.cjs",
+      "tooling/code-atlas/src/validators/atlas-validate-output.cjs",
+      "tooling/code-atlas/tests/atlas-generator.test.cjs",
+      "tooling/code-atlas/src/analyzers/atlas-powershell-parser.ps1"
+    ]
+  },
+  {
+    "id": "examples",
+    "name": "Code examples",
+    "purpose": "Provides small examples for repository features.",
+    "owns": "examples/",
+    "files": []
+  },
+  {
+    "id": "configuration",
+    "name": "Repository configuration",
+    "purpose": "Declares application build, styling and compiler integration settings.",
+    "owns": "Root configuration sources",
+    "files": [
+      "next-env.d.ts",
+      "next.config.ts",
+      "postcss.config.mjs"
+    ]
+  }
+]

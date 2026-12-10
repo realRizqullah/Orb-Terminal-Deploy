@@ -1,19 +1,5 @@
 import type { EntityAgentBridge } from "./entity-agents";
 
-export type ModelMessage = {
-  role: "system" | "user" | "assistant";
-  content: string;
-};
-export type ModelRequest = {
-  id: string;
-  model: string;
-  messages: ModelMessage[];
-  format?: Record<string, unknown>;
-  contextWindow?: number;
-  settings?: ModelSettings;
-  signal?: AbortSignal;
-  onContent?: (content: string) => void;
-};
 export type ModelErrorCode =
   | "CONTEXT_INSUFFICIENT"
   | "MODEL_PULL_FAILED"
@@ -97,12 +83,6 @@ export type ModelResponse = {
     totalDurationNs: number | null;
   };
 };
-export type ContextModelResult = ModelResponse & {
-  scopeId: string;
-  scopeMode: "active-context";
-  scopeManifestVersion: string;
-  promptVersion: string;
-};
 export type ModelRunStatus = "succeeded" | "failed";
 export type ModelRunErrorValue = {
   code: ModelErrorCode;
@@ -116,7 +96,11 @@ export type ModelRunRecord = {
   startedAt: string;
   completedAt: string;
   durationMs: number;
-  scope: { id: string; mode: string; manifestVersion: string } | null;
+  scope: {
+    id: string;
+    mode: "universe" | "active-context";
+    manifestVersion: string;
+  } | null;
   provider: string;
   model: string;
   promptVersion: string | null;
@@ -132,10 +116,6 @@ export type ModelConnectivityTest = ModelResponse & {
   passed: boolean;
   expected: "ORBISTRY ONLINE";
 };
-export interface ModelProvider {
-  complete(request: ModelRequest): Promise<ModelResponse>;
-}
-
 export type ContextIdentity = {
   id: string;
   mode: "active-context";
@@ -163,7 +143,7 @@ export type ChatAttempt = {
 };
 export type Conversation = {
   agentId?: string;
-  schemaVersion: 1 | 2 | 3 | 4 | 6 | 7;
+  schemaVersion: 1 | 4 | 7;
   standalone?: boolean;
   id: string;
   title: string;
@@ -488,8 +468,6 @@ export type ProviderVerification =
   | "verified"
   | "invalid"
   | "unreachable";
-export type CredentialScope =
-  "user_byok" | "developer_local" | "managed_server";
 export type ProviderConnection = {
   providerId: "gemini" | "nvidia" | "openrouter" | null;
   state: ProviderVerification;

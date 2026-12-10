@@ -13,7 +13,7 @@ const {
 } = require("../../domains/entity/worldview-store.cjs");
 const {
   saveKnowledgeIndex,
-} = require("../../domains/knowledge/knowledge-store.cjs");
+} = require("../../domains/entity/knowledge/knowledge-store.cjs");
 const compiler = require("../../engines/backend-identity/identity-compiler.cjs");
 
 /** Builds disposable entities and definitions with optional precompiled identity; provider replies are explicit test adapters. */

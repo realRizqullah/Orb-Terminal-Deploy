@@ -2,10 +2,10 @@
 
 import { useState, useSyncExternalStore } from "react";
 import {
-  getServerEntities,
-  getSessionEntities,
-  subscribeEntities,
-} from "./entity-session";
+  serverGetEntities,
+  sessionGetEntities,
+  sessionSubscribeEntities,
+} from "./backend/worldview-session";
 
 /** Searches names and user-authored tags already loaded in WorldView. */
 export function WorldSearch({
@@ -18,17 +18,19 @@ export function WorldSearch({
 }>) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
-  const chips = useSyncExternalStore(
-    subscribeEntities,
-    getSessionEntities,
-    getServerEntities,
+  const entities = useSyncExternalStore(
+    sessionSubscribeEntities,
+    sessionGetEntities,
+    serverGetEntities,
   );
   const normalized = query.trim().toLocaleLowerCase();
   const results = normalized
-    ? chips.filter(
-        (chip) =>
-          chip.name.toLocaleLowerCase().includes(normalized) ||
-          chip.tags.some((tag) => tag.toLocaleLowerCase().includes(normalized)),
+    ? entities.filter(
+        (entity) =>
+          entity.name.toLocaleLowerCase().includes(normalized) ||
+          entity.tags.some((tag) =>
+            tag.toLocaleLowerCase().includes(normalized),
+          ),
       )
     : [];
 
@@ -78,19 +80,19 @@ export function WorldSearch({
             <p role="status">No entities match “{query}”.</p>
           ) : (
             <ul className="worldview-search-results" role="listbox">
-              {results.map((chip) => (
-                <li key={chip.id}>
+              {results.map((entity) => (
+                <li key={entity.id}>
                   <button
                     type="button"
                     role="option"
                     onClick={() => {
-                      onSelect(chip.id);
+                      onSelect(entity.id);
                       setOpen(false);
                     }}
                   >
-                    <strong>{chip.name}</strong>
+                    <strong>{entity.name}</strong>
                     <span>
-                      {chip.tags
+                      {entity.tags
                         .filter((tag) =>
                           tag.toLocaleLowerCase().includes(normalized),
                         )

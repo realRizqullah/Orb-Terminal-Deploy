@@ -25,12 +25,12 @@
     "audit:size": "node scripts/audit/release-size-audit.cjs",
     "audit:source": "node scripts/audit/audit-source.cjs",
     "audit:architecture": "node scripts/audit/audit-architecture.cjs",
-    "atlas:generate": "node engineering/code-atlas/src/cli/atlas-generate.cjs",
-    "atlas:validate": "node engineering/code-atlas/src/cli/atlas-generate.cjs --validate",
-    "atlas:check": "node engineering/code-atlas/src/cli/atlas-generate.cjs --check",
-    "atlas:snapshot": "node engineering/code-atlas/src/cli/atlas-generate.cjs --snapshot",
-    "test:atlas": "node --test engineering/code-atlas/tests/*.test.cjs",
-    "test": "node --experimental-strip-types --test \"electron/**/*.test.cjs\" \"features/**/*.test.cjs\" \"engineering/code-atlas/tests/*.test.cjs\" \"tests/integration/**/*.test.cjs\"",
+    "atlas:generate": "node tooling/code-atlas/src/cli/atlas-generate.cjs",
+    "atlas:validate": "node tooling/code-atlas/src/cli/atlas-generate.cjs --validate",
+    "atlas:check": "node tooling/code-atlas/src/cli/atlas-generate.cjs --check",
+    "atlas:snapshot": "node tooling/code-atlas/src/cli/atlas-generate.cjs --snapshot",
+    "test:atlas": "node --test tooling/code-atlas/tests/*.test.cjs",
+    "test": "node --experimental-strip-types --test \"electron/**/*.test.cjs\" \"features/**/*.test.cjs\" \"tooling/code-atlas/tests/*.test.cjs\" \"tests/integration/**/*.test.cjs\"",
     "typecheck": "tsc --noEmit",
     "format:integration": "prettier --write \"features/**/*.{ts,tsx,cjs,css}\" \"electron/ai/**/*.cjs\" electron/main.cjs electron/preload.cjs types/ai.ts types/electron.d.ts app/app-shell.tsx components/chat-panel.tsx \"components/shared/*.tsx\" \"scripts/*chat*.cjs\" scripts/acceptance/electron-smoke-main.cjs",
     "format:check": "prettier --check \"features/**/*.{ts,tsx,cjs,css}\" \"electron/ai/**/*.cjs\" electron/main.cjs electron/preload.cjs types/ai.ts types/electron.d.ts app/app-shell.tsx components/chat-panel.tsx \"components/shared/*.tsx\" \"scripts/*chat*.cjs\" scripts/acceptance/electron-smoke-main.cjs",
@@ -41,7 +41,7 @@
     "test:message-retry:electron": "npm run build && node scripts/acceptance/electron-message-retry-smoke.cjs",
     "test:pdf-image:electron": "npm run build && node scripts/acceptance/electron-pdf-image-smoke.cjs",
     "test:markdown:electron": "npm run build && node scripts/acceptance/electron-markdown-editor-smoke.cjs",
-    "report:runtime-kernel": "node scripts/runtime-kernel-report.cjs",
+    "report:runtime-kernel": "node scripts/reports/runtime-kernel-report.cjs",
     "test:worldview:electron": "npm run build && node scripts/acceptance/electron-worldview-smoke.cjs --universe-chat-reset",
     "test:worldview:legacy-generation:electron": "npm run build && node scripts/acceptance/electron-worldview-smoke.cjs",
     "test:identity:electron": "npm run build && node scripts/acceptance/electron-backend-identity-smoke.cjs",
@@ -86,6 +86,7 @@
     "files": [
       "out/**/*",
       "electron/**/*",
+      "public/icons/**/*",
       "!electron/**/*.test.cjs",
       "!electron/**/*.d.cts",
       "!electron/ai/policies/orbistry-host-policy-v19.md",
@@ -94,9 +95,6 @@
       "!**/node_modules/react/**",
       "!**/node_modules/react-dom/**",
       "!**/node_modules/@next/**",
-      "build/icon.png",
-      "build/orbistry-window-icon.png",
-      "build/orb-terminal.ico",
       "package.json"
     ],
     "win": {
@@ -108,7 +106,7 @@
           ]
         }
       ],
-      "icon": "build/orb-terminal.ico"
+      "icon": "public/icons/orb-terminal.ico"
     },
     "nsis": {
       "oneClick": false,

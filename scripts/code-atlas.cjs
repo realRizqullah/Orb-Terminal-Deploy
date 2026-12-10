@@ -1,4 +1,4 @@
-const { main } = require("../engineering/code-atlas/src/cli/atlas-generate.cjs");
+const { main } = require("../tooling/code-atlas/src/cli/atlas-generate.cjs");
 
 if (require.main === module) {
   try {

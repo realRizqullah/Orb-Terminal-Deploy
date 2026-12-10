@@ -54,7 +54,7 @@ function validateEntityRecord(entity) {
     };
   } catch (error) {
     if (error instanceof z.ZodError)
-      throw new Error("Invalid WorldView chip metadata.");
+      throw new Error("Invalid WorldView entity metadata.");
     throw error;
   }
 }
@@ -194,7 +194,6 @@ async function loadWorldView(rootPath, { metadataOnly = false } = {}) {
         rootPath,
         indexDirectory: directory,
         entities: [],
-        chips: [],
         issues: [],
       };
     throw error;
@@ -236,7 +235,6 @@ async function loadWorldView(rootPath, { metadataOnly = false } = {}) {
     rootPath,
     indexDirectory: directory,
     entities,
-    chips: entities,
     issues,
   };
 }
@@ -431,14 +429,11 @@ module.exports = {
   patchEntityMetadata,
   withWorldViewMutation: mutate,
   entityReadWorldViewRecord,
-  readWorldViewChip: entityReadWorldViewRecord,
   loadWorldView,
   entitySaveWorldViewRecord,
-  saveWorldViewChip: entitySaveWorldViewRecord,
   assignWorldViewFiles,
   unassignWorldViewFile,
   entityDeleteWorldViewRecord,
-  deleteWorldViewChip: entityDeleteWorldViewRecord,
   parseEntityIndex,
   serializeEntityIndex,
 };

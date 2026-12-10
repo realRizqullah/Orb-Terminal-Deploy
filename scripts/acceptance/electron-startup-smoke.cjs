@@ -59,7 +59,7 @@ async function main() {
         await app.evaluate(
           ({ nativeImage }, iconPath) =>
             nativeImage.createFromPath(iconPath).isEmpty(),
-          path.resolve("build/orbistry-window-icon.png"),
+          path.resolve("public/icons/orbistry-window-icon.png"),
         ),
         false,
       );
@@ -69,7 +69,7 @@ async function main() {
         await app.evaluate(
           ({ nativeImage }, iconPath) =>
             nativeImage.createFromPath(iconPath).isEmpty(),
-          path.resolve("build/icon.png"),
+          path.resolve("public/icons/app-icon.png"),
         ),
         false,
       );

@@ -3,7 +3,10 @@ const path = require("node:path");
 const { createCanvas, loadImage } = require("@napi-rs/canvas");
 async function main() {
   const root = path.resolve(__dirname, "../..");
-  const source = await loadImage(path.join(root, "public/orbistry-icon"));
+  const iconDirectory = path.join(root, "public", "icons");
+  const source = await loadImage(
+    path.join(iconDirectory, "orbistry-icon-source.png"),
+  );
   const png = (size, white = false) => {
     const c = createCanvas(size, size),
       ctx = c.getContext("2d");
@@ -18,12 +21,11 @@ async function main() {
     }
     return c.toBuffer("image/png");
   };
-  fs.mkdirSync(path.join(root, "build"), { recursive: true });
+  fs.mkdirSync(iconDirectory, { recursive: true });
   const large = png(512);
-  for (const file of ["public/icon.png", "app/icon.png", "build/icon.png"])
-    fs.writeFileSync(path.join(root, file), large);
+  fs.writeFileSync(path.join(iconDirectory, "app-icon.png"), large);
   fs.writeFileSync(
-    path.join(root, "build/orbistry-window-icon.png"),
+    path.join(iconDirectory, "orbistry-window-icon.png"),
     png(512, true),
   );
   const sizes = [16, 24, 32, 48, 64, 128, 256],
@@ -43,11 +45,9 @@ async function main() {
     offset += images[index].length;
   });
   const ico = Buffer.concat([header, ...images]);
-  for (const name of ["icon.ico", "orb-terminal.ico"]) {
-    fs.writeFileSync(path.join(root, "build", name), ico);
-  }
+  fs.writeFileSync(path.join(iconDirectory, "orb-terminal.ico"), ico);
   console.log(
-    "Prepared desktop, Windows and web icons from public/orbistry-icon.",
+    "Prepared app and desktop icons in public/icons from the source image.",
   );
 }
 main().catch((error) => {

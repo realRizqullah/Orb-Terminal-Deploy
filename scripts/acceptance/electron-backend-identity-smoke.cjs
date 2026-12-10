@@ -73,7 +73,7 @@ async function main() {
           repository + "/electron/domains/entity/worldview-store.cjs",
         ).assignWorldViewFiles(root, id, ["identity-profile.md"]);
         await require(
-          repository + "/electron/domains/knowledge/knowledge-store.cjs",
+          repository + "/electron/domains/entity/knowledge/knowledge-store.cjs",
         ).saveKnowledgeIndex(
           root,
           id,
@@ -83,7 +83,7 @@ async function main() {
         );
         await require(
           repository + "/electron/domains/entity/worldview-store.cjs",
-        ).saveWorldViewChip(root, {
+        ).entitySaveWorldViewRecord(root, {
           id: "identity-peer",
           name: "Identity Peer",
           icon: "",

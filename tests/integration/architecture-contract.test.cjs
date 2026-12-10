@@ -141,7 +141,7 @@ test("WorldView, sources, connectors and Identity compile with AI runtime import
     );
     try {
       const world = require("./electron/domains/entity/worldview-store.cjs"),
-        knowledge = require("./electron/domains/knowledge/knowledge-store.cjs"),
+        knowledge = require("./electron/domains/entity/knowledge/knowledge-store.cjs"),
         connectors = require("./electron/domains/entity/connector-store.cjs");
       require("./electron/domains/universe/vault-settings.cjs");
       await world.entitySaveWorldViewRecord(root, {
@@ -181,7 +181,7 @@ test("WorldView, sources, connectors and Identity compile with AI runtime import
       await runtime.generate(scope);
       const {
         parseKnowledgeIndex,
-      } = require("./electron/domains/indexing/knowledge-index.cjs");
+      } = require("./electron/domains/entity/knowledge/indexer/knowledge-index.cjs");
       assert.ok(
         parseKnowledgeIndex(
           '# Unsupported\nsource: unsupportedOperation("TSM")',
@@ -256,9 +256,9 @@ test("neutral helper ports preserve legacy error, parser, queue and estimator id
     require("../../electron/shared/token-budget.cjs").estimateTokens,
   );
   assert.equal(
-    require("../../electron/domains/knowledge/knowledge-store.cjs")
+    require("../../electron/domains/entity/knowledge/knowledge-store.cjs")
       .resolveKnowledgeSource,
-    require("../../electron/domains/knowledge/knowledge-source-access.cjs")
+    require("../../electron/domains/entity/knowledge/knowledge-source-access.cjs")
       .resolveKnowledgeSource,
   );
 });

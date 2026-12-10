@@ -33,17 +33,7 @@ function validateLegacySourceBinding(binding) {
   )
     throw new Error("Invalid historical source binding.");
   validateContextIdentity(binding.contextIdentity);
-  if (binding.boxId !== undefined) {
-    if (
-      typeof binding.boxId !== "string" ||
-      !/^[a-zA-Z0-9_-]{1,128}$/.test(binding.boxId) ||
-      typeof binding.boxName !== "string" ||
-      !binding.boxName ||
-      !Number.isInteger(binding.boxRevision) ||
-      binding.boxRevision < 1
-    )
-      throw new Error("Invalid historical Context Box binding.");
-  } else if (typeof binding.relativePath !== "string" || !binding.relativePath)
+  if (typeof binding.relativePath !== "string" || !binding.relativePath)
     throw new Error("Invalid historical file binding.");
 }
 
@@ -53,10 +43,19 @@ function validateConversation(value) {
     return require("../legacy/experiment-records.cjs").validateLegacyExperimentConversation(
       value,
     );
-  if (value?.agentKnowledge) validateLegacySourceBinding(value.agentKnowledge);
+  if ([2, 3].includes(value?.schemaVersion))
+    throw new ModelRuntimeError(
+      "MODEL_STORAGE_INVALID",
+      "Context Box conversation history is no longer supported.",
+    );
+  if (value?.agentKnowledge !== undefined)
+    throw new ModelRuntimeError(
+      "MODEL_STORAGE_INVALID",
+      "Legacy Agent Knowledge Box bindings are no longer supported.",
+    );
   if (
     !value ||
-    ![1, 2, 3, 4, 7].includes(value.schemaVersion) ||
+    ![1, 4, 7].includes(value.schemaVersion) ||
     !ID.test(value.id) ||
     typeof value.title !== "string" ||
     !Number.isFinite(Date.parse(value.createdAt)) ||
@@ -81,16 +80,6 @@ function validateConversation(value) {
     (typeof value.agentId !== "string" || !ID.test(value.agentId))
   )
     throw new Error("Invalid agent binding.");
-  if (
-    [2, 3].includes(value.schemaVersion) &&
-    (typeof value.contextBoxId !== "string" ||
-      !ID.test(value.contextBoxId) ||
-      typeof value.creationId !== "string" ||
-      !ID.test(value.creationId) ||
-      !Number.isInteger(value.contextBoxRevision) ||
-      value.contextBoxRevision < 1)
-  )
-    throw new Error("Invalid Context Box binding.");
   if (value.schemaVersion === 4) {
     validateLegacySourceBinding(value.contextFile);
     if (value.contextFile.boxId !== undefined)
@@ -108,8 +97,7 @@ function validateConversation(value) {
     (value.standalone !== true ||
       !ID.test(value.creationId) ||
       value.contextBoxId !== undefined ||
-      value.contextFile !== undefined ||
-      value.agentKnowledge !== undefined)
+      value.contextFile !== undefined)
   )
     throw new Error("Invalid standalone conversation.");
   const source = value.contextIdentity.sources[0];
@@ -252,23 +240,8 @@ function applyRun(conversation, attempt, record) {
       ...(record.diagnostics?.standalone === true ? { standalone: true } : {}),
       model: record.model,
       provider: record.provider,
-      ...(record.diagnostics?.agentKnowledge
-        ? {
-            knowledgeBox: {
-              id:
-                record.diagnostics.agentKnowledge.boxId ??
-                record.diagnostics.agentKnowledge.contextIdentity.id,
-              name:
-                record.diagnostics.agentKnowledge.boxName ??
-                record.diagnostics.agentKnowledge.relativePath,
-            },
-          }
-        : {}),
       ...(conversation.schemaVersion >= 3
         ? { contextIdentity: record.contextIdentity }
-        : {}),
-      ...(record.diagnostics?.contextBox
-        ? { contextBox: record.diagnostics.contextBox }
         : {}),
       ...(record.diagnostics?.contextFile
         ? {

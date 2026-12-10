@@ -14,7 +14,9 @@ const entities = require("../../entity/worldview-store.cjs");
 const legacy = require("../../entity/connector-store.cjs");
 const connectionStore = require("../../connection/repositories/connection-store.cjs");
 const { registerWorldViewIpc } = require("../../../core/ipc/worldview-ipc.cjs");
-const { saveKnowledgeIndex } = require("../../knowledge/knowledge-store.cjs");
+const {
+  saveKnowledgeIndex,
+} = require("../../entity/knowledge/knowledge-store.cjs");
 
 /** Supplies a canonical semantic connection record with no source or provider dependency. */
 function edge(id = "ab", source = "a", target = "b") {
@@ -428,7 +430,6 @@ test("existing IPC routes the WorldView service and preserves DTO/channel/root c
   assert.equal(loaded.value.entities.length, 3);
   assert.deepEqual(loaded.value.connectors, [edge()]);
   assert.deepEqual(Object.keys(loaded.value).sort(), [
-    "chips",
     "connectors",
     "entities",
     "indexDirectory",
@@ -436,13 +437,25 @@ test("existing IPC routes the WorldView service and preserves DTO/channel/root c
     "rootPath",
   ]);
   assert.equal(loaded.value instanceof WorldView, false);
+  const saved = await handlers.get("worldview:save")(null, {
+    ...context,
+    entity: {
+      id: "valid",
+      name: "Valid",
+      icon: "",
+      color: "#262b30",
+      tags: [],
+      position: { x: 0, y: 0 },
+    },
+  });
+  assert.equal(saved.ok, true);
   const invalid = await handlers.get("worldview:save")(null, {
     ...context,
     chip: { id: "a", position: { x: "invalid", y: 0 } },
   });
   assert.deepEqual(invalid, {
     ok: false,
-    error: "Invalid WorldView chip metadata.",
+    error: "Invalid WorldView entity metadata.",
   });
   const forged = await handlers.get("worldview:connector-delete")(null, {
     vaultPath: root + "-other",

@@ -3,12 +3,12 @@ const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
 const {
-  saveWorldViewChip,
+  entitySaveWorldViewRecord,
   assignWorldViewFiles,
 } = require("../../electron/domains/entity/worldview-store.cjs");
 const {
   saveKnowledgeIndex,
-} = require("../../electron/domains/knowledge/knowledge-store.cjs");
+} = require("../../electron/domains/entity/knowledge/knowledge-store.cjs");
 const {
   createIdentityRuntime,
 } = require("../../electron/engines/backend-identity/identity-runtime.cjs");
@@ -23,7 +23,7 @@ async function main() {
       path.join(root, "profile.md"),
       "# Profile\nLocally indexed source text.\n",
     );
-    await saveWorldViewChip(root, {
+    await entitySaveWorldViewRecord(root, {
       id: "company",
       name: "Company",
       icon: "",

@@ -6,7 +6,7 @@ const path = require("node:path");
 async function verifyDailyPrices() {
   const repository = path.resolve(__dirname, "../..");
   const files = [
-    "features/knowledge/knowledge-workspace.tsx",
+    "features/worldview/entity/knowledge/indexer/default/knowledge-workspace.tsx",
     "features/worldview/world-search.tsx",
     "electron/preload.cjs",
     "electron/main.cjs",

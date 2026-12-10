@@ -1,5 +1,5 @@
 import { PdfViewer } from "./pdf-viewer";
-import { decodeCsvPreview } from "../knowledge/csv-preview";
+import { decodeCsvPreview } from "../worldview/entity/knowledge/csv-preview/csv-preview";
 import type { VaultFile, VaultPdfFile } from "../../types/electron";
 
 export function DocumentWorkspace({

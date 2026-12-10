@@ -67,11 +67,11 @@ async function verifyManualIndex({ page, app, vault, createChip, readChips }) {
     async ({ vaultPath, id }) => {
       const bridge = window.orbistryDesktop.worldview;
       const state = await bridge.request("load", { vaultPath });
-      const chip = state.chips.find((item) => item.id === id);
+      const entity = state.entities.find((item) => item.id === id);
       await bridge.request("save", {
         vaultPath,
-        chip: {
-          ...chip,
+        entity: {
+          ...entity,
           knowledgeMenus: [
             { id: "overview", title: "Overview" },
             { id: "legacy-saved", title: "Saved Section" },

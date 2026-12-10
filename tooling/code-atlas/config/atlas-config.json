@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "outputDirectory": "tooling/code-atlas/output/current",
+  "snapshotDirectory": "tooling/code-atlas/output/snapshots",
+  "snapshotRetentionDays": 90,
+  "largeFileThresholdLines": 600,
+  "highDependencyThreshold": 25
+}

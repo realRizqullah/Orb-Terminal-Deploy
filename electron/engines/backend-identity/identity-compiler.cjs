@@ -8,7 +8,7 @@ const {
 } = require("../../domains/entity/worldview-store.cjs");
 const {
   readKnowledgeIndex,
-} = require("../../domains/knowledge/knowledge-store.cjs");
+} = require("../../domains/entity/knowledge/knowledge-store.cjs");
 const { loadConnectors } = require("../../domains/entity/connector-store.cjs");
 const { statVaultSource } = require("../../domains/universe/vault-service.cjs");
 const { chunkMarkdown } = require("./markdown-chunker.cjs");

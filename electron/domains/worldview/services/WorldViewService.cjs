@@ -6,7 +6,9 @@ const {
   WorldViewRepository,
 } = require("../repositories/WorldViewRepository.cjs");
 
-const { deleteKnowledgeIndex } = require("../../knowledge/knowledge-store.cjs");
+const {
+  deleteKnowledgeIndex,
+} = require("../../entity/knowledge/knowledge-store.cjs");
 const {
   removeEntityWorkflow,
 } = require("../../../application/workflows/entity-lifecycle/remove-entity.cjs");
@@ -51,7 +53,7 @@ class WorldViewService {
       // Preserve the established save IPC's safe validation message. Other
       // invariant/programming errors remain visible rather than being suppressed.
       if (error.name === "ZodError")
-        throw new Error("Invalid WorldView chip metadata.");
+        throw new Error("Invalid WorldView entity metadata.");
       throw error;
     }
     await this.permit(context, "save", [entity.id]);

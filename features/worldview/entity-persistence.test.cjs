@@ -1,18 +1,18 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
-  loadWorldViewSession,
-  getWorldViewPersistence,
-  getSessionEntities,
-  addSessionEntity,
-  addSessionConnector,
-  moveSessionEntity,
-  updateSessionEntity,
-  removeSessionEntity,
-  getSessionConnectors,
-  flushWorldViewWrites,
-  retryWorldViewWrites,
-} = require("./entity-session.ts");
+  sessionLoadWorldView,
+  sessionGetWorldViewPersistence,
+  sessionGetEntities,
+  sessionAddEntity,
+  sessionAddConnector,
+  sessionMoveEntity,
+  sessionUpdateEntity,
+  sessionRemoveEntity,
+  sessionGetConnectors,
+  sessionFlushWorldViewWrites,
+  sessionRetryWorldViewWrites,
+} = require("./backend/worldview-session.ts");
 
 /** Exercises durable snapshots, a recoverable disk error, and root isolation through a narrow mocked bridge. */
 test("WorldView restores snapshots, retries failed writes, and isolates Universe roots", async () => {
@@ -41,7 +41,6 @@ test("WorldView restores snapshots, retries failed writes, and isolates Universe
               entities: [...records.values()].map((entity) =>
                 structuredClone(entity),
               ),
-              chips: [...records.values()].map((chip) => structuredClone(chip)),
               connectors: structuredClone(savedConnectors),
               issues: [],
             };
@@ -51,7 +50,7 @@ test("WorldView restores snapshots, retries failed writes, and isolates Universe
             return input.connector;
           }
           if (operation === "save") {
-            const draft = input.entity ?? input.chip;
+            const draft = input.entity;
             const saved = {
               ...structuredClone(draft),
               sources: records.get(draft.id)?.sources ?? [],
@@ -83,9 +82,9 @@ test("WorldView restores snapshots, retries failed writes, and isolates Universe
     },
   };
   try {
-    await loadWorldViewSession("Universe-A");
-    assert.equal(getWorldViewPersistence().ready, true);
-    const chip = {
+    await sessionLoadWorldView("Universe-A");
+    assert.equal(sessionGetWorldViewPersistence().ready, true);
+    const entity = {
       id: "persisted",
       name: "Saved",
       icon: "",
@@ -93,33 +92,33 @@ test("WorldView restores snapshots, retries failed writes, and isolates Universe
       tags: [],
       position: { x: 0, y: 0 },
     };
-    addSessionEntity(chip);
-    moveSessionEntity(chip.id, { x: 5, y: -2 });
-    await flushWorldViewWrites();
-    assert.equal(getWorldViewPersistence().pending, 0);
-    assert.deepEqual(roots.get("Universe-A").get(chip.id).position, {
+    sessionAddEntity(entity);
+    sessionMoveEntity(entity.id, { x: 5, y: -2 });
+    await sessionFlushWorldViewWrites();
+    assert.equal(sessionGetWorldViewPersistence().pending, 0);
+    assert.deepEqual(roots.get("Universe-A").get(entity.id).position, {
       x: 5,
       y: -2,
     });
-    await loadWorldViewSession("Universe-A");
-    assert.deepEqual(getSessionEntities()[0].position, { x: 5, y: -2 });
+    await sessionLoadWorldView("Universe-A");
+    assert.deepEqual(sessionGetEntities()[0].position, { x: 5, y: -2 });
     fail = true;
-    updateSessionEntity(chip.id, { ...chip, name: "Retry me" });
-    await assert.rejects(flushWorldViewWrites(), /read-only/);
-    assert.match(getWorldViewPersistence().error, /read-only/);
-    assert.equal(getSessionEntities()[0].name, "Retry me");
+    sessionUpdateEntity(entity.id, { ...entity, name: "Retry me" });
+    await assert.rejects(sessionFlushWorldViewWrites(), /read-only/);
+    assert.match(sessionGetWorldViewPersistence().error, /read-only/);
+    assert.equal(sessionGetEntities()[0].name, "Retry me");
     fail = false;
-    await retryWorldViewWrites();
-    assert.equal(getWorldViewPersistence().error, "");
-    assert.equal(roots.get("Universe-A").get(chip.id).name, "Retry me");
-    await loadWorldViewSession("Universe-B");
-    assert.deepEqual(getSessionEntities(), []);
-    await loadWorldViewSession("Universe-A");
-    assert.equal(getSessionEntities()[0].name, "Retry me");
+    await sessionRetryWorldViewWrites();
+    assert.equal(sessionGetWorldViewPersistence().error, "");
+    assert.equal(roots.get("Universe-A").get(entity.id).name, "Retry me");
+    await sessionLoadWorldView("Universe-B");
+    assert.deepEqual(sessionGetEntities(), []);
+    await sessionLoadWorldView("Universe-A");
+    assert.equal(sessionGetEntities()[0].name, "Retry me");
 
-    addSessionConnector({
+    sessionAddConnector({
       id: "related",
-      sourceEntityId: chip.id,
+      sourceEntityId: entity.id,
       sourcePortId: "output",
       targetEntityId: "other",
       targetPortId: "input",
@@ -127,7 +126,7 @@ test("WorldView restores snapshots, retries failed writes, and isolates Universe
       definition: "",
       direction: "directed",
     });
-    addSessionConnector({
+    sessionAddConnector({
       id: "unrelated",
       sourceEntityId: "other",
       sourcePortId: "output",
@@ -137,15 +136,15 @@ test("WorldView restores snapshots, retries failed writes, and isolates Universe
       definition: "",
       direction: "directed",
     });
-    await flushWorldViewWrites();
+    await sessionFlushWorldViewWrites();
     failDelete = true;
     await assert.rejects(
-      removeSessionEntity(chip.id),
+      sessionRemoveEntity(entity.id),
       /Entity deletion failed/,
     );
-    assert.equal(getSessionEntities()[0].id, chip.id);
+    assert.equal(sessionGetEntities()[0].id, entity.id);
     assert.deepEqual(
-      getSessionConnectors().map((connector) => connector.id),
+      sessionGetConnectors().map((connector) => connector.id),
       ["related", "unrelated"],
     );
     failDelete = false;
@@ -155,25 +154,25 @@ test("WorldView restores snapshots, retries failed writes, and isolates Universe
     });
     deleteStarted = markDeleteStarted;
     holdDelete = true;
-    const deletion = removeSessionEntity(chip.id);
+    const deletion = sessionRemoveEntity(entity.id);
     await requestStarted;
     assert.equal(
-      getSessionEntities()[0].id,
-      chip.id,
-      "the local chip remains until the backend confirms deletion",
+      sessionGetEntities()[0].id,
+      entity.id,
+      "the local Entity remains until the backend confirms deletion",
     );
     holdDelete = false;
     releaseDelete();
     assert.equal(await deletion, true);
-    assert.deepEqual(getSessionEntities(), []);
+    assert.deepEqual(sessionGetEntities(), []);
     assert.deepEqual(
-      getSessionConnectors().map((connector) => connector.id),
+      sessionGetConnectors().map((connector) => connector.id),
       ["unrelated"],
     );
-    await loadWorldViewSession("Universe-A");
-    assert.deepEqual(getSessionEntities(), []);
+    await sessionLoadWorldView("Universe-A");
+    assert.deepEqual(sessionGetEntities(), []);
     assert.deepEqual(
-      getSessionConnectors().map((connector) => connector.id),
+      sessionGetConnectors().map((connector) => connector.id),
       ["unrelated"],
     );
   } finally {

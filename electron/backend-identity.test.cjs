@@ -12,7 +12,7 @@ const {
 const {
   saveKnowledgeIndex,
   readKnowledgeIndex,
-} = require("./domains/knowledge/knowledge-store.cjs");
+} = require("./domains/entity/knowledge/knowledge-store.cjs");
 const {
   chunkMarkdown,
 } = require("./engines/backend-identity/markdown-chunker.cjs");
@@ -22,7 +22,9 @@ const {
 const { digest, LIMITS } = require("./engines/backend-identity/schema.cjs");
 const compiler = require("./engines/backend-identity/identity-compiler.cjs");
 const storage = require("./engines/backend-identity/snapshot-store.cjs");
-const { inspect } = require("./domains/knowledge/backend-identity-service.cjs");
+const {
+  inspect,
+} = require("./domains/entity/knowledge/backend-identity-service.cjs");
 const {
   createConnector,
   updateConnector,
@@ -437,7 +439,7 @@ test("existing source notes remain attributed, independently versioned untrusted
   fixture(async ({ root, runtime, scope }) => {
     const {
       saveKnowledgeNote,
-    } = require("./domains/knowledge/knowledge-store.cjs");
+    } = require("./domains/entity/knowledge/knowledge-store.cjs");
     const index = await readKnowledgeIndex(root, "company");
     const note =
       "Human observation retained with the original source reference.";

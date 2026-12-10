@@ -14,7 +14,7 @@ import { AddAgentDialog } from "./add-agent-dialog";
 import { useChatRuntime } from "../chat/use-chat-runtime";
 import { createPortal } from "react-dom";
 import { ChatMarkdown } from "../chat/chat-markdown";
-import { requireWorldViewBridge } from "../worldview/entity-session";
+import { worldViewRequireBridge } from "../worldview/backend/worldview-session";
 import type { WorldViewState } from "../../types/worldview";
 import type {
   AgentAssignment,
@@ -186,7 +186,7 @@ export function AgentWorkspace(props: Props) {
       return;
     }
     setRankedEntities(
-      (world?.chips ?? [])
+      (world?.entities ?? [])
         .filter(
           (entity) =>
             entity.name.toLocaleLowerCase().includes(normalized) ||
@@ -209,7 +209,7 @@ export function AgentWorkspace(props: Props) {
     if (vaultPath && api)
       void Promise.all([
         api.listEntityAgents({ vaultPath }),
-        requireWorldViewBridge().request<WorldViewState>("load", { vaultPath }),
+        worldViewRequireBridge().request<WorldViewState>("load", { vaultPath }),
       ])
         .then(([records, state]) => {
           if (alive) {
@@ -468,7 +468,7 @@ export function AgentWorkspace(props: Props) {
               const agent =
                   agentChat.agents.find((a) => a.id === assignment.agentId) ??
                   null,
-                entity = (world?.entities ?? world?.chips)?.find(
+                entity = world?.entities.find(
                   (e) => e.id === assignment.entityId,
                 );
               return (
@@ -692,7 +692,7 @@ export function AgentWorkspace(props: Props) {
       <main className={`gateway-main ${hasMessages ? "has-messages" : ""}`}>
         {!selected && (
           <header className="gateway-identity">
-            <img src="./orbistry-logo.png" alt="Orbistry" />
+            <img src="./images/orbistry-logo.png" alt="Orbistry" />
             <div>
               <strong>
                 {legacyMode

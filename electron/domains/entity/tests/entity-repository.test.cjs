@@ -97,7 +97,7 @@ test("Entity-only edits preserve WorldView placement, edges and legacy companion
   const state = await world.load(context);
   assert.deepEqual(state.connectors, [edge]);
   await world.entitySaveWorldView(context, {
-    ...state.chips.find((item) => item.id === "a"),
+    ...state.entities.find((item) => item.id === "a"),
     position: { x: 100, y: -10 },
   });
   assert.deepEqual(await entity.load(context, "a"), logical);

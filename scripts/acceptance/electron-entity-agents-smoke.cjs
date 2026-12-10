@@ -37,7 +37,7 @@ async function main() {
     await app.evaluate(async (_, { root, entityId, repository }) => {
       const require = process.getBuiltinModule("node:module").createRequire(repository + "/package.json");
       await require(repository + "/electron/domains/entity/worldview-store.cjs").assignWorldViewFiles(root, entityId, ["profile.md"]);
-      await require(repository + "/electron/domains/knowledge/knowledge-store.cjs").saveKnowledgeIndex(root, entityId, "# About\nsource: profile.md", null, true);
+      await require(repository + "/electron/domains/entity/knowledge/knowledge-store.cjs").saveKnowledgeIndex(root, entityId, "# About\nsource: profile.md", null, true);
     }, { root: vault, entityId: tsmc.id, repository });
     const openAssignments = async (name) => {
       const button = page.getByRole("button", { name: `Assign agents to ${name}`, exact: true });

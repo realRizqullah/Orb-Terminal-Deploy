@@ -1,0 +1,1667 @@
+{
+  "scope": "literal-runtime-production-imports",
+  "modules": [
+    {
+      "id": "entity-domain",
+      "name": "Entity domain",
+      "purpose": "Owns stable Entity keys, metadata, logical ports and recorded Vault references. Adapts shared Markdown persistence.",
+      "owns": "electron/domains/entity/ (except the connector compatibility entry)"
+    },
+    {
+      "id": "worldview-domain",
+      "name": "WorldView domain aggregate",
+      "purpose": "Owns membership, placement and connection invariants; coordinates authorized compatible persistence with Entity storage.",
+      "owns": "electron/domains/worldview/"
+    },
+    {
+      "id": "connection",
+      "name": "Connection relationships",
+      "purpose": "Owns relationship identity, endpoint semantics, metadata persistence and direct relationship queries.",
+      "owns": "electron/domains/connection/"
+    },
+    {
+      "id": "application",
+      "name": "Application workflows",
+      "purpose": "Coordinates operations across domain ports without owning domain persistence or authorization policy.",
+      "owns": "electron/application/"
+    },
+    {
+      "id": "portal-entities",
+      "name": "Entity UI",
+      "purpose": "Edits Entity metadata, source assignments and navigation; excludes its Knowledge and Assigned Agent subfeatures.",
+      "owns": "features/worldview/entity/ excluding knowledge/ and agents/"
+    },
+    {
+      "id": "portal-shell",
+      "name": "Portal shell",
+      "purpose": "Composes the static React application, navigation, dialogs and workspace surfaces.",
+      "owns": "app/, components/ and features/dialogs/"
+    },
+    {
+      "id": "portal-worldview",
+      "name": "WorldView (Portal)",
+      "purpose": "Presents Entities, relationships and WorldView navigation.",
+      "owns": "features/worldview/ excluding features/worldview/entity/"
+    },
+    {
+      "id": "portal-agents",
+      "name": "Agent workspace and construction (Portal)",
+      "purpose": "Presents assigned-agent conversations, assignment controls and retained agent construction.",
+      "owns": "features/agents/ and features/worldview/entity/agents/"
+    },
+    {
+      "id": "portal-knowledge",
+      "name": "Entity Knowledge Cards and readers",
+      "purpose": "Presents Entity indexes, source readers and Knowledge Card data views.",
+      "owns": "features/worldview/entity/knowledge/"
+    },
+    {
+      "id": "portal-chat",
+      "name": "Conversation presentation",
+      "purpose": "Owns conversation rendering, bridge connection, state hooks and history controls.",
+      "owns": "features/chat/ and components/chat-panel.tsx"
+    },
+    {
+      "id": "portal-settings",
+      "name": "Model settings",
+      "purpose": "Presents shared provider settings and model selection.",
+      "owns": "features/model-settings/"
+    },
+    {
+      "id": "portal-documents",
+      "name": "Document workspace",
+      "purpose": "Presents Vault documents, PDF navigation and the knowledge sidebar.",
+      "owns": "features/workspace/"
+    },
+    {
+      "id": "desktop",
+      "name": "Electron composition and IPC security",
+      "purpose": "Composes backend services, creates isolated windows and exposes the narrow desktop bridge.",
+      "owns": "Electron entry, preload, security, launch and window modules"
+    },
+    {
+      "id": "worldview",
+      "name": "WorldView desktop IPC",
+      "purpose": "Routes validated desktop WorldView operations to their owners.",
+      "owns": "electron/core/ipc/worldview-ipc.cjs and its tests"
+    },
+    {
+      "id": "vault",
+      "name": "Vault and OCR",
+      "purpose": "Owns controlled file access, Vault settings and OCR adapters.",
+      "owns": "Vault/OCR services under electron/"
+    },
+    {
+      "id": "knowledge",
+      "name": "Knowledge indexing and source access",
+      "purpose": "Parses applied index declarations and resolves authorized source references and editor state.",
+      "owns": "electron/domains/entity/knowledge/"
+    },
+    {
+      "id": "connectors",
+      "name": "Connectors",
+      "purpose": "Persists explicit relationship metadata; relationships do not grant endpoint permissions.",
+      "owns": "electron/domains/entity/connector-store.cjs"
+    },
+    {
+      "id": "identity",
+      "name": "Backend Identity",
+      "purpose": "Compiles versioned Entity identity and knowledge snapshots with scoped retrieval.",
+      "owns": "electron/engines/backend-identity/ and electron/domains/entity/knowledge/backend-identity-service.cjs"
+    },
+    {
+      "id": "agents",
+      "name": "Assigned Agents and jurisdiction",
+      "purpose": "Owns Entity assignment, construction, scoped consultation, proposals and authorized execution integration.",
+      "owns": "Assignment/jurisdiction/construction modules under electron/ai/"
+    },
+    {
+      "id": "providers",
+      "name": "Model-provider adapters",
+      "purpose": "Isolates optional inference transports from deterministic application services.",
+      "owns": "electron/ai/providers/"
+    },
+    {
+      "id": "ai-runtime",
+      "name": "Retained AI runtime",
+      "purpose": "Owns optional model configuration, context, conversation stores and legacy/experimental runtime modules. Presence does not imply active composition.",
+      "owns": "Remaining electron/ai/ modules"
+    },
+    {
+      "id": "shared",
+      "name": "Shared deterministic infrastructure",
+      "purpose": "Owns neutral persistence, validation, errors and context arithmetic with compatibility exports retained elsewhere.",
+      "owns": "electron/shared/, electron/infrastructure/ and compatibility exports under electron/core/persistence/"
+    },
+    {
+      "id": "contracts",
+      "name": "Cross-boundary TypeScript contracts",
+      "purpose": "Declares renderer/backend DTOs and public types; declarations do not implement authorization.",
+      "owns": "types/"
+    },
+    {
+      "id": "tooling",
+      "name": "Development and acceptance tooling",
+      "purpose": "Owns CLI commands, package/build tooling, architecture checks, Atlas generation and acceptance harnesses.",
+      "owns": "scripts/"
+    },
+    {
+      "id": "examples",
+      "name": "Code examples",
+      "purpose": "Provides small examples for repository features.",
+      "owns": "examples/"
+    },
+    {
+      "id": "configuration",
+      "name": "Repository configuration",
+      "purpose": "Declares application build, styling and compiler integration settings.",
+      "owns": "Root configuration sources"
+    }
+  ],
+  "edges": [
+    {
+      "from": "agents",
+      "to": "ai-runtime",
+      "sites": 21,
+      "evidence": [
+        {
+          "file": "electron/ai/agents/agent-construction.cjs",
+          "line": 1,
+          "target": "electron/ai/schemas.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/agents/agent-construction.cjs",
+          "line": 3,
+          "target": "electron/ai/skills.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/agents/agent-construction.cjs",
+          "line": 4,
+          "target": "electron/ai/model-errors.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/agents/agent-policy.cjs",
+          "line": 1,
+          "target": "electron/ai/model-errors.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/agents/agent-policy.cjs",
+          "line": 7,
+          "target": "electron/ai/runtime-context.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/agents/agent-policy.cjs",
+          "line": 8,
+          "target": "electron/ai/runtime-context.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/agents/agent-store.cjs",
+          "line": 10,
+          "target": "electron/ai/json-store.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/agents/agent-store.cjs",
+          "line": 11,
+          "target": "electron/ai/schemas.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/agents/agent-store.cjs",
+          "line": 12,
+          "target": "electron/ai/model-errors.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/agents/agent-store.cjs",
+          "line": 13,
+          "target": "electron/ai/inference/prompt-builder.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/agents/agent-store.cjs",
+          "line": 269,
+          "target": "electron/ai/skills.cjs",
+          "deferred": true
+        },
+        {
+          "file": "electron/ai/agents/agent-store.cjs",
+          "line": 272,
+          "target": "electron/ai/skills.cjs",
+          "deferred": true
+        },
+        {
+          "file": "electron/ai/agents/assigned-chat.cjs",
+          "line": 4,
+          "target": "electron/ai/model-errors.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/agents/assigned-chat.cjs",
+          "line": 5,
+          "target": "electron/ai/history-budget.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/agents/assigned-chat.cjs",
+          "line": 6,
+          "target": "electron/ai/inference/response-validation.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/agents/assigned-chat.cjs",
+          "line": 56,
+          "target": "electron/ai/inference/prompt-builder.cjs",
+          "deferred": true
+        },
+        {
+          "file": "electron/ai/agents/entity-agent-protocol.cjs",
+          "line": 2,
+          "target": "electron/ai/history-budget.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/agents/entity-agent-protocol.cjs",
+          "line": 3,
+          "target": "electron/ai/model-errors.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/agents/entity-agents.cjs",
+          "line": 34,
+          "target": "electron/ai/json-store.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/agents/entity-agents.cjs",
+          "line": 46,
+          "target": "electron/ai/model-errors.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/agents/entity-jurisdiction.cjs",
+          "line": 4,
+          "target": "electron/ai/model-errors.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "agents",
+      "to": "connectors",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/ai/agents/entity-jurisdiction.cjs",
+          "line": 3,
+          "target": "electron/domains/entity/connector-store.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "agents",
+      "to": "entity-domain",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/ai/agents/entity-agents.cjs",
+          "line": 41,
+          "target": "electron/domains/entity/worldview-store.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "agents",
+      "to": "identity",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/ai/agents/entity-agents.cjs",
+          "line": 44,
+          "target": "electron/engines/backend-identity/identity-runtime.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "agents",
+      "to": "shared",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/ai/agents/entity-agents.cjs",
+          "line": 38,
+          "target": "electron/core/persistence/vault-paths.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "ai-runtime",
+      "to": "agents",
+      "sites": 4,
+      "evidence": [
+        {
+          "file": "electron/ai/chat/chat-service.cjs",
+          "line": 134,
+          "target": "electron/ai/agents/agent-policy.cjs",
+          "deferred": true
+        },
+        {
+          "file": "electron/ai/inference/prompt-builder.cjs",
+          "line": 5,
+          "target": "electron/ai/agents/agent-policy.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/ipc.cjs",
+          "line": 38,
+          "target": "electron/ai/agents/entity-agents.cjs",
+          "deferred": true
+        },
+        {
+          "file": "electron/ai/ipc.cjs",
+          "line": 225,
+          "target": "electron/ai/agents/assigned-chat.cjs",
+          "deferred": true
+        }
+      ]
+    },
+    {
+      "from": "ai-runtime",
+      "to": "providers",
+      "sites": 3,
+      "evidence": [
+        {
+          "file": "electron/ai/model-access.cjs",
+          "line": 3,
+          "target": "electron/ai/providers/gemini-provider.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/model-access.cjs",
+          "line": 4,
+          "target": "electron/ai/providers/nvidia-provider.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/model-access.cjs",
+          "line": 5,
+          "target": "electron/ai/providers/openrouter-provider.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "ai-runtime",
+      "to": "shared",
+      "sites": 9,
+      "evidence": [
+        {
+          "file": "electron/ai/backend-reset.cjs",
+          "line": 8,
+          "target": "electron/core/persistence/vault-paths.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/chat/conversation-store.cjs",
+          "line": 11,
+          "target": "electron/core/persistence/vault-paths.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/context-limits.cjs",
+          "line": 2,
+          "target": "electron/shared/context-limits.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/history-budget.cjs",
+          "line": 4,
+          "target": "electron/shared/token-budget.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/json-store.cjs",
+          "line": 2,
+          "target": "electron/core/persistence/json-store.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/model-errors.cjs",
+          "line": 2,
+          "target": "electron/shared/runtime-errors.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/research-knowledge.cjs",
+          "line": 10,
+          "target": "electron/core/persistence/vault-paths.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/run-store.cjs",
+          "line": 8,
+          "target": "electron/core/persistence/vault-paths.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/schemas.cjs",
+          "line": 7,
+          "target": "electron/shared/validation.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "ai-runtime",
+      "to": "vault",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/ai/research-knowledge.cjs",
+          "line": 15,
+          "target": "electron/domains/universe/vault-service.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "connection",
+      "to": "entity-domain",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/domains/connection/repositories/connection-store.cjs",
+          "line": 13,
+          "target": "electron/domains/entity/worldview-store.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "connection",
+      "to": "shared",
+      "sites": 4,
+      "evidence": [
+        {
+          "file": "electron/domains/connection/model/Connection.cjs",
+          "line": 5,
+          "target": "electron/shared/domain-invariants.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/connection/queries/connection-queries.cjs",
+          "line": 2,
+          "target": "electron/shared/domain-invariants.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/connection/repositories/connection-store.cjs",
+          "line": 6,
+          "target": "electron/infrastructure/persistence/json-store.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/connection/repositories/connection-store.cjs",
+          "line": 9,
+          "target": "electron/infrastructure/filesystem/vault-paths.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "connectors",
+      "to": "connection",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/domains/entity/connector-store.cjs",
+          "line": 2,
+          "target": "electron/domains/connection/repositories/connection-store.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "desktop",
+      "to": "agents",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/main.cjs",
+          "line": 35,
+          "target": "electron/ai/agents/agent-store.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "desktop",
+      "to": "ai-runtime",
+      "sites": 7,
+      "evidence": [
+        {
+          "file": "electron/main.cjs",
+          "line": 31,
+          "target": "electron/ai/chat/chat-service.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/main.cjs",
+          "line": 32,
+          "target": "electron/ai/model-registry.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/main.cjs",
+          "line": 33,
+          "target": "electron/ai/provider-registry.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/main.cjs",
+          "line": 34,
+          "target": "electron/ai/credential-store.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/main.cjs",
+          "line": 37,
+          "target": "electron/ai/ipc.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/main.cjs",
+          "line": 38,
+          "target": "electron/ai/model-errors.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/main.cjs",
+          "line": 235,
+          "target": "electron/ai/research-knowledge.cjs",
+          "deferred": true
+        }
+      ]
+    },
+    {
+      "from": "desktop",
+      "to": "providers",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/main.cjs",
+          "line": 36,
+          "target": "electron/ai/providers/nvidia-provider.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "desktop",
+      "to": "shared",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/core/security/desktop-security.cjs",
+          "line": 1,
+          "target": "electron/shared/runtime-errors.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "desktop",
+      "to": "vault",
+      "sites": 2,
+      "evidence": [
+        {
+          "file": "electron/main.cjs",
+          "line": 17,
+          "target": "electron/domains/universe/vault-settings.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/main.cjs",
+          "line": 29,
+          "target": "electron/domains/universe/vault-service.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "desktop",
+      "to": "worldview",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/main.cjs",
+          "line": 30,
+          "target": "electron/core/ipc/worldview-ipc.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "entity-domain",
+      "to": "shared",
+      "sites": 2,
+      "evidence": [
+        {
+          "file": "electron/domains/entity/worldview-store.cjs",
+          "line": 9,
+          "target": "electron/core/persistence/json-store.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/entity/worldview-store.cjs",
+          "line": 10,
+          "target": "electron/core/persistence/vault-paths.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "entity-domain",
+      "to": "vault",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/domains/entity/worldview-store.cjs",
+          "line": 11,
+          "target": "electron/domains/universe/vault-service.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "identity",
+      "to": "connectors",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/engines/backend-identity/identity-compiler.cjs",
+          "line": 12,
+          "target": "electron/domains/entity/connector-store.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "identity",
+      "to": "entity-domain",
+      "sites": 2,
+      "evidence": [
+        {
+          "file": "electron/domains/entity/knowledge/backend-identity-service.cjs",
+          "line": 7,
+          "target": "electron/domains/entity/worldview-store.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/engines/backend-identity/identity-compiler.cjs",
+          "line": 8,
+          "target": "electron/domains/entity/worldview-store.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "identity",
+      "to": "knowledge",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/engines/backend-identity/identity-compiler.cjs",
+          "line": 11,
+          "target": "electron/domains/entity/knowledge/knowledge-store.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "identity",
+      "to": "shared",
+      "sites": 3,
+      "evidence": [
+        {
+          "file": "electron/engines/backend-identity/identity-compiler.cjs",
+          "line": 5,
+          "target": "electron/core/persistence/json-store.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/engines/backend-identity/markdown-chunker.cjs",
+          "line": 1,
+          "target": "electron/shared/token-budget.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/engines/backend-identity/snapshot-store.cjs",
+          "line": 7,
+          "target": "electron/core/persistence/json-store.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "identity",
+      "to": "vault",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/engines/backend-identity/identity-compiler.cjs",
+          "line": 13,
+          "target": "electron/domains/universe/vault-service.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "knowledge",
+      "to": "entity-domain",
+      "sites": 2,
+      "evidence": [
+        {
+          "file": "electron/domains/entity/knowledge/knowledge-source-access.cjs",
+          "line": 7,
+          "target": "electron/domains/entity/worldview-store.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/entity/knowledge/knowledge-store.cjs",
+          "line": 7,
+          "target": "electron/domains/entity/worldview-store.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "knowledge",
+      "to": "shared",
+      "sites": 3,
+      "evidence": [
+        {
+          "file": "electron/domains/entity/knowledge/knowledge-source-access.cjs",
+          "line": 5,
+          "target": "electron/core/persistence/json-store.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/entity/knowledge/knowledge-source-access.cjs",
+          "line": 6,
+          "target": "electron/core/persistence/vault-paths.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/entity/knowledge/knowledge-store.cjs",
+          "line": 3,
+          "target": "electron/core/persistence/json-store.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "knowledge",
+      "to": "vault",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/domains/entity/knowledge/knowledge-store.cjs",
+          "line": 8,
+          "target": "electron/domains/universe/vault-service.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-agents",
+      "to": "portal-chat",
+      "sites": 5,
+      "evidence": [
+        {
+          "file": "features/agents/agent-construction.tsx",
+          "line": 14,
+          "target": "features/chat/chat-presentation.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/agents/agent-contacts.tsx",
+          "line": 6,
+          "target": "features/chat/chat-presentation.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/agents/agent-workspace.tsx",
+          "line": 14,
+          "target": "features/chat/use-chat-runtime.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/agents/agent-workspace.tsx",
+          "line": 16,
+          "target": "features/chat/chat-markdown.tsx",
+          "deferred": false
+        },
+        {
+          "file": "features/agents/legacy-agent-workspace.tsx",
+          "line": 5,
+          "target": "features/chat/chat-panel.tsx",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-agents",
+      "to": "portal-shell",
+      "sites": 3,
+      "evidence": [
+        {
+          "file": "features/agents/agent-contacts.tsx",
+          "line": 7,
+          "target": "features/dialogs/use-confirmation.tsx",
+          "deferred": false
+        },
+        {
+          "file": "features/agents/agent-settings.tsx",
+          "line": 4,
+          "target": "features/dialogs/use-confirmation.tsx",
+          "deferred": false
+        },
+        {
+          "file": "features/agents/agent-workspace.tsx",
+          "line": 12,
+          "target": "features/dialogs/use-confirmation.tsx",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-agents",
+      "to": "portal-worldview",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "features/agents/agent-workspace.tsx",
+          "line": 17,
+          "target": "features/worldview/backend/worldview-session.ts",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-chat",
+      "to": "portal-agents",
+      "sites": 2,
+      "evidence": [
+        {
+          "file": "features/chat/chat-panel.tsx",
+          "line": 14,
+          "target": "features/agents/agent-avatar.tsx",
+          "deferred": false
+        },
+        {
+          "file": "features/chat/chat-panel.tsx",
+          "line": 17,
+          "target": "features/agents/knowledge-proposal.tsx",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-chat",
+      "to": "portal-shell",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "features/chat/conversation-history.tsx",
+          "line": 4,
+          "target": "features/dialogs/use-confirmation.tsx",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-documents",
+      "to": "portal-knowledge",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "features/workspace/document-workspace.tsx",
+          "line": 2,
+          "target": "features/worldview/entity/knowledge/csv-preview/csv-preview.ts",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-entities",
+      "to": "portal-chat",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "features/worldview/entity/interface/identity-window.tsx",
+          "line": 17,
+          "target": "features/chat/panel-geometry.ts",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-entities",
+      "to": "portal-worldview",
+      "sites": 7,
+      "evidence": [
+        {
+          "file": "features/worldview/entity/dialogue/assign-files-dialog.tsx",
+          "line": 11,
+          "target": "features/worldview/backend/worldview-session.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/entity/interface/building-renderer.ts",
+          "line": 7,
+          "target": "features/worldview/shared/coordinates.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/entity/interface/entity-labels.ts",
+          "line": 3,
+          "target": "features/worldview/connector/connectors.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/entity/interface/entity-labels.ts",
+          "line": 5,
+          "target": "features/worldview/shared/coordinates.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/entity/interface/entity-renderer.ts",
+          "line": 14,
+          "target": "features/worldview/shared/coordinates.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/entity/interface/entity-renderer.ts",
+          "line": 24,
+          "target": "features/worldview/connector/connectors.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/entity/interface/identity-window.tsx",
+          "line": 22,
+          "target": "features/worldview/backend/worldview-session.ts",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-knowledge",
+      "to": "portal-chat",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "features/worldview/entity/knowledge/indexer/default/indexed-document-view.tsx",
+          "line": 4,
+          "target": "features/chat/chat-markdown.tsx",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-knowledge",
+      "to": "portal-documents",
+      "sites": 2,
+      "evidence": [
+        {
+          "file": "features/worldview/entity/knowledge/indexer/default/source-preview.tsx",
+          "line": 4,
+          "target": "features/workspace/document-workspace.tsx",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/entity/knowledge/indexer/default/source-preview.tsx",
+          "line": 8,
+          "target": "features/workspace/pdf-viewer.tsx",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-knowledge",
+      "to": "portal-entities",
+      "sites": 2,
+      "evidence": [
+        {
+          "file": "features/worldview/entity/knowledge/indexer/default/knowledge-workspace.tsx",
+          "line": 10,
+          "target": "features/worldview/entity/entities.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/entity/knowledge/indexer/default/knowledge-workspace.tsx",
+          "line": 14,
+          "target": "features/worldview/entity/entity-colors.ts",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-knowledge",
+      "to": "portal-shell",
+      "sites": 3,
+      "evidence": [
+        {
+          "file": "features/worldview/entity/knowledge/indexer/default/knowledge-card.tsx",
+          "line": 13,
+          "target": "features/dialogs/use-confirmation.tsx",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/entity/knowledge/indexer/default/knowledge-workspace.tsx",
+          "line": 21,
+          "target": "features/dialogs/use-confirmation.tsx",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/entity/knowledge/sources/file-inspector.tsx",
+          "line": 9,
+          "target": "features/dialogs/use-confirmation.tsx",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-knowledge",
+      "to": "portal-worldview",
+      "sites": 5,
+      "evidence": [
+        {
+          "file": "features/worldview/entity/knowledge/carousel/carousel-source.tsx",
+          "line": 4,
+          "target": "features/worldview/backend/worldview-session.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/entity/knowledge/carousel/image-carousel.tsx",
+          "line": 16,
+          "target": "features/worldview/backend/worldview-session.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/entity/knowledge/indexer/default/knowledge-workspace.tsx",
+          "line": 15,
+          "target": "features/worldview/backend/worldview-session.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/entity/knowledge/indexer/default/source-preview.tsx",
+          "line": 13,
+          "target": "features/worldview/backend/worldview-session.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/entity/knowledge/sources/file-inspector.tsx",
+          "line": 4,
+          "target": "features/worldview/backend/worldview-session.ts",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-settings",
+      "to": "shared",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "features/model-settings/model-settings.tsx",
+          "line": 5,
+          "target": "electron/shared/context-limits.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-shell",
+      "to": "portal-agents",
+      "sites": 2,
+      "evidence": [
+        {
+          "file": "app/app-shell.tsx",
+          "line": 24,
+          "target": "features/agents/agent-workspace.tsx",
+          "deferred": false
+        },
+        {
+          "file": "app/app-shell.tsx",
+          "line": 25,
+          "target": "features/agents/agent-settings.tsx",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-shell",
+      "to": "portal-chat",
+      "sites": 3,
+      "evidence": [
+        {
+          "file": "app/app-shell.tsx",
+          "line": 5,
+          "target": "features/chat/use-chat-popout.ts",
+          "deferred": false
+        },
+        {
+          "file": "app/app-shell.tsx",
+          "line": 8,
+          "target": "components/chat-panel.tsx",
+          "deferred": false
+        },
+        {
+          "file": "app/app-shell.tsx",
+          "line": 22,
+          "target": "features/chat/use-chat-runtime.ts",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-shell",
+      "to": "portal-documents",
+      "sites": 2,
+      "evidence": [
+        {
+          "file": "app/app-shell.tsx",
+          "line": 7,
+          "target": "features/workspace/document-workspace.tsx",
+          "deferred": false
+        },
+        {
+          "file": "app/app-shell.tsx",
+          "line": 10,
+          "target": "features/workspace/knowledge-sidebar.tsx",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-shell",
+      "to": "portal-settings",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "app/app-shell.tsx",
+          "line": 23,
+          "target": "features/model-settings/model-settings.tsx",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-shell",
+      "to": "portal-worldview",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "app/app-shell.tsx",
+          "line": 9,
+          "target": "features/worldview/worldview.tsx",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-worldview",
+      "to": "portal-agents",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "features/worldview/worldview.tsx",
+          "line": 37,
+          "target": "features/worldview/entity/agents/entity-agents-dialog.tsx",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-worldview",
+      "to": "portal-entities",
+      "sites": 11,
+      "evidence": [
+        {
+          "file": "features/worldview/worldview.tsx",
+          "line": 28,
+          "target": "features/worldview/entity/interface/entity-labels.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/worldview.tsx",
+          "line": 29,
+          "target": "features/worldview/entity/entity-colors.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/worldview.tsx",
+          "line": 30,
+          "target": "features/worldview/entity/dialogue/entity-dialog.tsx",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/worldview.tsx",
+          "line": 31,
+          "target": "features/worldview/entity/entity-images.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/worldview.tsx",
+          "line": 32,
+          "target": "features/worldview/entity/dialogue/assign-files-dialog.tsx",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/worldview.tsx",
+          "line": 34,
+          "target": "features/worldview/entity/interface/entity-actions.tsx",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/worldview.tsx",
+          "line": 36,
+          "target": "features/worldview/entity/interface/identity-window.tsx",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/worldview.tsx",
+          "line": 44,
+          "target": "features/worldview/entity/interface/entity-sidebar.tsx",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/worldview.tsx",
+          "line": 54,
+          "target": "features/worldview/entity/buildings.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/worldview.tsx",
+          "line": 57,
+          "target": "features/worldview/entity/entities.ts",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/worldview.tsx",
+          "line": 81,
+          "target": "features/worldview/entity/interface/entity-renderer.ts",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-worldview",
+      "to": "portal-knowledge",
+      "sites": 2,
+      "evidence": [
+        {
+          "file": "features/worldview/worldview.tsx",
+          "line": 33,
+          "target": "features/worldview/entity/knowledge/sources/file-inspector.tsx",
+          "deferred": false
+        },
+        {
+          "file": "features/worldview/worldview.tsx",
+          "line": 35,
+          "target": "features/worldview/entity/knowledge/indexer/default/knowledge-card.tsx",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "portal-worldview",
+      "to": "portal-shell",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "features/worldview/worldview.tsx",
+          "line": 56,
+          "target": "features/dialogs/use-confirmation.tsx",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "providers",
+      "to": "agents",
+      "sites": 2,
+      "evidence": [
+        {
+          "file": "electron/ai/providers/gemini-provider.cjs",
+          "line": 285,
+          "target": "electron/ai/agents/entity-agent-protocol.cjs",
+          "deferred": true
+        },
+        {
+          "file": "electron/ai/providers/openai-chat-provider.cjs",
+          "line": 354,
+          "target": "electron/ai/agents/entity-agent-protocol.cjs",
+          "deferred": true
+        }
+      ]
+    },
+    {
+      "from": "providers",
+      "to": "ai-runtime",
+      "sites": 14,
+      "evidence": [
+        {
+          "file": "electron/ai/providers/gemini-provider.cjs",
+          "line": 5,
+          "target": "electron/ai/model-errors.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/providers/gemini-provider.cjs",
+          "line": 12,
+          "target": "electron/ai/schemas.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/providers/gemini-provider.cjs",
+          "line": 279,
+          "target": "electron/ai/dataset-planner.cjs",
+          "deferred": true
+        },
+        {
+          "file": "electron/ai/providers/gemini-provider.cjs",
+          "line": 280,
+          "target": "electron/ai/statistics.cjs",
+          "deferred": true
+        },
+        {
+          "file": "electron/ai/providers/ollama-provider.cjs",
+          "line": 2,
+          "target": "electron/ai/model-errors.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/providers/ollama-provider.cjs",
+          "line": 186,
+          "target": "electron/ai/read-limited-json.cjs",
+          "deferred": true
+        },
+        {
+          "file": "electron/ai/providers/ollama-stream.cjs",
+          "line": 1,
+          "target": "electron/ai/model-errors.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/providers/openai-chat-provider.cjs",
+          "line": 5,
+          "target": "electron/ai/model-errors.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/providers/openai-chat-provider.cjs",
+          "line": 6,
+          "target": "electron/ai/schemas.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/providers/openai-chat-provider.cjs",
+          "line": 277,
+          "target": "electron/ai/model-registry.cjs",
+          "deferred": true
+        },
+        {
+          "file": "electron/ai/providers/openai-chat-provider.cjs",
+          "line": 298,
+          "target": "electron/ai/inference/response-validation.cjs",
+          "deferred": true
+        },
+        {
+          "file": "electron/ai/providers/openrouter-provider.cjs",
+          "line": 2,
+          "target": "electron/ai/schemas.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/providers/openrouter-provider.cjs",
+          "line": 3,
+          "target": "electron/ai/model-errors.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/ai/providers/remote-json.cjs",
+          "line": 1,
+          "target": "electron/ai/model-errors.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "vault",
+      "to": "shared",
+      "sites": 4,
+      "evidence": [
+        {
+          "file": "electron/domains/universe/vault-service.cjs",
+          "line": 20,
+          "target": "electron/core/persistence/vault-paths.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/universe/vault-settings.cjs",
+          "line": 10,
+          "target": "electron/core/persistence/json-store.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/universe/vault-settings.cjs",
+          "line": 14,
+          "target": "electron/core/persistence/vault-paths.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/universe/vault-settings.cjs",
+          "line": 16,
+          "target": "electron/shared/validation.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "worldview-domain",
+      "to": "application",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/domains/worldview/services/WorldViewService.cjs",
+          "line": 14,
+          "target": "electron/application/workflows/entity-lifecycle/remove-entity.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "worldview-domain",
+      "to": "connection",
+      "sites": 10,
+      "evidence": [
+        {
+          "file": "electron/domains/worldview/contracts/worldview-schema.cjs",
+          "line": 2,
+          "target": "electron/domains/connection/contracts/connection-schema.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/worldview/index.cjs",
+          "line": 4,
+          "target": "electron/domains/connection/model/Connection.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/worldview/model/Connection.cjs",
+          "line": 60,
+          "target": "electron/domains/connection/model/Connection.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/worldview/model/WorldView.cjs",
+          "line": 4,
+          "target": "electron/domains/connection/model/Connection.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/worldview/model/WorldView.cjs",
+          "line": 7,
+          "target": "electron/domains/connection/queries/connection-queries.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/worldview/queries/connection-queries.cjs",
+          "line": 2,
+          "target": "electron/domains/connection/queries/connection-queries.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/worldview/repositories/WorldViewRepository.cjs",
+          "line": 2,
+          "target": "electron/domains/connection/repositories/connection-store.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/worldview/repositories/WorldViewRepository.cjs",
+          "line": 4,
+          "target": "electron/domains/connection/model/Connection.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/worldview/repositories/legacy-connection-store.cjs",
+          "line": 2,
+          "target": "electron/domains/connection/repositories/connection-store.cjs",
+          "deferred": false
+        },
+        {
+          "file": "electron/domains/worldview/services/WorldViewService.cjs",
+          "line": 3,
+          "target": "electron/domains/connection/model/Connection.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "worldview-domain",
+      "to": "entity-domain",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/domains/worldview/repositories/WorldViewRepository.cjs",
+          "line": 1,
+          "target": "electron/domains/entity/worldview-store.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "worldview-domain",
+      "to": "knowledge",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/domains/worldview/services/WorldViewService.cjs",
+          "line": 11,
+          "target": "electron/domains/entity/knowledge/knowledge-store.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "worldview-domain",
+      "to": "shared",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/domains/worldview/contracts/worldview-errors.cjs",
+          "line": 2,
+          "target": "electron/shared/domain-invariants.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "worldview",
+      "to": "entity-domain",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/core/ipc/worldview-ipc.cjs",
+          "line": 2,
+          "target": "electron/domains/entity/index.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "worldview",
+      "to": "identity",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/core/ipc/worldview-ipc.cjs",
+          "line": 18,
+          "target": "electron/domains/entity/knowledge/backend-identity-service.cjs",
+          "deferred": true
+        }
+      ]
+    },
+    {
+      "from": "worldview",
+      "to": "knowledge",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/core/ipc/worldview-ipc.cjs",
+          "line": 3,
+          "target": "electron/domains/entity/knowledge/knowledge-store.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "worldview",
+      "to": "vault",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/core/ipc/worldview-ipc.cjs",
+          "line": 8,
+          "target": "electron/domains/universe/vault-service.cjs",
+          "deferred": false
+        }
+      ]
+    },
+    {
+      "from": "worldview",
+      "to": "worldview-domain",
+      "sites": 1,
+      "evidence": [
+        {
+          "file": "electron/core/ipc/worldview-ipc.cjs",
+          "line": 4,
+          "target": "electron/domains/worldview/index.cjs",
+          "deferred": false
+        }
+      ]
+    }
+  ]
+}

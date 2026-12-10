@@ -4,7 +4,9 @@ const hooks = registerHooks({
   /** Resolves the production coordinate module for this Node-based desktop geometry check. */
   resolve(specifier, context, next) {
     return next(
-      specifier === "./coordinates" ? "./coordinates.ts" : specifier,
+      specifier === "../shared/coordinates"
+        ? "../shared/coordinates.ts"
+        : specifier,
       context,
     );
   },
@@ -13,7 +15,7 @@ const {
   connectorRoutes,
   hitTestConnectors,
   routePoint,
-} = require("../../features/worldview/connectors.ts");
+} = require("../../features/worldview/connector/connectors.ts");
 hooks.deregister();
 
 /** Waits for relationship/entity writes and surfaces save failures before reload or subsequent assertions. */
@@ -66,13 +68,13 @@ async function verifyUniversalConnectors({
     async ({ vaultPath, sourceId, targetId }) => {
       const bridge = window.orbistryDesktop.worldview;
       const world = await bridge.request("load", { vaultPath });
-      for (const chip of world.chips) {
-        if (![sourceId, targetId].includes(chip.id)) continue;
+      for (const entity of world.entities) {
+        if (![sourceId, targetId].includes(entity.id)) continue;
         await bridge.request("save", {
           vaultPath,
-          chip: {
-            ...chip,
-            position: { x: chip.id === sourceId ? -3 : 3, y: 0 },
+          entity: {
+            ...entity,
+            position: { x: entity.id === sourceId ? -3 : 3, y: 0 },
           },
         });
       }
