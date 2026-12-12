@@ -41,6 +41,7 @@ contextBridge.exposeInMainWorld("orbistryDesktop", {
           "connector-update",
           "connector-delete",
           "save",
+          "delete-preview",
           "delete",
           "list",
           "assign",

@@ -1,7 +1,11 @@
 import type { Point } from "../shared/coordinates";
 import type { WorldConnector } from "../connector/connectors";
 import type { EntityDraft, WorldViewEntity } from "../entity/entities";
-import type { WorldViewBridge, WorldViewState } from "../../../types/worldview";
+import type {
+  EntityDeletionPreview,
+  WorldViewBridge,
+  WorldViewState,
+} from "../../../types/worldview";
 
 // Render snapshots stay in memory; configured desktop sessions save each entity to its Markdown index.
 const EMPTY_ENTITIES: readonly WorldViewEntity[] = [];
@@ -365,12 +369,40 @@ export function sessionUpdateEntity(id: string, draft: EntityDraft): void {
   for (const entity of next) if (entity.id === id) persistEntity(entity);
 }
 
+/** Reads an authorized impact plan after all pending WorldView writes have settled. */
+export async function sessionPreviewEntityDeletion(
+  id: string,
+): Promise<EntityDeletionPreview | null> {
+  if (!entities.some((entity) => entity.id === id)) return null;
+  const root = persistence.rootPath;
+  const version = generation;
+  if (!root || !persistence.ready || persistence.loading)
+    throw new Error("WorldView is still loading.");
+  const bridge = worldViewRequireBridge();
+  await sessionFlushWorldViewWrites();
+  if (persistence.rootPath !== root || generation !== version)
+    throw new Error(
+      "Universe changed. Reopen WorldView before previewing deletion.",
+    );
+  return bridge.request<EntityDeletionPreview>("delete-preview", {
+    vaultPath: root,
+    id,
+  });
+}
+
 /**
  * Deletes the Entity through the backend before removing its local snapshot.
  * Returns false for an already-removed ID; backend failures leave local state intact.
  */
-export async function sessionRemoveEntity(id: string): Promise<boolean> {
-  if (!entities.some((entity) => entity.id === id)) return false;
+export async function sessionRemoveEntity(
+  id: string,
+  typedName: string,
+  fingerprint: string,
+): Promise<boolean> {
+  const entity = entities.find((item) => item.id === id);
+  if (!entity) return false;
+  if (entity.name !== typedName)
+    throw new Error("Entity changed. Reopen its deletion preview.");
   const root = persistence.rootPath;
   const version = generation;
   if (!root || !persistence.ready || persistence.loading)
@@ -379,7 +411,12 @@ export async function sessionRemoveEntity(id: string): Promise<boolean> {
   await sessionFlushWorldViewWrites();
   if (persistence.rootPath !== root || generation !== version)
     throw new Error("Universe changed. Reopen WorldView before deleting.");
-  await bridge.request("delete", { vaultPath: root, id });
+  await bridge.request("delete", {
+    vaultPath: root,
+    id,
+    typedName,
+    fingerprint,
+  });
   if (persistence.rootPath !== root || generation !== version) return true;
   entities = entities.filter((entity) => entity.id !== id);
   connectors = connectors.filter(

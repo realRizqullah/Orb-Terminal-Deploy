@@ -249,7 +249,7 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 **Called by (statically resolved):**
 
-- [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>) — [app/app-shell.tsx:275](<../../../../app/app-shell.tsx#L275>)
+- [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>) — [app/app-shell.tsx:434](<../../../../app/app-shell.tsx#L434>)
 - [AgentWorkspace](<atlas-symbol-file-features--agents--agent-workspace.tsx.md#s-8f9158359b7a94cc>) — [features/agents/agent-workspace.tsx:59](<../../../../features/agents/agent-workspace.tsx#L59>)
 
 Unresolved / external call sites: 52.
@@ -4157,7 +4157,7 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 **Called by (statically resolved):**
 
-- [AppShell.&lt;anonymous@503:18&gt;.&lt;anonymous@516:30&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-bed567892ea2a0a7>) — [app/app-shell.tsx:516](<../../../../app/app-shell.tsx#L516>)
+- [AppShell.&lt;anonymous@724:18&gt;.&lt;anonymous@737:30&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-9c99122436187f0b>) — [app/app-shell.tsx:737](<../../../../app/app-shell.tsx#L737>)
 
 Unresolved / external call sites: 3.
 
@@ -4193,7 +4193,7 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 **Called by (statically resolved):**
 
-- [AppShell.&lt;anonymous@503:18&gt;.&lt;anonymous@510:36&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-2f449f8db86a1064>) — [app/app-shell.tsx:510](<../../../../app/app-shell.tsx#L510>)
+- [AppShell.&lt;anonymous@724:18&gt;.&lt;anonymous@731:36&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-4abb27071ec29acf>) — [app/app-shell.tsx:731](<../../../../app/app-shell.tsx#L731>)
 
 Unresolved / external call sites: 2.
 

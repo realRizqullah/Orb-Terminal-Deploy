@@ -1,7 +1,7 @@
 # Repository audit report
 
-- Generated: 2026-12-10T09:49:43.640Z
-- Repository commit: c7ca0f7e6586af1bcf0c559c8a6cc0a825941460
+- Generated: 2026-12-10T13:21:18.452Z
+- Repository commit: 848cdafb5ebe347f744d977cc73c32afeda98805
 - Static syntax diagnostics: 0
 - Inventoried source files: 308
 - Statically resolved call sites: 4493

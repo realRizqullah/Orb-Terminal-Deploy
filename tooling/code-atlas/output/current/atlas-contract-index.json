@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "declarations": [
-    {"symbolId":"app/app-shell.tsx:29:1:TypeAliasDeclaration","name":"View","file":"app/app-shell.tsx","line":29,"module":"portal-shell","exported":false,"evidence":"typescript-declaration","declaration":"type View = \"workspace\" | \"worldview\" | \"agent\";"},
+    {"symbolId":"app/app-shell.tsx:35:1:TypeAliasDeclaration","name":"View","file":"app/app-shell.tsx","line":35,"module":"portal-shell","exported":false,"evidence":"typescript-declaration","declaration":"type View = \"workspace\" | \"worldview\" | \"agent\";"},
     {"symbolId":"components/shared/startup-progress.tsx:3:1:TypeAliasDeclaration","name":"StartupProgressProps","file":"components/shared/startup-progress.tsx","line":3,"module":"portal-shell","exported":false,"evidence":"typescript-declaration","declaration":"type StartupProgressProps = {\n  progress: number;\n  label: string;\n  error: string | null;\n  onContinue: () => void;\n};"},
     {"symbolId":"electron/ai/agents/agent-construction.cjs:14:7:SchemaBinding","name":"identifier","file":"electron/ai/agents/agent-construction.cjs","line":14,"module":"agents","exported":false,"evidence":"zod-syntax-candidate","declaration":"identifier = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/)"},
     {"symbolId":"electron/ai/agents/agent-construction.cjs:15:7:SchemaBinding","name":"imageReference","file":"electron/ai/agents/agent-construction.cjs","line":15,"module":"agents","exported":false,"evidence":"zod-syntax-candidate","declaration":"imageReference = z\n  .object({\n    type: z.literal(\"local-asset\"),\n    assetId: z.string().regex(/^[a-f0-9]{64}$/),\n  })\n  .strict()\n  .nullable()"},

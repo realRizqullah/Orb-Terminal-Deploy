@@ -31,7 +31,7 @@ Literal runtime production-file imports only; lazy imports are included. Type, t
 Literal runtime production-file imports only; lazy imports are included. Type, test, tool and external dependencies remain available in the full index.
 
 - [Entity Knowledge Cards and readers](<atlas-module-portal-knowledge.md>): 2 import sites; example [features/worldview/entity/knowledge/indexer/default/source-preview.tsx:4](<../../../../features/worldview/entity/knowledge/indexer/default/source-preview.tsx#L4>).
-- [Portal shell](<atlas-module-portal-shell.md>): 2 import sites; example [app/app-shell.tsx:7](<../../../../app/app-shell.tsx#L7>).
+- [Portal shell](<atlas-module-portal-shell.md>): 2 import sites; example [app/app-shell.tsx:16](<../../../../app/app-shell.tsx#L16>).
 
 ## Contracts
 

@@ -13,7 +13,7 @@ TypeScript interfaces, aliases and enums are verified declarations. Zod bindings
 
 | Contract | Module | Evidence | Export |
 | --- | --- | --- | --- |
-| [View](<atlas-symbol-file-app--app-shell.tsx.md#s-5549af7135896bef>) | portal-shell | typescript-declaration | local |
+| [View](<atlas-symbol-file-app--app-shell.tsx.md#s-89f6fe1e2b7d3438>) | portal-shell | typescript-declaration | local |
 | [StartupProgressProps](<atlas-symbol-file-components--shared--startup-progress.tsx.md#s-f6e7aade6d40a10d>) | portal-shell | typescript-declaration | local |
 | [identifier](<atlas-symbol-file-electron--ai--agents--agent-construction.cjs.md#s-2a35b33a0b468a16>) | agents | zod-syntax-candidate | local |
 | [imageReference](<atlas-symbol-file-electron--ai--agents--agent-construction.cjs.md#s-da148b27eb7b9482>) | agents | zod-syntax-candidate | local |

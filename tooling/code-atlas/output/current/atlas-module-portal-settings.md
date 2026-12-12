@@ -27,7 +27,7 @@ Literal runtime production-file imports only; lazy imports are included. Type, t
 
 Literal runtime production-file imports only; lazy imports are included. Type, test, tool and external dependencies remain available in the full index.
 
-- [Portal shell](<atlas-module-portal-shell.md>): 1 import sites; example [app/app-shell.tsx:23](<../../../../app/app-shell.tsx#L23>).
+- [Portal shell](<atlas-module-portal-shell.md>): 1 import sites; example [app/app-shell.tsx:20](<../../../../app/app-shell.tsx#L20>).
 
 ## Contracts
 

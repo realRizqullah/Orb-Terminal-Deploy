@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import "./globals.css";
-import "./palette.css";
+import "./styles/globals.css";
+import "./styles/palette.css";
 import "../features/chat/chat.css";
 import "../features/model-settings/model-settings.css";
 import "../features/dialogs/confirmation.css";
-import "./victoria.css";
-import "./soft-surfaces.css";
-import "./startup.css";
+import "./styles/victoria.css";
+import "./styles/soft-surfaces.css";
+import "./styles/startup.css";
 import "../features/chat/chat-presentation.css";
-import "./worldview.css";
-import "./typography.css";
-import "./knowledge-content.css";
-import "./backend-identity.css";
+import "./styles/worldview.css";
+import "./styles/typography.css";
+import "./styles/knowledge-content.css";
+import "./styles/backend-identity.css";
 
 export const metadata: Metadata = {
   title: "ORB Terminal - 1.0.0 Alpha",

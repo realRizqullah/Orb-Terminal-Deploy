@@ -19,6 +19,21 @@ export type WorldViewState = Readonly<{
   connectors?: WorldConnector[];
   issues: { index: string; message: string }[];
 }>;
+export type EntityDeletionPreview = Readonly<{
+  entityId: string;
+  entityName: string;
+  connections: readonly Readonly<{ id: string; name: string }>[];
+  sources: readonly Readonly<{ sourceId: string; filename: string }>[];
+  knowledgeIndex: Readonly<{ exists: boolean; menuCount: number }>;
+  identity: Readonly<{
+    snapshotCount: number;
+    chunkCount: number;
+    lastAttemptExists: boolean;
+    hasIdentityRecords: boolean;
+  }>;
+  agentAssignmentCount: number;
+  fingerprint: string;
+}>;
 export type UniverseEntry = Readonly<{
   kind: "file" | "folder";
   name: string;
@@ -51,6 +66,7 @@ export type WorldViewOperation =
   | "knowledge-reveal"
   | "load"
   | "save"
+  | "delete-preview"
   | "delete"
   | "list"
   | "assign"
@@ -62,6 +78,8 @@ export type WorldViewRequest = {
   connector?: WorldConnector;
   previousConnector?: WorldConnector;
   id?: string;
+  typedName?: string;
+  fingerprint?: string;
   directory?: string;
   query?: string;
   version?: string;

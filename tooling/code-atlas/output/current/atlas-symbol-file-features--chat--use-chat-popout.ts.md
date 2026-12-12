@@ -70,7 +70,7 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 **Called by (statically resolved):**
 
-- [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>) — [app/app-shell.tsx:316](<../../../../app/app-shell.tsx#L316>)
+- [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>) — [app/app-shell.tsx:509](<../../../../app/app-shell.tsx#L509>)
 
 Unresolved / external call sites: 8.
 

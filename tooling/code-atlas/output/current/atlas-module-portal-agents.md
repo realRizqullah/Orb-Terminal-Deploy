@@ -40,7 +40,7 @@ Literal runtime production-file imports only; lazy imports are included. Type, t
 Literal runtime production-file imports only; lazy imports are included. Type, test, tool and external dependencies remain available in the full index.
 
 - [Conversation presentation](<atlas-module-portal-chat.md>): 2 import sites; example [features/chat/chat-panel.tsx:14](<../../../../features/chat/chat-panel.tsx#L14>).
-- [Portal shell](<atlas-module-portal-shell.md>): 2 import sites; example [app/app-shell.tsx:24](<../../../../app/app-shell.tsx#L24>).
+- [Portal shell](<atlas-module-portal-shell.md>): 2 import sites; example [app/app-shell.tsx:17](<../../../../app/app-shell.tsx#L17>).
 - [WorldView (Portal)](<atlas-module-portal-worldview.md>): 1 import sites; example [features/worldview/worldview.tsx:37](<../../../../features/worldview/worldview.tsx#L37>).
 
 ## Contracts

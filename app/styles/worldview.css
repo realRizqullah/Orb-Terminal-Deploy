@@ -508,6 +508,99 @@
   border-radius: 8px;
 }
 
+.worldview-delete-dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--orb-slate);
+  border-radius: 8px;
+  background: var(--orb-ink);
+  color: var(--orb-mist);
+  font: 13px/1.5 var(--ui-font);
+  box-shadow: 0 16px 48px #0009;
+}
+
+.worldview-delete-dialog::backdrop {
+  background: #000a;
+}
+
+.worldview-delete-dialog h2 {
+  margin: 0 0 8px;
+  color: var(--orb-frost);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.worldview-delete-dialog p,
+.worldview-delete-impact {
+  color: var(--orb-muted);
+  font-size: 12px;
+}
+
+.worldview-delete-impact {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0;
+  padding-left: 20px;
+}
+
+.worldview-delete-dialog details {
+  margin: 10px 0;
+  color: var(--orb-muted);
+}
+
+.worldview-delete-dialog form {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.worldview-delete-dialog input {
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid var(--orb-slate);
+  border-radius: 4px;
+  background: var(--orb-panel);
+  color: var(--orb-frost);
+  font: inherit;
+}
+
+.worldview-delete-dialog input:focus-visible,
+.worldview-delete-dialog button:focus-visible {
+  outline: 1px solid #ff9800;
+  outline-offset: 2px;
+}
+
+.worldview-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.worldview-delete-actions button {
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--orb-slate);
+  border-radius: 4px;
+  background: var(--orb-panel);
+  color: var(--orb-mist);
+  font: inherit;
+  cursor: pointer;
+}
+
+.worldview-delete-actions button.danger {
+  border-color: #9c4939;
+  color: #ffb1a0;
+}
+
+.worldview-delete-actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .worldview-entity-dialog {
   width: min(420px, calc(100vw - 40px));
   max-height: calc(100dvh - 48px);

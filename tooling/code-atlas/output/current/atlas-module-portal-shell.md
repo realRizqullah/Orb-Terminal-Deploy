@@ -14,7 +14,7 @@ Candidates from compiler export tables and methods on exported classes. Registra
 
 | Symbol | Source | Kind |
 | --- | --- | --- |
-| [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>) | [app/app-shell.tsx:49](<../../../../app/app-shell.tsx#L49>) | FunctionDeclaration |
+| [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>) | [app/app-shell.tsx:61](<../../../../app/app-shell.tsx#L61>) | FunctionDeclaration |
 | [metadata](<atlas-symbol-file-app--layout.tsx.md#s-96bccafeebefede2>) | [app/layout.tsx:16](<../../../../app/layout.tsx#L16>) | VariableDeclaration |
 | [RootLayout](<atlas-symbol-file-app--layout.tsx.md#s-4b3491d1b67049a6>) | [app/layout.tsx:25](<../../../../app/layout.tsx#L25>) | FunctionDeclaration |
 | [Home](<atlas-symbol-file-app--page.tsx.md#s-f5bb334ae131f622>) | [app/page.tsx:3](<../../../../app/page.tsx#L3>) | FunctionDeclaration |
@@ -27,11 +27,11 @@ Candidates from compiler export tables and methods on exported classes. Registra
 
 Literal runtime production-file imports only; lazy imports are included. Type, test, tool and external dependencies remain available in the full index.
 
-- [Agent workspace and construction (Portal)](<atlas-module-portal-agents.md>): 2 import sites; example [app/app-shell.tsx:24](<../../../../app/app-shell.tsx#L24>).
-- [Conversation presentation](<atlas-module-portal-chat.md>): 3 import sites; example [app/app-shell.tsx:5](<../../../../app/app-shell.tsx#L5>).
-- [Document workspace](<atlas-module-portal-documents.md>): 2 import sites; example [app/app-shell.tsx:7](<../../../../app/app-shell.tsx#L7>).
-- [Model settings](<atlas-module-portal-settings.md>): 1 import sites; example [app/app-shell.tsx:23](<../../../../app/app-shell.tsx#L23>).
-- [WorldView (Portal)](<atlas-module-portal-worldview.md>): 1 import sites; example [app/app-shell.tsx:9](<../../../../app/app-shell.tsx#L9>).
+- [Agent workspace and construction (Portal)](<atlas-module-portal-agents.md>): 2 import sites; example [app/app-shell.tsx:17](<../../../../app/app-shell.tsx#L17>).
+- [Conversation presentation](<atlas-module-portal-chat.md>): 3 import sites; example [app/app-shell.tsx:8](<../../../../app/app-shell.tsx#L8>).
+- [Document workspace](<atlas-module-portal-documents.md>): 2 import sites; example [app/app-shell.tsx:16](<../../../../app/app-shell.tsx#L16>).
+- [Model settings](<atlas-module-portal-settings.md>): 1 import sites; example [app/app-shell.tsx:20](<../../../../app/app-shell.tsx#L20>).
+- [WorldView (Portal)](<atlas-module-portal-worldview.md>): 1 import sites; example [app/app-shell.tsx:21](<../../../../app/app-shell.tsx#L21>).
 
 ## Depended on by
 
@@ -44,7 +44,7 @@ Literal runtime production-file imports only; lazy imports are included. Type, t
 
 ## Contracts
 
-- [View](<atlas-symbol-file-app--app-shell.tsx.md#s-5549af7135896bef>) — typescript-declaration; local schema/type.
+- [View](<atlas-symbol-file-app--app-shell.tsx.md#s-89f6fe1e2b7d3438>) — typescript-declaration; local schema/type.
 - [StartupProgressProps](<atlas-symbol-file-components--shared--startup-progress.tsx.md#s-f6e7aade6d40a10d>) — typescript-declaration; local schema/type.
 
 ## Source inventory

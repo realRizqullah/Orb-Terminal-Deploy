@@ -344,6 +344,7 @@ function registerAiIpc({
           requestLogger,
         ),
   );
+  return entityAgents;
 }
 
 module.exports = { API_VERSION, registerAiIpc };

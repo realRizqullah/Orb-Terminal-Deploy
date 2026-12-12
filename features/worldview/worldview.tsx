@@ -28,6 +28,7 @@ import { updateConnectorLabels } from "./connector/connector-labels";
 import { updateEntityLabels } from "./entity/interface/entity-labels";
 import { entityTextColor } from "./entity/entity-colors";
 import { EntityDialog } from "./entity/dialogue/entity-dialog";
+import { EntityDeleteDialog } from "./entity/dialogue/entity-delete-dialog";
 import { createEntityImageCache } from "./entity/entity-images";
 import { AssignFilesDialog } from "./entity/dialogue/assign-files-dialog";
 import { FileInspector } from "./entity/knowledge/sources/file-inspector";
@@ -39,6 +40,7 @@ import type {
   AgentAssignment,
   AssignmentContext,
 } from "../../types/entity-agents";
+import type { EntityDeletionPreview } from "../../types/worldview";
 import { ConnectorDialog } from "./connector/connector-dialog";
 import { WorldSearch } from "./world-search";
 import { EntitySidebar } from "./entity/interface/entity-sidebar";
@@ -66,6 +68,7 @@ import {
   serverGetEntities,
   sessionMoveEntity,
   sessionRemoveEntity,
+  sessionPreviewEntityDeletion,
   sessionUpdateEntity,
   sessionSubscribeEntities,
   sessionGetWorldViewPersistence,
@@ -91,11 +94,11 @@ type CameraControls = {
   create: (draft: EntityDraft) => void;
   select: (id: string | null) => void;
   nudge: (id: string, key: string) => void;
-  remove: (id: string) => Promise<void>;
   update: (id: string, draft: EntityDraft) => void;
   inspect: (id: string, sourceId: string | null) => void;
   selectConnector: (id: string | null) => void;
   locate: (id: string) => void;
+  remove: (id: string, typedName: string, fingerprint: string) => Promise<void>;
 };
 type Drag = { pointerId: number; start: Point; camera: WorldCamera } & (
   | { kind: "camera" }
@@ -125,6 +128,7 @@ type HoverInfo = Readonly<{
 export function WorldView({
   vaultPath,
   onAgentWorkbench,
+  onChatAgent,
   onCreateAgent,
 }: Readonly<{
   vaultPath: string | null;
@@ -132,6 +136,7 @@ export function WorldView({
     agentId: string,
     context: AssignmentContext,
   ) => Promise<void>;
+  onChatAgent: (assignmentId: string) => void;
   onCreateAgent: (name: string, creationId: string) => Promise<boolean>;
 }>) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -183,6 +188,10 @@ export function WorldView({
   const [selectedFile, setSelectedFile] = useState<BuildingTarget | null>(null);
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null);
   const [operationError, setOperationError] = useState("");
+  const [deletionPreview, setDeletionPreview] =
+    useState<EntityDeletionPreview | null>(null);
+  const [deletionName, setDeletionName] = useState("");
+  const [deletionInProgress, setDeletionInProgress] = useState(false);
   const [connectorId, setConnectorId] = useState<string | null>(null);
   const [editingConnector, setEditingConnector] =
     useState<WorldConnector | null>(null);
@@ -789,9 +798,13 @@ export function WorldView({
     }
 
     /** Waits for backend deletion before removing the entity and its incident connectors from the rendered session. */
-    async function removeEntity(id: string): Promise<void> {
+    async function removeEntity(
+      id: string,
+      typedName: string,
+      fingerprint: string,
+    ): Promise<void> {
       stopDrag();
-      if (!(await sessionRemoveEntity(id))) return;
+      if (!(await sessionRemoveEntity(id, typedName, fingerprint))) return;
       if (selectedEntityId === id) selectEntity(null);
       else if (
         selectedConnectorId &&
@@ -1062,31 +1075,78 @@ export function WorldView({
     else controlsRef.current.create(draft);
   }
 
-  /** Confirms the named stable-ID target before deletion; Cancel/Escape and unmount leave entities intact. */
+  /** Loads a backend impact preview before presenting the typed-name challenge. */
   async function deleteSelectedEntity(): Promise<void> {
     if (!selectedEntity || deletionPending.current) return;
     const target = selectedEntity;
     deletionPending.current = true;
     try {
-      const accepted = await confirm(
-        `Delete “${target.name}”? This removes the chip and its associations from WorldView and cannot be undone. Original Universe files stay untouched.`,
-        "Delete Chip",
-      );
-      if (accepted && controlsRef.current) {
-        setOperationError("");
-        await controlsRef.current.remove(target.id);
-        canvasRef.current?.focus({ preventScroll: true });
-      }
+      setOperationError("");
+      const preview = await sessionPreviewEntityDeletion(target.id);
+      if (!preview)
+        throw new Error("The selected Entity is no longer available.");
+      setDeletionName("");
+      setDeletionPreview(preview);
     } catch (error) {
       setOperationError(
         error instanceof Error
           ? error.message
-          : "Entity and related records could not be deleted.",
+          : "The Entity deletion preview could not be loaded.",
       );
-      const root = sessionGetWorldViewPersistence().rootPath;
-      if (root) await sessionLoadWorldView(root);
     } finally {
       deletionPending.current = false;
+    }
+  }
+  /** Executes the backend-confirmed plan; failures close the stale preview and leave recovery details visible. */
+  async function confirmEntityDeletion(): Promise<void> {
+    if (!deletionPreview || deletionPending.current) return;
+    const plan = deletionPreview;
+    deletionPending.current = true;
+    setDeletionInProgress(true);
+    try {
+      if (!controlsRef.current)
+        throw new Error("WorldView is not ready to delete this Entity.");
+      setOperationError("");
+      await controlsRef.current.remove(
+        plan.entityId,
+        deletionName,
+        plan.fingerprint,
+      );
+      setAgentAssignments((previous) =>
+        previous.filter((item) => item.entityId !== plan.entityId),
+      );
+      setDeletionPreview(null);
+      setDeletionName("");
+      canvasRef.current?.focus({ preventScroll: true });
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Entity and related records could not be deleted.";
+      setOperationError(message);
+      setDeletionPreview(null);
+      setDeletionName("");
+      const root = sessionGetWorldViewPersistence().rootPath;
+      if (root) {
+        await sessionLoadWorldView(root);
+        const refreshAssignments = window.orbistryDesktop?.ai?.listEntityAgents;
+        if (!refreshAssignments) {
+          setOperationError(
+            `${message} Agent assignment indicators could not be refreshed; restart the desktop app.`,
+          );
+        } else {
+          try {
+            setAgentAssignments(await refreshAssignments({ vaultPath: root }));
+          } catch (refreshError) {
+            setOperationError(
+              `${message} Agent assignment indicators could not be refreshed: ${refreshError instanceof Error ? refreshError.message : "unknown error"}`,
+            );
+          }
+        }
+      }
+    } finally {
+      deletionPending.current = false;
+      setDeletionInProgress(false);
     }
   }
   /** Selects an entity from its keyboard/screen-reader button using its stable ID. */
@@ -1126,6 +1186,7 @@ export function WorldView({
           onClose={() => setAgentEntity(null)}
           onChanged={setAgentAssignments}
           onWorkbench={onAgentWorkbench}
+          onChatAgent={onChatAgent}
           onCreateAgent={onCreateAgent}
         />
       )}
@@ -1513,6 +1574,19 @@ export function WorldView({
         )}
         {confirmation}
       </div>
+      {deletionPreview && (
+        <EntityDeleteDialog
+          preview={deletionPreview}
+          typedName={deletionName}
+          pending={deletionInProgress}
+          onNameChange={setDeletionName}
+          onCancel={() => {
+            setDeletionPreview(null);
+            setDeletionName("");
+          }}
+          onConfirm={() => void confirmEntityDeletion()}
+        />
+      )}
       {cardEntity && (
         <KnowledgeCard
           key={cardEntity.id}
@@ -1539,14 +1613,15 @@ export function WorldView({
           : persistence.pending
             ? "Saving WorldView…"
             : ""}
-        {(persistence.error || operationError) && (
+        {persistence.error && (
           <p role="alert">
-            Changes not saved: {persistence.error || operationError}{" "}
+            Changes not saved: {persistence.error}{" "}
             <button type="button" onClick={retryPersistence}>
               Retry
             </button>
           </p>
         )}
+        {operationError && <p role="alert">{operationError}</p>}
         {!!persistence.issues.length && (
           <details>
             <summary>

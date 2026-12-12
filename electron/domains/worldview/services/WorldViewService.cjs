@@ -1,3 +1,4 @@
+const { z } = require("zod");
 const { identifier } = require("../contracts/worldview-schema.cjs");
 const { requireInvariant } = require("../contracts/worldview-errors.cjs");
 const { Connection } = require("../../connection/model/Connection.cjs");
@@ -8,10 +9,22 @@ const {
 
 const {
   deleteKnowledgeIndex,
+  readKnowledgeIndex,
 } = require("../../entity/knowledge/knowledge-store.cjs");
+const {
+  createEntityDeletionPlan,
+  validateEntityDeletionConfirmation,
+} = require("../../entity/safety/deletion-plan.cjs");
 const {
   removeEntityWorkflow,
 } = require("../../../application/workflows/entity-lifecycle/remove-entity.cjs");
+const deletionRequestSchema = z
+  .object({
+    id: identifier,
+    typedName: z.string(),
+    fingerprint: z.string().regex(/^[a-f0-9]{64}$/),
+  })
+  .strict();
 
 /** Coordinates WorldView invariants with trusted host authorization and compatible persistence. Never invokes knowledge readers or inference. */
 class WorldViewService {
@@ -19,9 +32,13 @@ class WorldViewService {
   constructor({
     repository = new WorldViewRepository(),
     authorization = async () => false,
+    entityAgents,
+    identityStorage,
   } = {}) {
     this.repository = repository;
     this.authorization = authorization;
+    this.entityAgents = entityAgents;
+    this.identityStorage = identityStorage;
   }
   /** Requires literal-true admission for the operation and Entity scope; no renderer-supplied approval flags are interpreted here. */
   async permit(context, operation, entityIds = []) {
@@ -83,16 +100,109 @@ class WorldViewService {
     return this.repository.deleteEntity(context.root, entityId);
   }
 
-  /** Removes only this Entity's persisted connections and indexes; original Vault sources are never deleted. */
-  async entityDelete(context, entityId) {
-    return removeEntityWorkflow(entityId, {
-      validateEntity: (id) => this.entityValidateForDelete(context, id),
-      findConnections: (id) =>
-        this.entityConnectionFilterForDelete(context, id),
-      deleteConnection: (connection) =>
-        this.entityDeleteConnection(context, connection),
-      deleteKnowledge: (id) => this.entityDeleteKnowledge(context, id),
-      deleteEntityRecord: (id) => this.entityDeleteRecord(context, id),
+  /** Builds an authorized, read-only impact plan from current Entity-owned records. */
+  async entityDeletePreview(context, entityId) {
+    identifier.parse(entityId);
+    await this.permit(context, "remove", [entityId]);
+    requireInvariant(
+      typeof this.entityAgents?.listForEntity === "function",
+      "ENTITY_DELETE_CLEANUP_UNAVAILABLE",
+      "Agent assignment cleanup is unavailable.",
+    );
+    requireInvariant(
+      typeof this.identityStorage?.inspectEntity === "function",
+      "ENTITY_DELETE_CLEANUP_UNAVAILABLE",
+      "Backend Identity inspection is unavailable.",
+    );
+    const entity = await this.repository.entities.entityReadWorldViewRecord(
+      context.root,
+      entityId,
+    );
+    const [connections, knowledge, identity, assignments] = await Promise.all([
+      this.repository.findEntityConnections(context.root, entityId),
+      readKnowledgeIndex(context.root, entityId),
+      this.identityStorage.inspectEntity(context.root, entityId),
+      this.entityAgents.listForEntity(context.root, entityId),
+    ]);
+    await this.permit(context, "remove", [entityId]);
+    return createEntityDeletionPlan({
+      entity: { id: entity.id, name: entity.name },
+      connections: connections.map(
+        ({
+          id,
+          name,
+          sourceEntityId,
+          targetEntityId,
+          direction,
+          definition,
+        }) => ({
+          id,
+          name,
+          sourceEntityId,
+          targetEntityId,
+          direction,
+          definition,
+        }),
+      ),
+      sources: (entity.sources ?? []).map(
+        ({ sourceId, sourceRef, filename, extension, status }) => ({
+          sourceId,
+          sourceRef,
+          filename,
+          extension,
+          status,
+        }),
+      ),
+      knowledge: {
+        revision: knowledge.revision,
+        menuCount: knowledge.menus.length,
+      },
+      identity: {
+        version: identity.identityVersion,
+        snapshotCount: identity.snapshotCount,
+        chunkCount: identity.chunkCount,
+        hasIdentityRecords: identity.hasIdentityRecords,
+        lastAttempt: identity.lastAttempt,
+      },
+      assignments,
+    });
+  }
+
+  /** Rechecks authorization and the preview fingerprint before removing only Entity-scoped records. */
+  async entityDelete(context, raw) {
+    const request = deletionRequestSchema.parse(raw);
+    const { id: entityId } = request;
+    await this.permit(context, "remove", [entityId]);
+    requireInvariant(
+      typeof this.entityAgents?.withRemovalLock === "function",
+      "ENTITY_DELETE_CLEANUP_UNAVAILABLE",
+      "Agent assignment cleanup is unavailable.",
+    );
+    requireInvariant(
+      typeof this.identityStorage?.removeEntity === "function",
+      "ENTITY_DELETE_CLEANUP_UNAVAILABLE",
+      "Backend Identity cleanup is unavailable.",
+    );
+    return this.entityAgents.withRemovalLock(context.root, async (detach) => {
+      const currentPlan = await this.entityDeletePreview(context, entityId);
+      validateEntityDeletionConfirmation(currentPlan, {
+        entityId,
+        typedName: request.typedName,
+        fingerprint: request.fingerprint,
+      });
+      await this.permit(context, "remove", [entityId]);
+      return removeEntityWorkflow(entityId, {
+        validateEntity: (id) => this.entityValidateForDelete(context, id),
+        findConnections: (id) =>
+          this.entityConnectionFilterForDelete(context, id),
+        deleteConnection: (connection) =>
+          this.entityDeleteConnection(context, connection),
+        deleteKnowledge: (id) => this.entityDeleteKnowledge(context, id),
+        deleteIdentity: (id) =>
+          this.identityStorage.removeEntity(context.root, id),
+        detachAgentAssignments: detach,
+        deleteEntityRecord: (id) => this.entityDeleteRecord(context, id),
+      });
     });
   }
 

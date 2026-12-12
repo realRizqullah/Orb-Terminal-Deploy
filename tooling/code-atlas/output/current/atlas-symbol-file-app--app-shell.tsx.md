@@ -7,60 +7,60 @@ Compiler-inferred contracts exclude external/global types. No static relationshi
 ## Declarations
 
 - [app/app-shell.tsx](<atlas-symbol-file-app--app-shell.tsx.md#s-19066a9a4f71dd25>) (Module)
-- [View](<atlas-symbol-file-app--app-shell.tsx.md#s-5549af7135896bef>) (TypeAliasDeclaration)
-- [requireVaultBridge](<atlas-symbol-file-app--app-shell.tsx.md#s-3b4f74429877eef3>) (FunctionDeclaration)
-- [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>) (FunctionDeclaration)
-- [AppShell.&lt;anonymous@70:40&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-8a80873cb6e7b00a>) (ArrowFunction)
-- [AppShell.&lt;anonymous@80:13&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-c32cad8dba250903>) (ArrowFunction)
-- [AppShell.&lt;anonymous@80:13&gt;.warn](<atlas-symbol-file-app--app-shell.tsx.md#s-5ef886cc9a9bf2b9>) (ArrowFunction)
-- [AppShell.&lt;anonymous@80:13&gt;.&lt;anonymous@88:12&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-64d090a8c95d3f10>) (ArrowFunction)
-- [AppShell.&lt;anonymous@105:31&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-bb1e7437661ff3c4>) (ArrowFunction)
-- [AppShell.&lt;anonymous@106:37&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-f6e2f3d3690f12a8>) (ArrowFunction)
-- [AppShell.&lt;anonymous@117:35&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-8a1bf08ff6ce40e3>) (ArrowFunction)
-- [AppShell.&lt;anonymous@138:13&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-e3735abd32ac7ab2>) (ArrowFunction)
-- [AppShell.&lt;anonymous@142:35&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-d0ae6ed08d9ac0e1>) (ArrowFunction)
-- [AppShell.&lt;anonymous@166:35&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-df32676e62961fdb>) (ArrowFunction)
-- [AppShell.&lt;anonymous@166:35&gt;.&lt;anonymous@171:20&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-7f9dbfd1c01837e5>) (ArrowFunction)
-- [AppShell.&lt;anonymous@166:35&gt;.&lt;anonymous@171:20&gt;.&lt;anonymous@174:26&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-c42f9390253ee699>) (ArrowFunction)
-- [AppShell.&lt;anonymous@180:5&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-6f80374bc461f73d>) (ArrowFunction)
-- [AppShell.&lt;anonymous@187:5&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-7d5752107ed0f699>) (ArrowFunction)
-- [AppShell.saveMarkdown](<atlas-symbol-file-app--app-shell.tsx.md#s-76fd8eb857e59baa>) (ArrowFunction)
-- [AppShell.&lt;anonymous@259:37&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-b3ab71c36f25a7d2>) (ArrowFunction)
-- [AppShell.openEntityWorkbench](<atlas-symbol-file-app--app-shell.tsx.md#s-5a3a78b033641ebb>) (ArrowFunction)
-- [AppShell.&lt;anonymous@304:13&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-41ce77452266aae4>) (ArrowFunction)
-- [AppShell.onOpenAgentSettings](<atlas-symbol-file-app--app-shell.tsx.md#s-e959c6500668307e>) (ArrowFunction)
-- [AppShell.onOpenAgentWorkspace](<atlas-symbol-file-app--app-shell.tsx.md#s-5a45a20036372704>) (ArrowFunction)
-- [AppShell.&lt;anonymous@330:5&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-14c4d04d8fbb2e78>) (ArrowFunction)
-- [AppShell.&lt;anonymous@341:5&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-03b1d1f5986e163f>) (ArrowFunction)
-- [AppShell.&lt;anonymous@358:5&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-694d9a037d45ee6e>) (ArrowFunction)
-- [AppShell.&lt;anonymous@376:18&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-756962db2aad90b0>) (ArrowFunction)
-- [AppShell.&lt;anonymous@376:18&gt;.&lt;anonymous@376:42&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-1434e2fcde5ff769>) (ArrowFunction)
-- [AppShell.&lt;anonymous@400:21&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-a04fe0a5a06ed958>) (ArrowFunction)
-- [AppShell.&lt;anonymous@401:26&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-92b8b115a8c00860>) (ArrowFunction)
-- [AppShell.&lt;anonymous@403:19&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-0d022ef19f3e58cb>) (ArrowFunction)
-- [AppShell.&lt;anonymous@404:31&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-9827b8de298170df>) (ArrowFunction)
-- [AppShell.&lt;anonymous@424:33&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-dea71556d04f4888>) (ArrowFunction)
-- [AppShell.&lt;anonymous@427:26&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-1448f22c4228c632>) (ArrowFunction)
-- [AppShell.&lt;anonymous@428:22&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-a260ffc7ec9bac7e>) (ArrowFunction)
-- [AppShell.&lt;anonymous@428:22&gt;.&lt;anonymous@436:29&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-b2ffbd70589a0fc5>) (ArrowFunction)
-- [AppShell.&lt;anonymous@476:23&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-3c9ca44e9ddc4823>) (ArrowFunction)
-- [AppShell.&lt;anonymous@490:27&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-314d7cfa322c6e01>) (ArrowFunction)
-- [AppShell.&lt;anonymous@495:25&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-063e89ba61bff8ec>) (ArrowFunction)
-- [AppShell.&lt;anonymous@502:21&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-d87b4bff29de1001>) (ArrowFunction)
-- [AppShell.&lt;anonymous@503:18&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-a611f8af316dda35>) (ArrowFunction)
-- [AppShell.&lt;anonymous@503:18&gt;.&lt;anonymous@510:36&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-2f449f8db86a1064>) (ArrowFunction)
-- [AppShell.&lt;anonymous@503:18&gt;.&lt;anonymous@516:30&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-bed567892ea2a0a7>) (ArrowFunction)
-- [AppShell.&lt;anonymous@539:28&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-6a88a5a4b2ba1210>) (ArrowFunction)
-- [AppShell.&lt;anonymous@540:22&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-97b803751956a6bb>) (ArrowFunction)
-- [AppShell.&lt;anonymous@550:25&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-b2ec78b4bdae95f2>) (ArrowFunction)
-- [AppShell.&lt;anonymous@557:28&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-2b0e75b889550b73>) (ArrowFunction)
-- [AppShell.&lt;anonymous@569:31&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-bcd0e98bc4eccc30>) (ArrowFunction)
-- [AppShell.&lt;anonymous@576:31&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-f5944192b8235491>) (ArrowFunction)
-- [AppShell.&lt;anonymous@577:33&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-936c4366f1c478bd>) (ArrowFunction)
-- [AppShell.&lt;anonymous@584:24&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-947f694a548085e4>) (ArrowFunction)
-- [AppShell.&lt;anonymous@622:38&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-a77a67b5f73612f9>) (ArrowFunction)
-- [AppShell.&lt;anonymous@626:39&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-457a4c09616d5dfd>) (ArrowFunction)
-- [AppShell.&lt;anonymous@646:22&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-7a86d241cabb3843>) (ArrowFunction)
+- [View](<atlas-symbol-file-app--app-shell.tsx.md#s-89f6fe1e2b7d3438>) (TypeAliasDeclaration)
+- [requireVaultBridge](<atlas-symbol-file-app--app-shell.tsx.md#s-21994992c44a353d>) (FunctionDeclaration)
+- [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>) (FunctionDeclaration)
+- [AppShell.&lt;anonymous@128:40&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-21f0d70874bf0a52>) (ArrowFunction)
+- [AppShell.&lt;anonymous@141:13&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-41c06443230f09c4>) (ArrowFunction)
+- [AppShell.&lt;anonymous@141:13&gt;.warn](<atlas-symbol-file-app--app-shell.tsx.md#s-e3011e4ecad83b09>) (ArrowFunction)
+- [AppShell.&lt;anonymous@141:13&gt;.&lt;anonymous@150:12&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-b5794acd177d0bb2>) (ArrowFunction)
+- [AppShell.&lt;anonymous@201:31&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-bf04b231b6696755>) (ArrowFunction)
+- [AppShell.&lt;anonymous@208:37&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-85a9112ff4d11a87>) (ArrowFunction)
+- [AppShell.&lt;anonymous@220:35&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-7c133ff503e1bce5>) (ArrowFunction)
+- [AppShell.&lt;anonymous@247:13&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-5e9f87a4cca71231>) (ArrowFunction)
+- [AppShell.&lt;anonymous@252:35&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-ec22c58672f2142c>) (ArrowFunction)
+- [AppShell.&lt;anonymous@288:35&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-3dc559a82516dae1>) (ArrowFunction)
+- [AppShell.&lt;anonymous@288:35&gt;.&lt;anonymous@293:20&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-b0aac880e4fc1927>) (ArrowFunction)
+- [AppShell.&lt;anonymous@288:35&gt;.&lt;anonymous@293:20&gt;.&lt;anonymous@296:26&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-a3c5f7ff74afd2c1>) (ArrowFunction)
+- [AppShell.&lt;anonymous@303:5&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-9b087cfaa73bdf45>) (ArrowFunction)
+- [AppShell.&lt;anonymous@315:5&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-e7b3767624465a50>) (ArrowFunction)
+- [AppShell.saveMarkdown](<atlas-symbol-file-app--app-shell.tsx.md#s-d13bda09d988c72d>) (ArrowFunction)
+- [AppShell.&lt;anonymous@412:37&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-c761597281dd0c18>) (ArrowFunction)
+- [AppShell.openEntityWorkbench](<atlas-symbol-file-app--app-shell.tsx.md#s-7e7f4d5a2bf1276f>) (ArrowFunction)
+- [AppShell.&lt;anonymous@487:13&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-8100409ff32067bd>) (ArrowFunction)
+- [AppShell.onOpenAgentSettings](<atlas-symbol-file-app--app-shell.tsx.md#s-773f6fec01f8fc1a>) (ArrowFunction)
+- [AppShell.onOpenAgentWorkspace](<atlas-symbol-file-app--app-shell.tsx.md#s-10e36ba180889416>) (ArrowFunction)
+- [AppShell.&lt;anonymous@530:5&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-87332e07da6a3291>) (ArrowFunction)
+- [AppShell.&lt;anonymous@544:5&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-1c6ac809ad59871c>) (ArrowFunction)
+- [AppShell.&lt;anonymous@565:5&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-52f48dd01c623d57>) (ArrowFunction)
+- [AppShell.&lt;anonymous@584:18&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-e4fbaeb209665aed>) (ArrowFunction)
+- [AppShell.&lt;anonymous@584:18&gt;.&lt;anonymous@584:42&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-9368905a0f29fab2>) (ArrowFunction)
+- [AppShell.&lt;anonymous@609:21&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-5fe50bf3da0f2d40>) (ArrowFunction)
+- [AppShell.&lt;anonymous@610:26&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-97ea42c5f5996f71>) (ArrowFunction)
+- [AppShell.&lt;anonymous@612:19&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-c834cd68f1893dc5>) (ArrowFunction)
+- [AppShell.&lt;anonymous@613:31&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-d809fe385a863057>) (ArrowFunction)
+- [AppShell.&lt;anonymous@633:33&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-24879e4595a097b5>) (ArrowFunction)
+- [AppShell.&lt;anonymous@636:26&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-3b4cc83fd6a2af09>) (ArrowFunction)
+- [AppShell.&lt;anonymous@637:22&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-a415359fb9305352>) (ArrowFunction)
+- [AppShell.&lt;anonymous@637:22&gt;.&lt;anonymous@647:29&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-cea7e9fa731f23d5>) (ArrowFunction)
+- [AppShell.&lt;anonymous@694:23&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-5fdb1d767b3c7361>) (ArrowFunction)
+- [AppShell.&lt;anonymous@709:27&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-78ecaca8bf06166d>) (ArrowFunction)
+- [AppShell.&lt;anonymous@714:25&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-dc741c2f4b123335>) (ArrowFunction)
+- [AppShell.&lt;anonymous@723:21&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-e592fce77772c30f>) (ArrowFunction)
+- [AppShell.&lt;anonymous@724:18&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-6f2280fc80111614>) (ArrowFunction)
+- [AppShell.&lt;anonymous@724:18&gt;.&lt;anonymous@731:36&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-4abb27071ec29acf>) (ArrowFunction)
+- [AppShell.&lt;anonymous@724:18&gt;.&lt;anonymous@737:30&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-9c99122436187f0b>) (ArrowFunction)
+- [AppShell.&lt;anonymous@762:28&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-178033e570d14338>) (ArrowFunction)
+- [AppShell.&lt;anonymous@763:22&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-8ad3d175fabbd578>) (ArrowFunction)
+- [AppShell.&lt;anonymous@773:25&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-e7de8d867c6efca4>) (ArrowFunction)
+- [AppShell.&lt;anonymous@780:28&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-022391462e259df1>) (ArrowFunction)
+- [AppShell.&lt;anonymous@793:31&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-9f8ab3830f249dd5>) (ArrowFunction)
+- [AppShell.&lt;anonymous@801:31&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-f55271308ab2d12b>) (ArrowFunction)
+- [AppShell.&lt;anonymous@805:33&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-67f6ccb31dea0ac0>) (ArrowFunction)
+- [AppShell.&lt;anonymous@813:24&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-c084e567156ed8ea>) (ArrowFunction)
+- [AppShell.&lt;anonymous@855:38&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-c55df61ad41d1ba5>) (ArrowFunction)
+- [AppShell.&lt;anonymous@859:39&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-d7693052d3707308>) (ArrowFunction)
+- [AppShell.&lt;anonymous@882:22&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-ce28974986ebca4c>) (ArrowFunction)
 
 <a id="s-19066a9a4f71dd25"></a>
 
@@ -87,11 +87,11 @@ Unresolved / external call sites: 0.
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-5549af7135896bef"></a>
+<a id="s-89f6fe1e2b7d3438"></a>
 
 ## View
 
-[app/app-shell.tsx:29](<../../../../app/app-shell.tsx#L29>) · TypeAliasDeclaration · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:35](<../../../../app/app-shell.tsx#L35>) · TypeAliasDeclaration · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
@@ -116,11 +116,11 @@ Unresolved / external call sites: 0.
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-3b4f74429877eef3"></a>
+<a id="s-21994992c44a353d"></a>
 
 ## requireVaultBridge
 
-[app/app-shell.tsx:31](<../../../../app/app-shell.tsx#L31>) · FunctionDeclaration · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:41](<../../../../app/app-shell.tsx#L41>) · FunctionDeclaration · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
@@ -140,27 +140,27 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 **Called by (statically resolved):**
 
-- [AppShell.&lt;anonymous@117:35&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-8a1bf08ff6ce40e3>) — [app/app-shell.tsx:123](<../../../../app/app-shell.tsx#L123>)
-- [AppShell.&lt;anonymous@142:35&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-d0ae6ed08d9ac0e1>) — [app/app-shell.tsx:147](<../../../../app/app-shell.tsx#L147>)
-- [AppShell.&lt;anonymous@187:5&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-7d5752107ed0f699>) — [app/app-shell.tsx:194](<../../../../app/app-shell.tsx#L194>)
-- [AppShell.saveMarkdown](<atlas-symbol-file-app--app-shell.tsx.md#s-76fd8eb857e59baa>) — [app/app-shell.tsx:228](<../../../../app/app-shell.tsx#L228>)
-- [AppShell.&lt;anonymous@259:37&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-b3ab71c36f25a7d2>) — [app/app-shell.tsx:267](<../../../../app/app-shell.tsx#L267>)
+- [AppShell.&lt;anonymous@220:35&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-7c133ff503e1bce5>) — [app/app-shell.tsx:230](<../../../../app/app-shell.tsx#L230>)
+- [AppShell.&lt;anonymous@252:35&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-ec22c58672f2142c>) — [app/app-shell.tsx:260](<../../../../app/app-shell.tsx#L260>)
+- [AppShell.&lt;anonymous@315:5&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-e7b3767624465a50>) — [app/app-shell.tsx:325](<../../../../app/app-shell.tsx#L325>)
+- [AppShell.saveMarkdown](<atlas-symbol-file-app--app-shell.tsx.md#s-d13bda09d988c72d>) — [app/app-shell.tsx:371](<../../../../app/app-shell.tsx#L371>)
+- [AppShell.&lt;anonymous@412:37&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-c761597281dd0c18>) — [app/app-shell.tsx:421](<../../../../app/app-shell.tsx#L421>)
 
 Unresolved / external call sites: 1.
 
-- Error — external-or-dynamic-dispatch; [app/app-shell.tsx:40](<../../../../app/app-shell.tsx#L40>)
+- Error — external-or-dynamic-dispatch; [app/app-shell.tsx:52](<../../../../app/app-shell.tsx#L52>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-c1100744dd7d1720"></a>
+<a id="s-a2bcd13802d0ec04"></a>
 
 ## AppShell
 
-[app/app-shell.tsx:49](<../../../../app/app-shell.tsx#L49>) · FunctionDeclaration · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:61](<../../../../app/app-shell.tsx#L61>) · FunctionDeclaration · production · [Portal shell](<atlas-module-portal-shell.md>)
 
-Renders application navigation and active views, coordinating Vault and model lifecycles through existing hooks. Owns application navigation and shared settings, retaining separate Gateway/worker state and truthful coordinator model metadata.
+Coordinates application navigation, Vault/document actions, startup, chat and shared settings.
 
 Purpose evidence: jsdoc.
 
@@ -176,9 +176,9 @@ Returns: any (compiler-inferred). Implementation present.
 
 **Calls (statically resolved):**
 
-- [useConfirmation](<atlas-symbol-file-features--dialogs--use-confirmation.tsx.md#s-68cb241f4bfc872f>) — [app/app-shell.tsx:51](<../../../../app/app-shell.tsx#L51>)
-- [useChatRuntime](<atlas-symbol-file-features--chat--use-chat-runtime.ts.md#s-7f1e09f9cbc7e8c3>) — [app/app-shell.tsx:275](<../../../../app/app-shell.tsx#L275>)
-- [useChatPopout](<atlas-symbol-file-features--chat--use-chat-popout.ts.md#s-b56ab00293228f81>) — [app/app-shell.tsx:316](<../../../../app/app-shell.tsx#L316>)
+- [useConfirmation](<atlas-symbol-file-features--dialogs--use-confirmation.tsx.md#s-68cb241f4bfc872f>) — [app/app-shell.tsx:71](<../../../../app/app-shell.tsx#L71>)
+- [useChatRuntime](<atlas-symbol-file-features--chat--use-chat-runtime.ts.md#s-7f1e09f9cbc7e8c3>) — [app/app-shell.tsx:434](<../../../../app/app-shell.tsx#L434>)
+- [useChatPopout](<atlas-symbol-file-features--chat--use-chat-popout.ts.md#s-b56ab00293228f81>) — [app/app-shell.tsx:509](<../../../../app/app-shell.tsx#L509>)
 
 **Called by (statically resolved):**
 
@@ -186,31 +186,31 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 43.
 
-- useState — external-or-dynamic-dispatch; [app/app-shell.tsx:50](<../../../../app/app-shell.tsx#L50>)
-- useState — external-or-dynamic-dispatch; [app/app-shell.tsx:52](<../../../../app/app-shell.tsx#L52>)
-- useState — external-or-dynamic-dispatch; [app/app-shell.tsx:53](<../../../../app/app-shell.tsx#L53>)
-- useState — external-or-dynamic-dispatch; [app/app-shell.tsx:54](<../../../../app/app-shell.tsx#L54>)
-- useState — external-or-dynamic-dispatch; [app/app-shell.tsx:55](<../../../../app/app-shell.tsx#L55>)
-- useState — external-or-dynamic-dispatch; [app/app-shell.tsx:56](<../../../../app/app-shell.tsx#L56>)
-- useState — external-or-dynamic-dispatch; [app/app-shell.tsx:59](<../../../../app/app-shell.tsx#L59>)
-- useState — external-or-dynamic-dispatch; [app/app-shell.tsx:60](<../../../../app/app-shell.tsx#L60>)
+- useState — external-or-dynamic-dispatch; [app/app-shell.tsx:65](<../../../../app/app-shell.tsx#L65>)
+- useState — external-or-dynamic-dispatch; [app/app-shell.tsx:77](<../../../../app/app-shell.tsx#L77>)
+- useState — external-or-dynamic-dispatch; [app/app-shell.tsx:79](<../../../../app/app-shell.tsx#L79>)
+- useState — external-or-dynamic-dispatch; [app/app-shell.tsx:82](<../../../../app/app-shell.tsx#L82>)
+- useRef — external-or-dynamic-dispatch; [app/app-shell.tsx:84](<../../../../app/app-shell.tsx#L84>)
+- useState — external-or-dynamic-dispatch; [app/app-shell.tsx:90](<../../../../app/app-shell.tsx#L90>)
+- useState — external-or-dynamic-dispatch; [app/app-shell.tsx:96](<../../../../app/app-shell.tsx#L96>)
+- useState — external-or-dynamic-dispatch; [app/app-shell.tsx:101](<../../../../app/app-shell.tsx#L101>)
 - 35 additional sites in [symbol-index.json](<atlas-symbol-index.json>).
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-8a80873cb6e7b00a"></a>
+<a id="s-21f0d70874bf0a52"></a>
 
-## AppShell.&lt;anonymous@70:40&gt;
+## AppShell.&lt;anonymous@128:40&gt;
 
-[app/app-shell.tsx:70](<../../../../app/app-shell.tsx#L70>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:128](<../../../../app/app-shell.tsx#L128>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -228,23 +228,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- confirm — external-or-dynamic-dispatch; [app/app-shell.tsx:74](<../../../../app/app-shell.tsx#L74>)
+- confirm — external-or-dynamic-dispatch; [app/app-shell.tsx:133](<../../../../app/app-shell.tsx#L133>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-c32cad8dba250903"></a>
+<a id="s-41c06443230f09c4"></a>
 
-## AppShell.&lt;anonymous@80:13&gt;
+## AppShell.&lt;anonymous@141:13&gt;
 
-[app/app-shell.tsx:80](<../../../../app/app-shell.tsx#L80>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:141](<../../../../app/app-shell.tsx#L141>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -262,23 +262,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- window.addEventListener — external-or-dynamic-dispatch; [app/app-shell.tsx:87](<../../../../app/app-shell.tsx#L87>)
+- window.addEventListener — external-or-dynamic-dispatch; [app/app-shell.tsx:149](<../../../../app/app-shell.tsx#L149>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-5ef886cc9a9bf2b9"></a>
+<a id="s-e3011e4ecad83b09"></a>
 
-## AppShell.&lt;anonymous@80:13&gt;.warn
+## AppShell.&lt;anonymous@141:13&gt;.warn
 
-[app/app-shell.tsx:81](<../../../../app/app-shell.tsx#L81>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:143](<../../../../app/app-shell.tsx#L143>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell.&lt;anonymous@80:13&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-c32cad8dba250903>).
+Lexical owner: [AppShell.&lt;anonymous@141:13&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-41c06443230f09c4>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -296,23 +296,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- event.preventDefault — external-or-dynamic-dispatch; [app/app-shell.tsx:83](<../../../../app/app-shell.tsx#L83>)
+- event.preventDefault — external-or-dynamic-dispatch; [app/app-shell.tsx:145](<../../../../app/app-shell.tsx#L145>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-64d090a8c95d3f10"></a>
+<a id="s-b5794acd177d0bb2"></a>
 
-## AppShell.&lt;anonymous@80:13&gt;.&lt;anonymous@88:12&gt;
+## AppShell.&lt;anonymous@141:13&gt;.&lt;anonymous@150:12&gt;
 
-[app/app-shell.tsx:88](<../../../../app/app-shell.tsx#L88>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:150](<../../../../app/app-shell.tsx#L150>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell.&lt;anonymous@80:13&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-c32cad8dba250903>).
+Lexical owner: [AppShell.&lt;anonymous@141:13&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-41c06443230f09c4>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -330,23 +330,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- window.removeEventListener — external-or-dynamic-dispatch; [app/app-shell.tsx:88](<../../../../app/app-shell.tsx#L88>)
+- window.removeEventListener — external-or-dynamic-dispatch; [app/app-shell.tsx:150](<../../../../app/app-shell.tsx#L150>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-bb1e7437661ff3c4"></a>
+<a id="s-bf04b231b6696755"></a>
 
-## AppShell.&lt;anonymous@105:31&gt;
+## AppShell.&lt;anonymous@201:31&gt;
 
-[app/app-shell.tsx:105](<../../../../app/app-shell.tsx#L105>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:201](<../../../../app/app-shell.tsx#L201>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -364,23 +364,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- Set — external-or-dynamic-dispatch; [app/app-shell.tsx:105](<../../../../app/app-shell.tsx#L105>)
+- Set — external-or-dynamic-dispatch; [app/app-shell.tsx:201](<../../../../app/app-shell.tsx#L201>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-f6e2f3d3690f12a8"></a>
+<a id="s-85a9112ff4d11a87"></a>
 
-## AppShell.&lt;anonymous@106:37&gt;
+## AppShell.&lt;anonymous@208:37&gt;
 
-[app/app-shell.tsx:106](<../../../../app/app-shell.tsx#L106>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:208](<../../../../app/app-shell.tsx#L208>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -398,30 +398,30 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 8.
 
-- setSnapshot — external-or-dynamic-dispatch; [app/app-shell.tsx:107](<../../../../app/app-shell.tsx#L107>)
-- setSelectedIds — external-or-dynamic-dispatch; [app/app-shell.tsx:108](<../../../../app/app-shell.tsx#L108>)
-- setOpenedFile — external-or-dynamic-dispatch; [app/app-shell.tsx:109](<../../../../app/app-shell.tsx#L109>)
-- setMarkdownDraft — external-or-dynamic-dispatch; [app/app-shell.tsx:110](<../../../../app/app-shell.tsx#L110>)
-- setMarkdownError — external-or-dynamic-dispatch; [app/app-shell.tsx:111](<../../../../app/app-shell.tsx#L111>)
-- setWorkspaceError — external-or-dynamic-dispatch; [app/app-shell.tsx:112](<../../../../app/app-shell.tsx#L112>)
-- setPdfSearchResults — external-or-dynamic-dispatch; [app/app-shell.tsx:113](<../../../../app/app-shell.tsx#L113>)
-- setVaultError — external-or-dynamic-dispatch; [app/app-shell.tsx:114](<../../../../app/app-shell.tsx#L114>)
+- setSnapshot — external-or-dynamic-dispatch; [app/app-shell.tsx:209](<../../../../app/app-shell.tsx#L209>)
+- setSelectedIds — external-or-dynamic-dispatch; [app/app-shell.tsx:210](<../../../../app/app-shell.tsx#L210>)
+- setOpenedFile — external-or-dynamic-dispatch; [app/app-shell.tsx:211](<../../../../app/app-shell.tsx#L211>)
+- setMarkdownDraft — external-or-dynamic-dispatch; [app/app-shell.tsx:212](<../../../../app/app-shell.tsx#L212>)
+- setMarkdownError — external-or-dynamic-dispatch; [app/app-shell.tsx:213](<../../../../app/app-shell.tsx#L213>)
+- setWorkspaceError — external-or-dynamic-dispatch; [app/app-shell.tsx:214](<../../../../app/app-shell.tsx#L214>)
+- setPdfSearchResults — external-or-dynamic-dispatch; [app/app-shell.tsx:215](<../../../../app/app-shell.tsx#L215>)
+- setVaultError — external-or-dynamic-dispatch; [app/app-shell.tsx:216](<../../../../app/app-shell.tsx#L216>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-8a1bf08ff6ce40e3"></a>
+<a id="s-7c133ff503e1bce5"></a>
 
-## AppShell.&lt;anonymous@117:35&gt;
+## AppShell.&lt;anonymous@220:35&gt;
 
-[app/app-shell.tsx:117](<../../../../app/app-shell.tsx#L117>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:220](<../../../../app/app-shell.tsx#L220>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -431,7 +431,7 @@ Returns: any (compiler-inferred). Implementation present.
 
 **Calls (statically resolved):**
 
-- [requireVaultBridge](<atlas-symbol-file-app--app-shell.tsx.md#s-3b4f74429877eef3>) — [app/app-shell.tsx:123](<../../../../app/app-shell.tsx#L123>)
+- [requireVaultBridge](<atlas-symbol-file-app--app-shell.tsx.md#s-21994992c44a353d>) — [app/app-shell.tsx:230](<../../../../app/app-shell.tsx#L230>)
 
 **Called by (statically resolved):**
 
@@ -439,29 +439,29 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 7.
 
-- canLeaveDocument — external-or-dynamic-dispatch; [app/app-shell.tsx:118](<../../../../app/app-shell.tsx#L118>)
-- setIsScanning — external-or-dynamic-dispatch; [app/app-shell.tsx:120](<../../../../app/app-shell.tsx#L120>)
-- setVaultError — external-or-dynamic-dispatch; [app/app-shell.tsx:121](<../../../../app/app-shell.tsx#L121>)
-- requireVaultBridge().rescan — external-or-dynamic-dispatch; [app/app-shell.tsx:123](<../../../../app/app-shell.tsx#L123>)
-- applySnapshot — external-or-dynamic-dispatch; [app/app-shell.tsx:125](<../../../../app/app-shell.tsx#L125>)
-- setVaultError — external-or-dynamic-dispatch; [app/app-shell.tsx:128](<../../../../app/app-shell.tsx#L128>)
-- setIsScanning — external-or-dynamic-dispatch; [app/app-shell.tsx:134](<../../../../app/app-shell.tsx#L134>)
+- canLeaveDocument — external-or-dynamic-dispatch; [app/app-shell.tsx:222](<../../../../app/app-shell.tsx#L222>)
+- setIsScanning — external-or-dynamic-dispatch; [app/app-shell.tsx:226](<../../../../app/app-shell.tsx#L226>)
+- setVaultError — external-or-dynamic-dispatch; [app/app-shell.tsx:227](<../../../../app/app-shell.tsx#L227>)
+- requireVaultBridge().rescan — external-or-dynamic-dispatch; [app/app-shell.tsx:230](<../../../../app/app-shell.tsx#L230>)
+- applySnapshot — external-or-dynamic-dispatch; [app/app-shell.tsx:233](<../../../../app/app-shell.tsx#L233>)
+- setVaultError — external-or-dynamic-dispatch; [app/app-shell.tsx:236](<../../../../app/app-shell.tsx#L236>)
+- setIsScanning — external-or-dynamic-dispatch; [app/app-shell.tsx:242](<../../../../app/app-shell.tsx#L242>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-e3735abd32ac7ab2"></a>
+<a id="s-5e9f87a4cca71231"></a>
 
-## AppShell.&lt;anonymous@138:13&gt;
+## AppShell.&lt;anonymous@247:13&gt;
 
-[app/app-shell.tsx:138](<../../../../app/app-shell.tsx#L138>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:247](<../../../../app/app-shell.tsx#L247>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -479,23 +479,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- rescanVault — external-or-dynamic-dispatch; [app/app-shell.tsx:139](<../../../../app/app-shell.tsx#L139>)
+- rescanVault — external-or-dynamic-dispatch; [app/app-shell.tsx:248](<../../../../app/app-shell.tsx#L248>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-d0ae6ed08d9ac0e1"></a>
+<a id="s-ec22c58672f2142c"></a>
 
-## AppShell.&lt;anonymous@142:35&gt;
+## AppShell.&lt;anonymous@252:35&gt;
 
-[app/app-shell.tsx:142](<../../../../app/app-shell.tsx#L142>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:252](<../../../../app/app-shell.tsx#L252>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -505,7 +505,7 @@ Returns: any (compiler-inferred). Implementation present.
 
 **Calls (statically resolved):**
 
-- [requireVaultBridge](<atlas-symbol-file-app--app-shell.tsx.md#s-3b4f74429877eef3>) — [app/app-shell.tsx:147](<../../../../app/app-shell.tsx#L147>)
+- [requireVaultBridge](<atlas-symbol-file-app--app-shell.tsx.md#s-21994992c44a353d>) — [app/app-shell.tsx:260](<../../../../app/app-shell.tsx#L260>)
 
 **Called by (statically resolved):**
 
@@ -513,29 +513,29 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 7.
 
-- canLeaveDocument — external-or-dynamic-dispatch; [app/app-shell.tsx:143](<../../../../app/app-shell.tsx#L143>)
-- setIsScanning — external-or-dynamic-dispatch; [app/app-shell.tsx:145](<../../../../app/app-shell.tsx#L145>)
-- bridge.selectFolder — external-or-dynamic-dispatch; [app/app-shell.tsx:148](<../../../../app/app-shell.tsx#L148>)
-- bridge.getSnapshot — external-or-dynamic-dispatch; [app/app-shell.tsx:151](<../../../../app/app-shell.tsx#L151>)
-- applySnapshot — external-or-dynamic-dispatch; [app/app-shell.tsx:153](<../../../../app/app-shell.tsx#L153>)
-- setVaultError — external-or-dynamic-dispatch; [app/app-shell.tsx:156](<../../../../app/app-shell.tsx#L156>)
-- setIsScanning — external-or-dynamic-dispatch; [app/app-shell.tsx:162](<../../../../app/app-shell.tsx#L162>)
+- canLeaveDocument — external-or-dynamic-dispatch; [app/app-shell.tsx:253](<../../../../app/app-shell.tsx#L253>)
+- setIsScanning — external-or-dynamic-dispatch; [app/app-shell.tsx:257](<../../../../app/app-shell.tsx#L257>)
+- bridge.selectFolder — external-or-dynamic-dispatch; [app/app-shell.tsx:263](<../../../../app/app-shell.tsx#L263>)
+- bridge.getSnapshot — external-or-dynamic-dispatch; [app/app-shell.tsx:267](<../../../../app/app-shell.tsx#L267>)
+- applySnapshot — external-or-dynamic-dispatch; [app/app-shell.tsx:270](<../../../../app/app-shell.tsx#L270>)
+- setVaultError — external-or-dynamic-dispatch; [app/app-shell.tsx:273](<../../../../app/app-shell.tsx#L273>)
+- setIsScanning — external-or-dynamic-dispatch; [app/app-shell.tsx:279](<../../../../app/app-shell.tsx#L279>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-df32676e62961fdb"></a>
+<a id="s-3dc559a82516dae1"></a>
 
-## AppShell.&lt;anonymous@166:35&gt;
+## AppShell.&lt;anonymous@288:35&gt;
 
-[app/app-shell.tsx:166](<../../../../app/app-shell.tsx#L166>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:288](<../../../../app/app-shell.tsx#L288>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -554,24 +554,24 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 2.
 
-- setSelectedIds — external-or-dynamic-dispatch; [app/app-shell.tsx:168](<../../../../app/app-shell.tsx#L168>)
-- setSelectedIds — external-or-dynamic-dispatch; [app/app-shell.tsx:171](<../../../../app/app-shell.tsx#L171>)
+- setSelectedIds — external-or-dynamic-dispatch; [app/app-shell.tsx:290](<../../../../app/app-shell.tsx#L290>)
+- setSelectedIds — external-or-dynamic-dispatch; [app/app-shell.tsx:293](<../../../../app/app-shell.tsx#L293>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-7f9dbfd1c01837e5"></a>
+<a id="s-b0aac880e4fc1927"></a>
 
-## AppShell.&lt;anonymous@166:35&gt;.&lt;anonymous@171:20&gt;
+## AppShell.&lt;anonymous@288:35&gt;.&lt;anonymous@293:20&gt;
 
-[app/app-shell.tsx:171](<../../../../app/app-shell.tsx#L171>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:293](<../../../../app/app-shell.tsx#L293>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell.&lt;anonymous@166:35&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-df32676e62961fdb>).
+Lexical owner: [AppShell.&lt;anonymous@288:35&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-3dc559a82516dae1>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -589,24 +589,24 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 2.
 
-- current.includes — external-or-dynamic-dispatch; [app/app-shell.tsx:173](<../../../../app/app-shell.tsx#L173>)
-- current.filter — external-or-dynamic-dispatch; [app/app-shell.tsx:174](<../../../../app/app-shell.tsx#L174>)
+- current.includes — external-or-dynamic-dispatch; [app/app-shell.tsx:295](<../../../../app/app-shell.tsx#L295>)
+- current.filter — external-or-dynamic-dispatch; [app/app-shell.tsx:296](<../../../../app/app-shell.tsx#L296>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-c42f9390253ee699"></a>
+<a id="s-a3c5f7ff74afd2c1"></a>
 
-## AppShell.&lt;anonymous@166:35&gt;.&lt;anonymous@171:20&gt;.&lt;anonymous@174:26&gt;
+## AppShell.&lt;anonymous@288:35&gt;.&lt;anonymous@293:20&gt;.&lt;anonymous@296:26&gt;
 
-[app/app-shell.tsx:174](<../../../../app/app-shell.tsx#L174>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:296](<../../../../app/app-shell.tsx#L296>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell.&lt;anonymous@166:35&gt;.&lt;anonymous@171:20&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-7f9dbfd1c01837e5>).
+Lexical owner: [AppShell.&lt;anonymous@288:35&gt;.&lt;anonymous@293:20&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-b0aac880e4fc1927>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -629,17 +629,17 @@ Unresolved / external call sites: 0.
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-6f80374bc461f73d"></a>
+<a id="s-9b087cfaa73bdf45"></a>
 
-## AppShell.&lt;anonymous@180:5&gt;
+## AppShell.&lt;anonymous@303:5&gt;
 
-[app/app-shell.tsx:180](<../../../../app/app-shell.tsx#L180>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:303](<../../../../app/app-shell.tsx#L303>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -658,23 +658,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- selectEntry — external-or-dynamic-dispatch; [app/app-shell.tsx:181](<../../../../app/app-shell.tsx#L181>)
+- selectEntry — external-or-dynamic-dispatch; [app/app-shell.tsx:304](<../../../../app/app-shell.tsx#L304>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-7d5752107ed0f699"></a>
+<a id="s-e7b3767624465a50"></a>
 
-## AppShell.&lt;anonymous@187:5&gt;
+## AppShell.&lt;anonymous@315:5&gt;
 
-[app/app-shell.tsx:187](<../../../../app/app-shell.tsx#L187>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:315](<../../../../app/app-shell.tsx#L315>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -684,7 +684,7 @@ Returns: any (compiler-inferred). Implementation present.
 
 **Calls (statically resolved):**
 
-- [requireVaultBridge](<atlas-symbol-file-app--app-shell.tsx.md#s-3b4f74429877eef3>) — [app/app-shell.tsx:194](<../../../../app/app-shell.tsx#L194>)
+- [requireVaultBridge](<atlas-symbol-file-app--app-shell.tsx.md#s-21994992c44a353d>) — [app/app-shell.tsx:325](<../../../../app/app-shell.tsx#L325>)
 
 **Called by (statically resolved):**
 
@@ -692,31 +692,31 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 13.
 
-- canLeaveDocument — external-or-dynamic-dispatch; [app/app-shell.tsx:188](<../../../../app/app-shell.tsx#L188>)
-- setMarkdownDraft — external-or-dynamic-dispatch; [app/app-shell.tsx:190](<../../../../app/app-shell.tsx#L190>)
-- setMarkdownError — external-or-dynamic-dispatch; [app/app-shell.tsx:191](<../../../../app/app-shell.tsx#L191>)
-- setWorkspaceError — external-or-dynamic-dispatch; [app/app-shell.tsx:192](<../../../../app/app-shell.tsx#L192>)
-- relativePath.toLocaleLowerCase().endsWith — external-or-dynamic-dispatch; [app/app-shell.tsx:195](<../../../../app/app-shell.tsx#L195>)
-- relativePath.toLocaleLowerCase — external-or-dynamic-dispatch; [app/app-shell.tsx:195](<../../../../app/app-shell.tsx#L195>)
-- vault.readPdf — external-or-dynamic-dispatch; [app/app-shell.tsx:196](<../../../../app/app-shell.tsx#L196>)
-- vault.read — external-or-dynamic-dispatch; [app/app-shell.tsx:197](<../../../../app/app-shell.tsx#L197>)
+- canLeaveDocument — external-or-dynamic-dispatch; [app/app-shell.tsx:316](<../../../../app/app-shell.tsx#L316>)
+- setMarkdownDraft — external-or-dynamic-dispatch; [app/app-shell.tsx:320](<../../../../app/app-shell.tsx#L320>)
+- setMarkdownError — external-or-dynamic-dispatch; [app/app-shell.tsx:321](<../../../../app/app-shell.tsx#L321>)
+- setWorkspaceError — external-or-dynamic-dispatch; [app/app-shell.tsx:322](<../../../../app/app-shell.tsx#L322>)
+- relativePath.toLocaleLowerCase().endsWith — external-or-dynamic-dispatch; [app/app-shell.tsx:328](<../../../../app/app-shell.tsx#L328>)
+- relativePath.toLocaleLowerCase — external-or-dynamic-dispatch; [app/app-shell.tsx:328](<../../../../app/app-shell.tsx#L328>)
+- vault.readPdf — external-or-dynamic-dispatch; [app/app-shell.tsx:329](<../../../../app/app-shell.tsx#L329>)
+- vault.read — external-or-dynamic-dispatch; [app/app-shell.tsx:330](<../../../../app/app-shell.tsx#L330>)
 - 5 additional sites in [symbol-index.json](<atlas-symbol-index.json>).
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-76fd8eb857e59baa"></a>
+<a id="s-d13bda09d988c72d"></a>
 
 ## AppShell.saveMarkdown
 
-[app/app-shell.tsx:215](<../../../../app/app-shell.tsx#L215>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:354](<../../../../app/app-shell.tsx#L354>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -726,39 +726,39 @@ Returns: any (compiler-inferred). Implementation present.
 
 **Calls (statically resolved):**
 
-- [requireVaultBridge](<atlas-symbol-file-app--app-shell.tsx.md#s-3b4f74429877eef3>) — [app/app-shell.tsx:228](<../../../../app/app-shell.tsx#L228>)
+- [requireVaultBridge](<atlas-symbol-file-app--app-shell.tsx.md#s-21994992c44a353d>) — [app/app-shell.tsx:371](<../../../../app/app-shell.tsx#L371>)
 
 **Called by (statically resolved):**
 
-- [AppShell.&lt;anonymous@576:31&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-f5944192b8235491>) — [app/app-shell.tsx:576](<../../../../app/app-shell.tsx#L576>)
+- [AppShell.&lt;anonymous@801:31&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-f55271308ab2d12b>) — [app/app-shell.tsx:803](<../../../../app/app-shell.tsx#L803>)
 
 Unresolved / external call sites: 13.
 
-- setMarkdownSaving — external-or-dynamic-dispatch; [app/app-shell.tsx:225](<../../../../app/app-shell.tsx#L225>)
-- setMarkdownError — external-or-dynamic-dispatch; [app/app-shell.tsx:226](<../../../../app/app-shell.tsx#L226>)
-- Error — external-or-dynamic-dispatch; [app/app-shell.tsx:230](<../../../../app/app-shell.tsx#L230>)
-- openedFile.content.includes — external-or-dynamic-dispatch; [app/app-shell.tsx:231](<../../../../app/app-shell.tsx#L231>)
-- markdownDraft.replace — external-or-dynamic-dispatch; [app/app-shell.tsx:232](<../../../../app/app-shell.tsx#L232>)
-- bridge.saveMarkdown — external-or-dynamic-dispatch; [app/app-shell.tsx:234](<../../../../app/app-shell.tsx#L234>)
-- setOpenedFile — external-or-dynamic-dispatch; [app/app-shell.tsx:240](<../../../../app/app-shell.tsx#L240>)
-- setMarkdownDraft — external-or-dynamic-dispatch; [app/app-shell.tsx:241](<../../../../app/app-shell.tsx#L241>)
+- setMarkdownSaving — external-or-dynamic-dispatch; [app/app-shell.tsx:367](<../../../../app/app-shell.tsx#L367>)
+- setMarkdownError — external-or-dynamic-dispatch; [app/app-shell.tsx:368](<../../../../app/app-shell.tsx#L368>)
+- Error — external-or-dynamic-dispatch; [app/app-shell.tsx:373](<../../../../app/app-shell.tsx#L373>)
+- openedFile.content.includes — external-or-dynamic-dispatch; [app/app-shell.tsx:376](<../../../../app/app-shell.tsx#L376>)
+- markdownDraft.replace — external-or-dynamic-dispatch; [app/app-shell.tsx:377](<../../../../app/app-shell.tsx#L377>)
+- bridge.saveMarkdown — external-or-dynamic-dispatch; [app/app-shell.tsx:381](<../../../../app/app-shell.tsx#L381>)
+- setOpenedFile — external-or-dynamic-dispatch; [app/app-shell.tsx:388](<../../../../app/app-shell.tsx#L388>)
+- setMarkdownDraft — external-or-dynamic-dispatch; [app/app-shell.tsx:389](<../../../../app/app-shell.tsx#L389>)
 - 5 additional sites in [symbol-index.json](<atlas-symbol-index.json>).
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-b3ab71c36f25a7d2"></a>
+<a id="s-c761597281dd0c18"></a>
 
-## AppShell.&lt;anonymous@259:37&gt;
+## AppShell.&lt;anonymous@412:37&gt;
 
-[app/app-shell.tsx:259](<../../../../app/app-shell.tsx#L259>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:412](<../../../../app/app-shell.tsx#L412>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -768,7 +768,7 @@ Returns: any (compiler-inferred). Implementation present.
 
 **Calls (statically resolved):**
 
-- [requireVaultBridge](<atlas-symbol-file-app--app-shell.tsx.md#s-3b4f74429877eef3>) — [app/app-shell.tsx:267](<../../../../app/app-shell.tsx#L267>)
+- [requireVaultBridge](<atlas-symbol-file-app--app-shell.tsx.md#s-21994992c44a353d>) — [app/app-shell.tsx:421](<../../../../app/app-shell.tsx#L421>)
 
 **Called by (statically resolved):**
 
@@ -776,30 +776,30 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 8.
 
-- query.trim — external-or-dynamic-dispatch; [app/app-shell.tsx:260](<../../../../app/app-shell.tsx#L260>)
-- setPdfSearchResults — external-or-dynamic-dispatch; [app/app-shell.tsx:261](<../../../../app/app-shell.tsx#L261>)
-- setIsSearchingPdf — external-or-dynamic-dispatch; [app/app-shell.tsx:262](<../../../../app/app-shell.tsx#L262>)
-- setIsSearchingPdf — external-or-dynamic-dispatch; [app/app-shell.tsx:265](<../../../../app/app-shell.tsx#L265>)
-- setPdfSearchResults — external-or-dynamic-dispatch; [app/app-shell.tsx:267](<../../../../app/app-shell.tsx#L267>)
-- requireVaultBridge().search — external-or-dynamic-dispatch; [app/app-shell.tsx:267](<../../../../app/app-shell.tsx#L267>)
-- setPdfSearchResults — external-or-dynamic-dispatch; [app/app-shell.tsx:269](<../../../../app/app-shell.tsx#L269>)
-- setIsSearchingPdf — external-or-dynamic-dispatch; [app/app-shell.tsx:271](<../../../../app/app-shell.tsx#L271>)
+- query.trim — external-or-dynamic-dispatch; [app/app-shell.tsx:413](<../../../../app/app-shell.tsx#L413>)
+- setPdfSearchResults — external-or-dynamic-dispatch; [app/app-shell.tsx:414](<../../../../app/app-shell.tsx#L414>)
+- setIsSearchingPdf — external-or-dynamic-dispatch; [app/app-shell.tsx:415](<../../../../app/app-shell.tsx#L415>)
+- setIsSearchingPdf — external-or-dynamic-dispatch; [app/app-shell.tsx:418](<../../../../app/app-shell.tsx#L418>)
+- setPdfSearchResults — external-or-dynamic-dispatch; [app/app-shell.tsx:421](<../../../../app/app-shell.tsx#L421>)
+- requireVaultBridge().search — external-or-dynamic-dispatch; [app/app-shell.tsx:421](<../../../../app/app-shell.tsx#L421>)
+- setPdfSearchResults — external-or-dynamic-dispatch; [app/app-shell.tsx:423](<../../../../app/app-shell.tsx#L423>)
+- setIsSearchingPdf — external-or-dynamic-dispatch; [app/app-shell.tsx:425](<../../../../app/app-shell.tsx#L425>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-5a3a78b033641ebb"></a>
+<a id="s-7e7f4d5a2bf1276f"></a>
 
 ## AppShell.openEntityWorkbench
 
-[app/app-shell.tsx:281](<../../../../app/app-shell.tsx#L281>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:450](<../../../../app/app-shell.tsx#L450>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
-Opens the original Workbench with UI-only entity context after selecting the reusable definition. Throws when another runtime operation blocks selection.
+Selects an Agent and opens its Workbench with Entity context. Throws if another Agent operation blocks the selection.
 
 Purpose evidence: jsdoc.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -818,26 +818,26 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 4.
 
-- current.selectAgent — external-or-dynamic-dispatch; [app/app-shell.tsx:288](<../../../../app/app-shell.tsx#L288>)
-- Error — external-or-dynamic-dispatch; [app/app-shell.tsx:290](<../../../../app/app-shell.tsx#L290>)
-- setAssignmentContext — external-or-dynamic-dispatch; [app/app-shell.tsx:293](<../../../../app/app-shell.tsx#L293>)
-- setAgentSettingsOpen — external-or-dynamic-dispatch; [app/app-shell.tsx:294](<../../../../app/app-shell.tsx#L294>)
+- current.selectAgent — external-or-dynamic-dispatch; [app/app-shell.tsx:459](<../../../../app/app-shell.tsx#L459>)
+- Error — external-or-dynamic-dispatch; [app/app-shell.tsx:461](<../../../../app/app-shell.tsx#L461>)
+- setAssignmentContext — external-or-dynamic-dispatch; [app/app-shell.tsx:464](<../../../../app/app-shell.tsx#L464>)
+- setAgentSettingsOpen — external-or-dynamic-dispatch; [app/app-shell.tsx:465](<../../../../app/app-shell.tsx#L465>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-41ce77452266aae4"></a>
+<a id="s-8100409ff32067bd"></a>
 
-## AppShell.&lt;anonymous@304:13&gt;
+## AppShell.&lt;anonymous@487:13&gt;
 
-[app/app-shell.tsx:304](<../../../../app/app-shell.tsx#L304>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:487](<../../../../app/app-shell.tsx#L487>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -855,23 +855,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- setStartupDismissed — external-or-dynamic-dispatch; [app/app-shell.tsx:305](<../../../../app/app-shell.tsx#L305>)
+- setStartupDismissed — external-or-dynamic-dispatch; [app/app-shell.tsx:488](<../../../../app/app-shell.tsx#L488>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-e959c6500668307e"></a>
+<a id="s-773f6fec01f8fc1a"></a>
 
 ## AppShell.onOpenAgentSettings
 
-[app/app-shell.tsx:321](<../../../../app/app-shell.tsx#L321>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:516](<../../../../app/app-shell.tsx#L516>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -889,23 +889,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- setAgentSettingsOpen — external-or-dynamic-dispatch; [app/app-shell.tsx:321](<../../../../app/app-shell.tsx#L321>)
+- setAgentSettingsOpen — external-or-dynamic-dispatch; [app/app-shell.tsx:516](<../../../../app/app-shell.tsx#L516>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-5a45a20036372704"></a>
+<a id="s-10e36ba180889416"></a>
 
 ## AppShell.onOpenAgentWorkspace
 
-[app/app-shell.tsx:322](<../../../../app/app-shell.tsx#L322>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:517](<../../../../app/app-shell.tsx#L517>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -923,24 +923,24 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 2.
 
-- setSettingsOpen — external-or-dynamic-dispatch; [app/app-shell.tsx:323](<../../../../app/app-shell.tsx#L323>)
-- setView — external-or-dynamic-dispatch; [app/app-shell.tsx:324](<../../../../app/app-shell.tsx#L324>)
+- setSettingsOpen — external-or-dynamic-dispatch; [app/app-shell.tsx:518](<../../../../app/app-shell.tsx#L518>)
+- setView — external-or-dynamic-dispatch; [app/app-shell.tsx:519](<../../../../app/app-shell.tsx#L519>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-14c4d04d8fbb2e78"></a>
+<a id="s-87332e07da6a3291"></a>
 
-## AppShell.&lt;anonymous@330:5&gt;
+## AppShell.&lt;anonymous@530:5&gt;
 
-[app/app-shell.tsx:330](<../../../../app/app-shell.tsx#L330>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:530](<../../../../app/app-shell.tsx#L530>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -958,25 +958,25 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 3.
 
-- event.preventDefault — external-or-dynamic-dispatch; [app/app-shell.tsx:332](<../../../../app/app-shell.tsx#L332>)
-- event.currentTarget.focus — external-or-dynamic-dispatch; [app/app-shell.tsx:333](<../../../../app/app-shell.tsx#L333>)
-- event.currentTarget.setPointerCapture — external-or-dynamic-dispatch; [app/app-shell.tsx:335](<../../../../app/app-shell.tsx#L335>)
+- event.preventDefault — external-or-dynamic-dispatch; [app/app-shell.tsx:532](<../../../../app/app-shell.tsx#L532>)
+- event.currentTarget.focus — external-or-dynamic-dispatch; [app/app-shell.tsx:533](<../../../../app/app-shell.tsx#L533>)
+- event.currentTarget.setPointerCapture — external-or-dynamic-dispatch; [app/app-shell.tsx:537](<../../../../app/app-shell.tsx#L537>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-03b1d1f5986e163f"></a>
+<a id="s-1c6ac809ad59871c"></a>
 
-## AppShell.&lt;anonymous@341:5&gt;
+## AppShell.&lt;anonymous@544:5&gt;
 
-[app/app-shell.tsx:341](<../../../../app/app-shell.tsx#L341>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:544](<../../../../app/app-shell.tsx#L544>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -994,28 +994,28 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 6.
 
-- Math.min — external-or-dynamic-dispatch; [app/app-shell.tsx:344](<../../../../app/app-shell.tsx#L344>)
-- Math.max — external-or-dynamic-dispatch; [app/app-shell.tsx:344](<../../../../app/app-shell.tsx#L344>)
-- setSidebarWidth — external-or-dynamic-dispatch; [app/app-shell.tsx:345](<../../../../app/app-shell.tsx#L345>)
-- Math.round — external-or-dynamic-dispatch; [app/app-shell.tsx:346](<../../../../app/app-shell.tsx#L346>)
-- Math.min — external-or-dynamic-dispatch; [app/app-shell.tsx:347](<../../../../app/app-shell.tsx#L347>)
-- Math.max — external-or-dynamic-dispatch; [app/app-shell.tsx:349](<../../../../app/app-shell.tsx#L349>)
+- Math.min — external-or-dynamic-dispatch; [app/app-shell.tsx:550](<../../../../app/app-shell.tsx#L550>)
+- Math.max — external-or-dynamic-dispatch; [app/app-shell.tsx:550](<../../../../app/app-shell.tsx#L550>)
+- setSidebarWidth — external-or-dynamic-dispatch; [app/app-shell.tsx:551](<../../../../app/app-shell.tsx#L551>)
+- Math.round — external-or-dynamic-dispatch; [app/app-shell.tsx:552](<../../../../app/app-shell.tsx#L552>)
+- Math.min — external-or-dynamic-dispatch; [app/app-shell.tsx:553](<../../../../app/app-shell.tsx#L553>)
+- Math.max — external-or-dynamic-dispatch; [app/app-shell.tsx:555](<../../../../app/app-shell.tsx#L555>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-694d9a037d45ee6e"></a>
+<a id="s-52f48dd01c623d57"></a>
 
-## AppShell.&lt;anonymous@358:5&gt;
+## AppShell.&lt;anonymous@565:5&gt;
 
-[app/app-shell.tsx:358](<../../../../app/app-shell.tsx#L358>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:565](<../../../../app/app-shell.tsx#L565>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1033,24 +1033,24 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 2.
 
-- event.currentTarget.hasPointerCapture — external-or-dynamic-dispatch; [app/app-shell.tsx:360](<../../../../app/app-shell.tsx#L360>)
-- event.currentTarget.releasePointerCapture — external-or-dynamic-dispatch; [app/app-shell.tsx:361](<../../../../app/app-shell.tsx#L361>)
+- event.currentTarget.hasPointerCapture — external-or-dynamic-dispatch; [app/app-shell.tsx:567](<../../../../app/app-shell.tsx#L567>)
+- event.currentTarget.releasePointerCapture — external-or-dynamic-dispatch; [app/app-shell.tsx:568](<../../../../app/app-shell.tsx#L568>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-756962db2aad90b0"></a>
+<a id="s-e4fbaeb209665aed"></a>
 
-## AppShell.&lt;anonymous@376:18&gt;
+## AppShell.&lt;anonymous@584:18&gt;
 
-[app/app-shell.tsx:376](<../../../../app/app-shell.tsx#L376>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:584](<../../../../app/app-shell.tsx#L584>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1068,23 +1068,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- setVaultMinimized — external-or-dynamic-dispatch; [app/app-shell.tsx:376](<../../../../app/app-shell.tsx#L376>)
+- setVaultMinimized — external-or-dynamic-dispatch; [app/app-shell.tsx:584](<../../../../app/app-shell.tsx#L584>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-1434e2fcde5ff769"></a>
+<a id="s-9368905a0f29fab2"></a>
 
-## AppShell.&lt;anonymous@376:18&gt;.&lt;anonymous@376:42&gt;
+## AppShell.&lt;anonymous@584:18&gt;.&lt;anonymous@584:42&gt;
 
-[app/app-shell.tsx:376](<../../../../app/app-shell.tsx#L376>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:584](<../../../../app/app-shell.tsx#L584>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell.&lt;anonymous@376:18&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-756962db2aad90b0>).
+Lexical owner: [AppShell.&lt;anonymous@584:18&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-e4fbaeb209665aed>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1107,17 +1107,17 @@ Unresolved / external call sites: 0.
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-a04fe0a5a06ed958"></a>
+<a id="s-5fe50bf3da0f2d40"></a>
 
-## AppShell.&lt;anonymous@400:21&gt;
+## AppShell.&lt;anonymous@609:21&gt;
 
-[app/app-shell.tsx:400](<../../../../app/app-shell.tsx#L400>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:609](<../../../../app/app-shell.tsx#L609>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1135,23 +1135,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- rescanVault — external-or-dynamic-dispatch; [app/app-shell.tsx:400](<../../../../app/app-shell.tsx#L400>)
+- rescanVault — external-or-dynamic-dispatch; [app/app-shell.tsx:609](<../../../../app/app-shell.tsx#L609>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-92b8b115a8c00860"></a>
+<a id="s-97ea42c5f5996f71"></a>
 
-## AppShell.&lt;anonymous@401:26&gt;
+## AppShell.&lt;anonymous@610:26&gt;
 
-[app/app-shell.tsx:401](<../../../../app/app-shell.tsx#L401>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:610](<../../../../app/app-shell.tsx#L610>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1169,23 +1169,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- changeVault — external-or-dynamic-dispatch; [app/app-shell.tsx:401](<../../../../app/app-shell.tsx#L401>)
+- changeVault — external-or-dynamic-dispatch; [app/app-shell.tsx:610](<../../../../app/app-shell.tsx#L610>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-0d022ef19f3e58cb"></a>
+<a id="s-c834cd68f1893dc5"></a>
 
-## AppShell.&lt;anonymous@403:19&gt;
+## AppShell.&lt;anonymous@612:19&gt;
 
-[app/app-shell.tsx:403](<../../../../app/app-shell.tsx#L403>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:612](<../../../../app/app-shell.tsx#L612>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1203,23 +1203,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- openVaultFile — external-or-dynamic-dispatch; [app/app-shell.tsx:403](<../../../../app/app-shell.tsx#L403>)
+- openVaultFile — external-or-dynamic-dispatch; [app/app-shell.tsx:612](<../../../../app/app-shell.tsx#L612>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-9827b8de298170df"></a>
+<a id="s-d809fe385a863057"></a>
 
-## AppShell.&lt;anonymous@404:31&gt;
+## AppShell.&lt;anonymous@613:31&gt;
 
-[app/app-shell.tsx:404](<../../../../app/app-shell.tsx#L404>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:613](<../../../../app/app-shell.tsx#L613>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1237,23 +1237,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- openVaultFile — external-or-dynamic-dispatch; [app/app-shell.tsx:405](<../../../../app/app-shell.tsx#L405>)
+- openVaultFile — external-or-dynamic-dispatch; [app/app-shell.tsx:614](<../../../../app/app-shell.tsx#L614>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-dea71556d04f4888"></a>
+<a id="s-24879e4595a097b5"></a>
 
-## AppShell.&lt;anonymous@424:33&gt;
+## AppShell.&lt;anonymous@633:33&gt;
 
-[app/app-shell.tsx:424](<../../../../app/app-shell.tsx#L424>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:633](<../../../../app/app-shell.tsx#L633>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1276,17 +1276,17 @@ Unresolved / external call sites: 0.
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-1448f22c4228c632"></a>
+<a id="s-3b4cc83fd6a2af09"></a>
 
-## AppShell.&lt;anonymous@427:26&gt;
+## AppShell.&lt;anonymous@636:26&gt;
 
-[app/app-shell.tsx:427](<../../../../app/app-shell.tsx#L427>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:636](<../../../../app/app-shell.tsx#L636>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1304,23 +1304,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- setSidebarWidth — external-or-dynamic-dispatch; [app/app-shell.tsx:427](<../../../../app/app-shell.tsx#L427>)
+- setSidebarWidth — external-or-dynamic-dispatch; [app/app-shell.tsx:636](<../../../../app/app-shell.tsx#L636>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-a260ffc7ec9bac7e"></a>
+<a id="s-a415359fb9305352"></a>
 
-## AppShell.&lt;anonymous@428:22&gt;
+## AppShell.&lt;anonymous@637:22&gt;
 
-[app/app-shell.tsx:428](<../../../../app/app-shell.tsx#L428>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:637](<../../../../app/app-shell.tsx#L637>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1338,27 +1338,27 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 5.
 
-- &#91;"ArrowLeft", "ArrowRight", "Home", "End"&#93;.includes — external-or-dynamic-dispatch; [app/app-shell.tsx:429](<../../../../app/app-shell.tsx#L429>)
-- event.preventDefault — external-or-dynamic-dispatch; [app/app-shell.tsx:431](<../../../../app/app-shell.tsx#L431>)
-- Math.min — external-or-dynamic-dispatch; [app/app-shell.tsx:432](<../../../../app/app-shell.tsx#L432>)
-- Math.max — external-or-dynamic-dispatch; [app/app-shell.tsx:434](<../../../../app/app-shell.tsx#L434>)
-- setSidebarWidth — external-or-dynamic-dispatch; [app/app-shell.tsx:436](<../../../../app/app-shell.tsx#L436>)
+- &#91;"ArrowLeft", "ArrowRight", "Home", "End"&#93;.includes — external-or-dynamic-dispatch; [app/app-shell.tsx:638](<../../../../app/app-shell.tsx#L638>)
+- event.preventDefault — external-or-dynamic-dispatch; [app/app-shell.tsx:640](<../../../../app/app-shell.tsx#L640>)
+- Math.min — external-or-dynamic-dispatch; [app/app-shell.tsx:643](<../../../../app/app-shell.tsx#L643>)
+- Math.max — external-or-dynamic-dispatch; [app/app-shell.tsx:645](<../../../../app/app-shell.tsx#L645>)
+- setSidebarWidth — external-or-dynamic-dispatch; [app/app-shell.tsx:647](<../../../../app/app-shell.tsx#L647>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-b2ffbd70589a0fc5"></a>
+<a id="s-cea7e9fa731f23d5"></a>
 
-## AppShell.&lt;anonymous@428:22&gt;.&lt;anonymous@436:29&gt;
+## AppShell.&lt;anonymous@637:22&gt;.&lt;anonymous@647:29&gt;
 
-[app/app-shell.tsx:436](<../../../../app/app-shell.tsx#L436>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:647](<../../../../app/app-shell.tsx#L647>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell.&lt;anonymous@428:22&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-a260ffc7ec9bac7e>).
+Lexical owner: [AppShell.&lt;anonymous@637:22&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-a415359fb9305352>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1376,24 +1376,24 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 2.
 
-- Math.min — external-or-dynamic-dispatch; [app/app-shell.tsx:441](<../../../../app/app-shell.tsx#L441>)
-- Math.max — external-or-dynamic-dispatch; [app/app-shell.tsx:443](<../../../../app/app-shell.tsx#L443>)
+- Math.min — external-or-dynamic-dispatch; [app/app-shell.tsx:652](<../../../../app/app-shell.tsx#L652>)
+- Math.max — external-or-dynamic-dispatch; [app/app-shell.tsx:654](<../../../../app/app-shell.tsx#L654>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-3c9ca44e9ddc4823"></a>
+<a id="s-5fdb1d767b3c7361"></a>
 
-## AppShell.&lt;anonymous@476:23&gt;
+## AppShell.&lt;anonymous@694:23&gt;
 
-[app/app-shell.tsx:476](<../../../../app/app-shell.tsx#L476>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:694](<../../../../app/app-shell.tsx#L694>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1411,23 +1411,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- setStartupDismissed — external-or-dynamic-dispatch; [app/app-shell.tsx:476](<../../../../app/app-shell.tsx#L476>)
+- setStartupDismissed — external-or-dynamic-dispatch; [app/app-shell.tsx:694](<../../../../app/app-shell.tsx#L694>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-314d7cfa322c6e01"></a>
+<a id="s-78ecaca8bf06166d"></a>
 
-## AppShell.&lt;anonymous@490:27&gt;
+## AppShell.&lt;anonymous@709:27&gt;
 
-[app/app-shell.tsx:490](<../../../../app/app-shell.tsx#L490>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:709](<../../../../app/app-shell.tsx#L709>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1445,24 +1445,24 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 2.
 
-- setSettingsOpen — external-or-dynamic-dispatch; [app/app-shell.tsx:491](<../../../../app/app-shell.tsx#L491>)
-- chat.refreshModels — signature-only-candidate; [app/app-shell.tsx:492](<../../../../app/app-shell.tsx#L492>)
+- setSettingsOpen — external-or-dynamic-dispatch; [app/app-shell.tsx:710](<../../../../app/app-shell.tsx#L710>)
+- chat.refreshModels — signature-only-candidate; [app/app-shell.tsx:711](<../../../../app/app-shell.tsx#L711>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-063e89ba61bff8ec"></a>
+<a id="s-dc741c2f4b123335"></a>
 
-## AppShell.&lt;anonymous@495:25&gt;
+## AppShell.&lt;anonymous@714:25&gt;
 
-[app/app-shell.tsx:495](<../../../../app/app-shell.tsx#L495>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:714](<../../../../app/app-shell.tsx#L714>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1480,24 +1480,24 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 2.
 
-- setSettingsOpen — external-or-dynamic-dispatch; [app/app-shell.tsx:496](<../../../../app/app-shell.tsx#L496>)
-- setView — external-or-dynamic-dispatch; [app/app-shell.tsx:497](<../../../../app/app-shell.tsx#L497>)
+- setSettingsOpen — external-or-dynamic-dispatch; [app/app-shell.tsx:715](<../../../../app/app-shell.tsx#L715>)
+- setView — external-or-dynamic-dispatch; [app/app-shell.tsx:716](<../../../../app/app-shell.tsx#L716>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-d87b4bff29de1001"></a>
+<a id="s-e592fce77772c30f"></a>
 
-## AppShell.&lt;anonymous@502:21&gt;
+## AppShell.&lt;anonymous@723:21&gt;
 
-[app/app-shell.tsx:502](<../../../../app/app-shell.tsx#L502>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:723](<../../../../app/app-shell.tsx#L723>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1515,23 +1515,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- &#91;"model-pulling", "error"&#93;.includes — external-or-dynamic-dispatch; [app/app-shell.tsx:502](<../../../../app/app-shell.tsx#L502>)
+- &#91;"model-pulling", "error"&#93;.includes — external-or-dynamic-dispatch; [app/app-shell.tsx:723](<../../../../app/app-shell.tsx#L723>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-a611f8af316dda35"></a>
+<a id="s-6f2280fc80111614"></a>
 
-## AppShell.&lt;anonymous@503:18&gt;
+## AppShell.&lt;anonymous@724:18&gt;
 
-[app/app-shell.tsx:503](<../../../../app/app-shell.tsx#L503>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:724](<../../../../app/app-shell.tsx#L724>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1554,17 +1554,17 @@ Unresolved / external call sites: 0.
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-2f449f8db86a1064"></a>
+<a id="s-4abb27071ec29acf"></a>
 
-## AppShell.&lt;anonymous@503:18&gt;.&lt;anonymous@510:36&gt;
+## AppShell.&lt;anonymous@724:18&gt;.&lt;anonymous@731:36&gt;
 
-[app/app-shell.tsx:510](<../../../../app/app-shell.tsx#L510>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:731](<../../../../app/app-shell.tsx#L731>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell.&lt;anonymous@503:18&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-a611f8af316dda35>).
+Lexical owner: [AppShell.&lt;anonymous@724:18&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-6f2280fc80111614>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1574,7 +1574,7 @@ Returns: any (compiler-inferred). Implementation present.
 
 **Calls (statically resolved):**
 
-- [useChatRuntime.cancelPull](<atlas-symbol-file-features--chat--use-chat-runtime.ts.md#s-dd32abce2da21fd9>) — [app/app-shell.tsx:510](<../../../../app/app-shell.tsx#L510>)
+- [useChatRuntime.cancelPull](<atlas-symbol-file-features--chat--use-chat-runtime.ts.md#s-dd32abce2da21fd9>) — [app/app-shell.tsx:731](<../../../../app/app-shell.tsx#L731>)
 
 **Called by (statically resolved):**
 
@@ -1587,17 +1587,17 @@ Unresolved / external call sites: 0.
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-bed567892ea2a0a7"></a>
+<a id="s-9c99122436187f0b"></a>
 
-## AppShell.&lt;anonymous@503:18&gt;.&lt;anonymous@516:30&gt;
+## AppShell.&lt;anonymous@724:18&gt;.&lt;anonymous@737:30&gt;
 
-[app/app-shell.tsx:516](<../../../../app/app-shell.tsx#L516>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:737](<../../../../app/app-shell.tsx#L737>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell.&lt;anonymous@503:18&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-a611f8af316dda35>).
+Lexical owner: [AppShell.&lt;anonymous@724:18&gt;](<atlas-symbol-file-app--app-shell.tsx.md#s-6f2280fc80111614>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1607,7 +1607,7 @@ Returns: any (compiler-inferred). Implementation present.
 
 **Calls (statically resolved):**
 
-- [useChatRuntime.downloadModel](<atlas-symbol-file-features--chat--use-chat-runtime.ts.md#s-43b883b813c2735b>) — [app/app-shell.tsx:516](<../../../../app/app-shell.tsx#L516>)
+- [useChatRuntime.downloadModel](<atlas-symbol-file-features--chat--use-chat-runtime.ts.md#s-43b883b813c2735b>) — [app/app-shell.tsx:737](<../../../../app/app-shell.tsx#L737>)
 
 **Called by (statically resolved):**
 
@@ -1620,17 +1620,17 @@ Unresolved / external call sites: 0.
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-6a88a5a4b2ba1210"></a>
+<a id="s-178033e570d14338"></a>
 
-## AppShell.&lt;anonymous@539:28&gt;
+## AppShell.&lt;anonymous@762:28&gt;
 
-[app/app-shell.tsx:539](<../../../../app/app-shell.tsx#L539>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:762](<../../../../app/app-shell.tsx#L762>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1648,23 +1648,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- changeVault — external-or-dynamic-dispatch; [app/app-shell.tsx:539](<../../../../app/app-shell.tsx#L539>)
+- changeVault — external-or-dynamic-dispatch; [app/app-shell.tsx:762](<../../../../app/app-shell.tsx#L762>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-97b803751956a6bb"></a>
+<a id="s-8ad3d175fabbd578"></a>
 
-## AppShell.&lt;anonymous@540:22&gt;
+## AppShell.&lt;anonymous@763:22&gt;
 
-[app/app-shell.tsx:540](<../../../../app/app-shell.tsx#L540>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:763](<../../../../app/app-shell.tsx#L763>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1682,24 +1682,24 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 2.
 
-- setSettingsOpen — external-or-dynamic-dispatch; [app/app-shell.tsx:541](<../../../../app/app-shell.tsx#L541>)
-- setView — external-or-dynamic-dispatch; [app/app-shell.tsx:542](<../../../../app/app-shell.tsx#L542>)
+- setSettingsOpen — external-or-dynamic-dispatch; [app/app-shell.tsx:764](<../../../../app/app-shell.tsx#L764>)
+- setView — external-or-dynamic-dispatch; [app/app-shell.tsx:765](<../../../../app/app-shell.tsx#L765>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-b2ec78b4bdae95f2"></a>
+<a id="s-e7de8d867c6efca4"></a>
 
-## AppShell.&lt;anonymous@550:25&gt;
+## AppShell.&lt;anonymous@773:25&gt;
 
-[app/app-shell.tsx:550](<../../../../app/app-shell.tsx#L550>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:773](<../../../../app/app-shell.tsx#L773>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1717,23 +1717,23 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 1.
 
-- setAgentSettingsOpen — external-or-dynamic-dispatch; [app/app-shell.tsx:550](<../../../../app/app-shell.tsx#L550>)
+- setAgentSettingsOpen — external-or-dynamic-dispatch; [app/app-shell.tsx:773](<../../../../app/app-shell.tsx#L773>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-2b0e75b889550b73"></a>
+<a id="s-022391462e259df1"></a>
 
-## AppShell.&lt;anonymous@557:28&gt;
+## AppShell.&lt;anonymous@780:28&gt;
 
-[app/app-shell.tsx:557](<../../../../app/app-shell.tsx#L557>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:780](<../../../../app/app-shell.tsx#L780>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1752,24 +1752,24 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 2.
 
-- Boolean — external-or-dynamic-dispatch; [app/app-shell.tsx:558](<../../../../app/app-shell.tsx#L558>)
-- agentActions.current.createAgent — external-or-dynamic-dispatch; [app/app-shell.tsx:558](<../../../../app/app-shell.tsx#L558>)
+- Boolean — external-or-dynamic-dispatch; [app/app-shell.tsx:781](<../../../../app/app-shell.tsx#L781>)
+- agentActions.current.createAgent — external-or-dynamic-dispatch; [app/app-shell.tsx:781](<../../../../app/app-shell.tsx#L781>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-bcd0e98bc4eccc30"></a>
+<a id="s-9f8ab3830f249dd5"></a>
 
-## AppShell.&lt;anonymous@569:31&gt;
+## AppShell.&lt;anonymous@793:31&gt;
 
-[app/app-shell.tsx:569](<../../../../app/app-shell.tsx#L569>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:793](<../../../../app/app-shell.tsx#L793>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1787,35 +1787,35 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 3.
 
-- setMarkdownDraft — external-or-dynamic-dispatch; [app/app-shell.tsx:571](<../../../../app/app-shell.tsx#L571>)
-- openedFile.content.replace — external-or-dynamic-dispatch; [app/app-shell.tsx:571](<../../../../app/app-shell.tsx#L571>)
-- setMarkdownError — external-or-dynamic-dispatch; [app/app-shell.tsx:572](<../../../../app/app-shell.tsx#L572>)
+- setMarkdownDraft — external-or-dynamic-dispatch; [app/app-shell.tsx:796](<../../../../app/app-shell.tsx#L796>)
+- openedFile.content.replace — external-or-dynamic-dispatch; [app/app-shell.tsx:796](<../../../../app/app-shell.tsx#L796>)
+- setMarkdownError — external-or-dynamic-dispatch; [app/app-shell.tsx:797](<../../../../app/app-shell.tsx#L797>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-f5944192b8235491"></a>
+<a id="s-f55271308ab2d12b"></a>
 
-## AppShell.&lt;anonymous@576:31&gt;
+## AppShell.&lt;anonymous@801:31&gt;
 
-[app/app-shell.tsx:576](<../../../../app/app-shell.tsx#L576>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:801](<../../../../app/app-shell.tsx#L801>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
 | (none) | — | source syntax | — |
 
-Returns: any (compiler-inferred). Implementation present.
+Returns: void (compiler-inferred). Implementation present.
 
 **Calls (statically resolved):**
 
-- [AppShell.saveMarkdown](<atlas-symbol-file-app--app-shell.tsx.md#s-76fd8eb857e59baa>) — [app/app-shell.tsx:576](<../../../../app/app-shell.tsx#L576>)
+- [AppShell.saveMarkdown](<atlas-symbol-file-app--app-shell.tsx.md#s-d13bda09d988c72d>) — [app/app-shell.tsx:803](<../../../../app/app-shell.tsx#L803>)
 
 **Called by (statically resolved):**
 
@@ -1828,17 +1828,17 @@ Unresolved / external call sites: 0.
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-936c4366f1c478bd"></a>
+<a id="s-67f6ccb31dea0ac0"></a>
 
-## AppShell.&lt;anonymous@577:33&gt;
+## AppShell.&lt;anonymous@805:33&gt;
 
-[app/app-shell.tsx:577](<../../../../app/app-shell.tsx#L577>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:805](<../../../../app/app-shell.tsx#L805>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1856,25 +1856,25 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 3.
 
-- canLeaveDocument — external-or-dynamic-dispatch; [app/app-shell.tsx:578](<../../../../app/app-shell.tsx#L578>)
-- setMarkdownDraft — external-or-dynamic-dispatch; [app/app-shell.tsx:579](<../../../../app/app-shell.tsx#L579>)
-- setMarkdownError — external-or-dynamic-dispatch; [app/app-shell.tsx:580](<../../../../app/app-shell.tsx#L580>)
+- canLeaveDocument — external-or-dynamic-dispatch; [app/app-shell.tsx:807](<../../../../app/app-shell.tsx#L807>)
+- setMarkdownDraft — external-or-dynamic-dispatch; [app/app-shell.tsx:808](<../../../../app/app-shell.tsx#L808>)
+- setMarkdownError — external-or-dynamic-dispatch; [app/app-shell.tsx:809](<../../../../app/app-shell.tsx#L809>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-947f694a548085e4"></a>
+<a id="s-c084e567156ed8ea"></a>
 
-## AppShell.&lt;anonymous@584:24&gt;
+## AppShell.&lt;anonymous@813:24&gt;
 
-[app/app-shell.tsx:584](<../../../../app/app-shell.tsx#L584>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:813](<../../../../app/app-shell.tsx#L813>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1892,27 +1892,27 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 5.
 
-- canLeaveDocument — external-or-dynamic-dispatch; [app/app-shell.tsx:585](<../../../../app/app-shell.tsx#L585>)
-- setOpenedFile — external-or-dynamic-dispatch; [app/app-shell.tsx:586](<../../../../app/app-shell.tsx#L586>)
-- setMarkdownDraft — external-or-dynamic-dispatch; [app/app-shell.tsx:587](<../../../../app/app-shell.tsx#L587>)
-- setMarkdownError — external-or-dynamic-dispatch; [app/app-shell.tsx:588](<../../../../app/app-shell.tsx#L588>)
-- setWorkspaceError — external-or-dynamic-dispatch; [app/app-shell.tsx:589](<../../../../app/app-shell.tsx#L589>)
+- canLeaveDocument — external-or-dynamic-dispatch; [app/app-shell.tsx:814](<../../../../app/app-shell.tsx#L814>)
+- setOpenedFile — external-or-dynamic-dispatch; [app/app-shell.tsx:815](<../../../../app/app-shell.tsx#L815>)
+- setMarkdownDraft — external-or-dynamic-dispatch; [app/app-shell.tsx:816](<../../../../app/app-shell.tsx#L816>)
+- setMarkdownError — external-or-dynamic-dispatch; [app/app-shell.tsx:817](<../../../../app/app-shell.tsx#L817>)
+- setWorkspaceError — external-or-dynamic-dispatch; [app/app-shell.tsx:818](<../../../../app/app-shell.tsx#L818>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-a77a67b5f73612f9"></a>
+<a id="s-c55df61ad41d1ba5"></a>
 
-## AppShell.&lt;anonymous@622:38&gt;
+## AppShell.&lt;anonymous@855:38&gt;
 
-[app/app-shell.tsx:622](<../../../../app/app-shell.tsx#L622>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:855](<../../../../app/app-shell.tsx#L855>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1930,24 +1930,24 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 2.
 
-- chatPopout.attach — external-or-dynamic-dispatch; [app/app-shell.tsx:623](<../../../../app/app-shell.tsx#L623>)
-- chatProps.onOpenAgentSettings — external-or-dynamic-dispatch; [app/app-shell.tsx:624](<../../../../app/app-shell.tsx#L624>)
+- chatPopout.attach — external-or-dynamic-dispatch; [app/app-shell.tsx:856](<../../../../app/app-shell.tsx#L856>)
+- chatProps.onOpenAgentSettings — external-or-dynamic-dispatch; [app/app-shell.tsx:857](<../../../../app/app-shell.tsx#L857>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-457a4c09616d5dfd"></a>
+<a id="s-d7693052d3707308"></a>
 
-## AppShell.&lt;anonymous@626:39&gt;
+## AppShell.&lt;anonymous@859:39&gt;
 
-[app/app-shell.tsx:626](<../../../../app/app-shell.tsx#L626>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:859](<../../../../app/app-shell.tsx#L859>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -1965,24 +1965,24 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 2.
 
-- chatPopout.attach — external-or-dynamic-dispatch; [app/app-shell.tsx:627](<../../../../app/app-shell.tsx#L627>)
-- chatProps.onOpenAgentWorkspace — external-or-dynamic-dispatch; [app/app-shell.tsx:628](<../../../../app/app-shell.tsx#L628>)
+- chatPopout.attach — external-or-dynamic-dispatch; [app/app-shell.tsx:860](<../../../../app/app-shell.tsx#L860>)
+- chatProps.onOpenAgentWorkspace — external-or-dynamic-dispatch; [app/app-shell.tsx:861](<../../../../app/app-shell.tsx#L861>)
 
 **Related tests / acceptance harnesses:**
 
 No direct static call/import association found; coverage unknown.
 
-<a id="s-7a86d241cabb3843"></a>
+<a id="s-ce28974986ebca4c"></a>
 
-## AppShell.&lt;anonymous@646:22&gt;
+## AppShell.&lt;anonymous@882:22&gt;
 
-[app/app-shell.tsx:646](<../../../../app/app-shell.tsx#L646>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
+[app/app-shell.tsx:882](<../../../../app/app-shell.tsx#L882>) · ArrowFunction · production · [Portal shell](<atlas-module-portal-shell.md>)
 
 No purpose documentation on this declaration; inspect the linked implementation.
 
 Purpose evidence: undocumented.
 
-Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>).
+Lexical owner: [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>).
 
 | Parameter | Contract | Evidence | Optional / rest |
 | --- | --- | --- | --- |
@@ -2000,8 +2000,8 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 Unresolved / external call sites: 2.
 
-- setAgentSettingsOpen — external-or-dynamic-dispatch; [app/app-shell.tsx:647](<../../../../app/app-shell.tsx#L647>)
-- setAssignmentContext — external-or-dynamic-dispatch; [app/app-shell.tsx:648](<../../../../app/app-shell.tsx#L648>)
+- setAgentSettingsOpen — external-or-dynamic-dispatch; [app/app-shell.tsx:883](<../../../../app/app-shell.tsx#L883>)
+- setAssignmentContext — external-or-dynamic-dispatch; [app/app-shell.tsx:884](<../../../../app/app-shell.tsx#L884>)
 
 **Related tests / acceptance harnesses:**
 

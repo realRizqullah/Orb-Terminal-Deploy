@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "generator": "tooling/code-atlas/src/cli/atlas-generate.cjs",
-  "generatedAt": "2026-12-10T09:49:43.640Z",
-  "commitSha": "c7ca0f7e6586af1bcf0c559c8a6cc0a825941460",
+  "generatedAt": "2026-12-10T13:21:18.452Z",
+  "commitSha": "848cdafb5ebe347f744d977cc73c32afeda98805",
   "files": [
     "tooling/code-atlas/output/current/atlas-audit-report.md",
     "tooling/code-atlas/output/current/atlas-call-graph.json",

@@ -251,6 +251,44 @@ class EntityAgentService {
     );
   }
 
+  /** Reads every persisted association for an Entity, including assignments whose Agent definition is unavailable. */
+  async listForEntity(vaultPath, entityId) {
+    const root = this.root(vaultPath);
+    const scopedEntityId = id.parse(entityId);
+    return (await this.read(root)).assignments.filter(
+      (item) => item.entityId === scopedEntityId,
+    );
+  }
+
+  /** Detaches all assignments for an Entity without touching Agent definitions or assignment-keyed session files. */
+  async removeForEntity(vaultPath, entityId) {
+    return this.withRemovalLock(vaultPath, (remove) => remove(entityId));
+  }
+
+  /** Holds the assignment queue across Entity deletion so a concurrent assignment cannot become orphaned. */
+  async withRemovalLock(vaultPath, operation) {
+    const root = this.root(vaultPath);
+    if (typeof operation !== "function")
+      throw new Error("Entity assignment removal requires a workflow.");
+    return queueFor(root)(async () => {
+      this.root(root);
+      return operation(async (entityId) => {
+        const scopedEntityId = id.parse(entityId);
+        const state = await this.read(root);
+        const remaining = state.assignments.filter(
+          (item) => item.entityId !== scopedEntityId,
+        );
+        const removed = state.assignments.length - remaining.length;
+        if (removed) {
+          state.assignments = remaining;
+          this.root(root);
+          await this.write(root, state);
+        }
+        return removed;
+      });
+    });
+  }
+
   /** Idempotently associates an existing definition with an entity. Concurrent retries cannot duplicate assignments or modify the definition. */
   async assign(raw) {
     const input = z
@@ -612,6 +650,7 @@ class EntityAgentService {
       .extend({
         message: z.string().trim().min(1).max(8000),
         requestId: z.string().uuid().optional(),
+        retry: z.boolean().optional(),
       })
       .parse(raw);
     const root = this.root(input.vaultPath);
@@ -676,10 +715,21 @@ class EntityAgentService {
     const binding = await this.binding(root, input.assignmentId);
     await assertDispatch(delegation, binding.assignment.entityId);
     let session = await this.session(root, binding.assignment);
-    if (
-      input.requestId &&
-      session.messages.some((message) => message.id === input.requestId)
-    )
+    const retryMessage = input.requestId
+      ? session.messages.find((message) => message.id === input.requestId)
+      : null;
+    const retryingFailedTurn = Boolean(
+      input.retry &&
+      retryMessage &&
+      retryMessage.role === "user" &&
+      session.error &&
+      session.messages.at(-1)?.id === retryMessage.id,
+    );
+    if (input.retry && !retryingFailedTurn)
+      throw new Error(
+        "Only the most recent failed assigned-agent message can be retried.",
+      );
+    if (retryMessage && !retryingFailedTurn)
       return this.open({ vaultPath: root, assignmentId: input.assignmentId });
     // Failed user-only turns remain visible in the transcript. Provider history contains completed exchanges so retries cannot misalign pairs.
     const history = [];
@@ -694,13 +744,16 @@ class EntityAgentService {
     }
     // Stage 2: persist the human message before inference. If inference fails,
     // the transcript still explains what was attempted instead of losing the turn.
-    const userMessageId = input.requestId ?? randomUUID();
-    session.messages.push({
-      id: userMessageId,
-      role: "user",
-      content: input.message,
-      at: new Date().toISOString(),
-    });
+    const userMessageId = retryingFailedTurn
+      ? retryMessage.id
+      : (input.requestId ?? randomUUID());
+    if (!retryingFailedTurn)
+      session.messages.push({
+        id: userMessageId,
+        role: "user",
+        content: input.message,
+        at: new Date().toISOString(),
+      });
     session.error =
       "Response pending. If this request was interrupted, send the message again.";
     await this.saveSession(root, session);

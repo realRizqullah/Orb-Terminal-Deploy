@@ -700,10 +700,21 @@
 .gateway-identity button {
   margin-left: auto;
 }
+.gateway-transcript-scroll {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gw-border, #344c5a) transparent;
+}
 .gateway-transcript {
   width: min(88%, 860px);
+  min-height: 100%;
+  margin: 0 auto;
   padding: 25px 0;
-  overflow: auto;
+  overflow: visible;
 }
 .gateway-message {
   border: 0;
@@ -748,14 +759,30 @@
 .agent-gateway .chat-rich-text tbody tr:nth-child(even) {
   background: var(--gw-surface);
 }
-.gateway-copy {
+.gateway-message-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gateway-copy,
+.gateway-retry {
   font-size: 11px !important;
   padding: 3px 7px;
   color: var(--gw-muted) !important;
   opacity: 0.7;
 }
 .gateway-message:hover .gateway-copy,
-.gateway-copy:focus-visible {
+.gateway-copy:focus-visible,
+.gateway-retry:focus-visible {
+  opacity: 1;
+}
+.agent-gateway .gateway-retry {
+  border-color: var(--gw-border);
+  border-radius: 5px;
+  color: var(--gw-accent) !important;
+}
+.gateway-message.user .gateway-message-actions .gateway-copy,
+.gateway-message.user .gateway-message-actions .gateway-retry {
   opacity: 1;
 }
 .gateway-composer-wrap {
@@ -810,6 +837,22 @@
 .gateway-chat-heading {
   font-size: 12px;
   padding: 10px 20px;
+}
+.agent-gateway .gateway-chat-heading .gateway-chat-menu-trigger {
+  flex: none;
+  margin: 0;
+  padding: 6px 10px;
+  border-color: var(--gw-border);
+  border-radius: 7px;
+  font-size: 20px;
+  line-height: 1;
+}
+.agent-gateway .gateway-chat-heading .gateway-chat-back {
+  flex: none;
+  margin: 0;
+}
+.agent-gateway .gateway-chat-heading .gateway-chat-workbench {
+  margin-left: auto;
 }
 .gateway-chat-heading .agent-avatar {
   display: none;

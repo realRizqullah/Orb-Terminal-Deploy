@@ -159,14 +159,6 @@ app.whenReady().then(async () => {
     process.env.ORBISTRY_VAULT_PATH ?? process.env.WONNYY_VAULT_PATH,
   );
   app.setAppUserModelId("com.orbistry.desktop");
-  registerWorldViewIpc(
-    trustedIpc,
-    /** Resolves the current Universe root for guarded WorldView operations. */ function currentWorldRoot() {
-      return activeVaultPath;
-    },
-    shell,
-    clipboard,
-  );
   trustedIpc.handle("vault:getSnapshot", getVaultSnapshot);
   trustedIpc.handle("vault:rescan", () => changeVaultKnowledge(scanVault));
   trustedIpc.handle("vault:selectFolder", selectVaultFolder);
@@ -230,7 +222,7 @@ app.whenReady().then(async () => {
       ? agents.prepareAvatar(bytes, extension)
       : agents.prepareBackdrop(bytes, extension, kind);
   };
-  registerAiIpc({
+  const entityAgents = registerAiIpc({
     researchKnowledge:
       new (require("./ai/research-knowledge.cjs").ResearchKnowledge)(
         app.getPath("userData"),
@@ -245,6 +237,15 @@ app.whenReady().then(async () => {
     registry,
     provider,
   });
+  registerWorldViewIpc(
+    trustedIpc,
+    /** Resolves the current Universe root for guarded WorldView operations. */ function currentWorldRoot() {
+      return activeVaultPath;
+    },
+    shell,
+    clipboard,
+    entityAgents,
+  );
   createWindow();
 
   app.on("activate", () => {

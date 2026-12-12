@@ -267,6 +267,55 @@ async function lastAttempt(root, entityId) {
     true,
   );
 }
+
+/** Summarizes one Entity's stored snapshots, chunks, current pointer and latest attempt without reading source content. */
+async function inspectEntity(root, entityId) {
+  idSchema.parse(entityId);
+  const entityDirectory = await location(root, "entities", entityId);
+  const snapshotDirectory = await location(
+    root,
+    "entities",
+    entityId,
+    "snapshots",
+  );
+  const chunkDirectory = await location(root, "entities", entityId, "chunks");
+  async function entries(directory) {
+    try {
+      const values = await fs.readdir(directory, { withFileTypes: true });
+      if (values.some((entry) => entry.isSymbolicLink()))
+        throw new Error(
+          "Identity storage contains an unexpected symbolic link.",
+        );
+      return values;
+    } catch (error) {
+      if (error.code === "ENOENT") return [];
+      throw error;
+    }
+  }
+  const [entityEntries, snapshots, chunks, manifest, attempt] =
+    await Promise.all([
+      entries(entityDirectory),
+      entries(snapshotDirectory),
+      entries(chunkDirectory),
+      current(root, entityId),
+      lastAttempt(root, entityId),
+    ]);
+  return {
+    snapshotCount: snapshots.filter((entry) => entry.isDirectory()).length,
+    chunkCount: chunks.filter((entry) => entry.isFile()).length,
+    identityVersion: manifest?.identityVersion ?? null,
+    lastAttempt: attempt,
+    hasIdentityRecords: entityEntries.length > 0,
+  };
+}
+
+/** Removes every snapshot, chunk, pointer and attempt record scoped to one validated Entity ID. */
+async function removeEntity(root, entityId) {
+  idSchema.parse(entityId);
+  const target = await location(root, "entities", entityId);
+  await fs.rm(target, { recursive: true, force: true });
+}
+
 module.exports = {
   location,
   read,
@@ -278,4 +327,6 @@ module.exports = {
   publish,
   recordAttempt,
   lastAttempt,
+  inspectEntity,
+  removeEntity,
 };

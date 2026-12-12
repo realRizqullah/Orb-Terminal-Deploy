@@ -317,7 +317,7 @@ No resolved sites. This does not prove absence of runtime callers or callees.
 
 **Called by (statically resolved):**
 
-- [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-c1100744dd7d1720>) — [app/app-shell.tsx:51](<../../../../app/app-shell.tsx#L51>)
+- [AppShell](<atlas-symbol-file-app--app-shell.tsx.md#s-a2bcd13802d0ec04>) — [app/app-shell.tsx:71](<../../../../app/app-shell.tsx#L71>)
 - [AgentContact](<atlas-symbol-file-features--agents--agent-contacts.tsx.md#s-16068e8068d745fb>) — [features/agents/agent-contacts.tsx:44](<../../../../features/agents/agent-contacts.tsx#L44>)
 - [AgentSettings](<atlas-symbol-file-features--agents--agent-settings.tsx.md#s-250a95b02e95b14e>) — [features/agents/agent-settings.tsx:21](<../../../../features/agents/agent-settings.tsx#L21>)
 - [AgentWorkspace](<atlas-symbol-file-features--agents--agent-workspace.tsx.md#s-8f9158359b7a94cc>) — [features/agents/agent-workspace.tsx:112](<../../../../features/agents/agent-workspace.tsx#L112>)

@@ -1,16 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { useChatPopout } from "../features/chat/use-chat-popout";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
-import { DocumentWorkspace } from "../features/workspace/document-workspace";
+
+import { createPortal } from "react-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { useChatPopout } from "../features/chat/use-chat-popout";
+import { useChatRuntime } from "../features/chat/use-chat-runtime";
+import { useConfirmation } from "../features/dialogs/use-confirmation";
+
 import { ChatPanel, type ChatPanelProps } from "../components/chat-panel";
-import { WorldView } from "../features/worldview/worldview";
-import { KnowledgeSidebar } from "../features/workspace/knowledge-sidebar";
+import { StartupProgress } from "../components/shared/startup-progress";
 import { StatusBar } from "../components/shared/status-bar";
 import { TopBar } from "../components/shared/top-bar";
-import { StartupProgress } from "../components/shared/startup-progress";
+import { DocumentWorkspace } from "../features/workspace/document-workspace";
+import { AgentSettings } from "../features/agents/agent-settings";
+import { AgentWorkspace } from "../features/agents/agent-workspace";
+import { KnowledgeSidebar } from "../features/workspace/knowledge-sidebar";
+import { ModelSettings } from "../features/model-settings/model-settings";
+import { WorldView } from "../features/worldview/worldview";
+
 import type {
   VaultEntry,
   VaultFile,
@@ -18,18 +27,28 @@ import type {
   VaultSnapshot,
   VaultSearchResult,
 } from "../types/electron";
-
-import { useChatRuntime } from "../features/chat/use-chat-runtime";
-import { ModelSettings } from "../features/model-settings/model-settings";
-import { AgentWorkspace } from "../features/agents/agent-workspace";
-import { AgentSettings } from "../features/agents/agent-settings";
 import type { AssignmentContext } from "../types/entity-agents";
-import { useConfirmation } from "../features/dialogs/use-confirmation";
 
+// #region PARADIGM 01 - APPLICATION NAVIGATION
+//
+// Defines the available top-level views for application navigation.
 type View = "workspace" | "worldview" | "agent";
+// #endregion PARADIGM 01
 
+
+
+
+
+
+
+
+// #region PARADIGM 03 - VAULT LIFECYCLE
+//
+// Validates desktop bridge operations used by Vault actions.
 function requireVaultBridge() {
+  // Reads the preload API exposed to the renderer.
   const vault = window.orbistryDesktop?.vault;
+
   if (
     !vault?.getSnapshot ||
     !vault.rescan ||
@@ -43,32 +62,121 @@ function requireVaultBridge() {
   }
   return vault;
 }
+// #endregion PARADIGM 03
 
-/** Renders application navigation and active views, coordinating Vault and model lifecycles through existing hooks. */
-/** Owns application navigation and shared settings, retaining separate Gateway/worker state and truthful coordinator model metadata. */
+
+
+
+
+
+
+
+/** Coordinates application navigation, Vault/document actions, startup, chat and shared settings. */
 export function AppShell() {
+  // #region PARADIGM 02 - STARTUP STATUS
+  //
+  // Tracks whether the startup overlay has been dismissed.
   const [startupDismissed, setStartupDismissed] = useState(false);
+  // #endregion PARADIGM 02
+
+
+
+
+
+
+
+
+  // #region PARADIGM 06 - MARKDOWN SAVING
+  //
+  // Confirms before discarding a draft or leaving during a save.
   const { confirm, confirmation } = useConfirmation();
+  // #endregion PARADIGM 06
+
+
+
+
+
+
+
+
+  // #region PARADIGM 03 - VAULT STATE
+  //
+  // Holds the active Vault snapshot and its scan status.
   const [snapshot, setSnapshot] = useState<VaultSnapshot | null>(null);
+
   const [isScanning, setIsScanning] = useState(true);
+
+  // Stores the latest Vault scan or selection error.
   const [vaultError, setVaultError] = useState<string | null>(null);
+  // Invalidates Vault requests that finish after a newer request.
+  const vaultLoadVersion = useRef(0);
+  // #endregion PARADIGM 03
+
+
+
+
+
+
+
+
+  // #region PARADIGM 04 - FILE SELECTION
+  //
+  // Tracks selected Vault entries for the file sidebar.
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  // #endregion PARADIGM 04
+
+
+
+
+
+
+
+
+  // #region PARADIGM 05 - DOCUMENTS
+  //
+  // Holds the opened document and any read or workspace error.
   const [openedFile, setOpenedFile] = useState<VaultFile | VaultPdfFile | null>(
     null,
   );
+
+  // Stores document read or workspace-level errors.
   const [workspaceError, setWorkspaceError] = useState<string | null>(null);
+  // #endregion PARADIGM 05
+
+
+
+
+
+
+
+
+  // #region PARADIGM 06 - MARKDOWN SAVING
+  //
+  // Tracks draft edits, save progress and protection from accidental loss.
+  // Holds the unsaved Markdown editor contents.
   const [markdownDraft, setMarkdownDraft] = useState<string | null>(null);
+
+  // Indicates whether the Markdown draft is currently being saved.
   const [markdownSaving, setMarkdownSaving] = useState(false);
+
+  // Stores any error returned while saving Markdown.
   const [markdownError, setMarkdownError] = useState<string | null>(null);
+
+  // Detects edits that differ from the opened file's normalized contents.
   const markdownDirty =
     markdownDraft !== null &&
     openedFile !== null &&
     "content" in openedFile &&
     markdownDraft !== openedFile.content.replace(/\r\n/g, "\n");
+
+  // Keeps unload guards current without rebinding browser event listeners.
   const editorGuard = useRef({ dirty: false, saving: false });
   editorGuard.current = { dirty: markdownDirty, saving: markdownSaving };
+
+  // Prevents navigation while saving and asks before discarding a dirty draft.
   const canLeaveDocument = useCallback(async () => {
     if (editorGuard.current.saving) return false;
+
     return (
       !editorGuard.current.dirty ||
       (await confirm(
@@ -77,7 +185,10 @@ export function AppShell() {
       ))
     );
   }, [confirm]);
+
+  // Warns the browser if a page unload would discard or interrupt an edit.
   useEffect(() => {
+    // Blocks unload while Markdown changes are unsaved or still saving.
     const warn = (event: BeforeUnloadEvent) => {
       if (editorGuard.current.dirty || editorGuard.current.saving) {
         event.preventDefault();
@@ -87,22 +198,107 @@ export function AppShell() {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, []);
+  // #endregion PARADIGM 06
+
+
+
+
+
+
+
+
+  // #region PARADIGM 01 - APPLICATION NAVIGATION
+  //
+  // Selects the active surface and whether Model Settings is open.
   const [view, setView] = useState<View>("worldview");
+  // Tracks whether shared model settings are open.
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  // #endregion PARADIGM 01
+
+
+
+
+
+
+
+
+  // #region PARADIGM 09 - CHAT AND AGENTS
+  //
+  // Retains assigned-Agent context while opening its Workbench.
+  // Controls the assigned Agent settings dialog.
   const [agentSettingsOpen, setAgentSettingsOpen] = useState(false);
+
+  // Retains Entity context when opening an assigned Agent's Workbench.
   const [assignmentContext, setAssignmentContext] =
     useState<AssignmentContext>();
+  const [agentAssignmentHandoff, setAgentAssignmentHandoff] = useState<
+    string | null
+  >(null);
+  // #endregion PARADIGM 09
+
+
+
+
+
+
+
+
+  // #region PARADIGM 08 - VAULT SIDEBAR
+  //
+  // Stores the Vault query and sidebar layout state.
   const [vaultQuery, setVaultQuery] = useState("");
+
+  // Controls the expanded Vault sidebar width.
   const [sidebarWidth, setSidebarWidth] = useState(240);
+
+  // Controls whether the Vault sidebar is collapsed.
   const [vaultMinimized, setVaultMinimized] = useState(false);
+  // Remembers the initial pointer and sidebar width during a resize.
+  const sidebarResizeStart = useRef<{ x: number; width: number } | null>(null);
+  // #endregion PARADIGM 08
+
+
+
+
+
+
+
+
+  // #region PARADIGM 07 - PDF SEARCH
+  //
+  // Tracks PDF search results and request progress.
   const [pdfSearchResults, setPdfSearchResults] = useState<VaultSearchResult[]>(
     [],
   );
-  const [isSearchingPdf, setIsSearchingPdf] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const sidebarResizeStart = useRef<{ x: number; width: number } | null>(null);
-  const vaultLoadVersion = useRef(0);
 
+  // Indicates whether PDF text search is in progress.
+  const [isSearchingPdf, setIsSearchingPdf] = useState(false);
+  // #endregion PARADIGM 07
+
+
+
+
+
+
+
+
+  // #region PARADIGM 04 - FILE SELECTION
+  //
+  // Derives the selected-ID lookup used by the sidebar.
   const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+  // #endregion PARADIGM 04
+
+
+
+
+
+
+
+
+  // #region PARADIGM 03 - VAULT LIFECYCLE ACTIONS
+  //
+  // Applies, rescans and switches the active Vault snapshot.
+  // Applies a fresh Vault snapshot and clears state tied to the previous one.
   const applySnapshot = useCallback((next: VaultSnapshot) => {
     setSnapshot(next);
     setSelectedIds([]);
@@ -114,13 +310,19 @@ export function AppShell() {
     setVaultError(null);
   }, []);
 
+  // Rescans the active Vault after confirming the current document can close.
   const rescanVault = useCallback(async () => {
+    // Stops if the open document cannot safely be left.
     if (!(await canLeaveDocument())) return;
+
+    // Tags this request so older scans cannot replace its result.
     const version = ++vaultLoadVersion.current;
     setIsScanning(true);
     setVaultError(null);
     try {
+      // Requests a fresh file listing from the guarded desktop bridge.
       const next = await requireVaultBridge().rescan();
+
       if (version !== vaultLoadVersion.current) return;
       applySnapshot(next);
     } catch (error) {
@@ -135,20 +337,29 @@ export function AppShell() {
     }
   }, [applySnapshot, canLeaveDocument]);
 
+  // Loads the initial Vault snapshot and keeps the effect tied to the scan action.
   useEffect(() => {
     void rescanVault();
   }, [rescanVault]);
 
+  // Switches Vaults, preserving the old snapshot if selection is cancelled.
   const changeVault = useCallback(async () => {
     if (!(await canLeaveDocument())) return;
+
+    // Tags the folder selection so stale results cannot replace the active Vault.
     const version = ++vaultLoadVersion.current;
     setIsScanning(true);
     try {
+      // Opens the desktop folder picker and reads the selected Vault snapshot.
       const bridge = requireVaultBridge();
+
+      // Waits for either a selected folder snapshot or cancellation.
       const selected = await bridge.selectFolder();
+
       if (version !== vaultLoadVersion.current) return;
       // Cancelling the picker still needs a snapshot if it superseded startup.
       const next = selected ?? (await bridge.getSnapshot());
+
       if (version !== vaultLoadVersion.current) return;
       applySnapshot(next);
     } catch (error) {
@@ -162,7 +373,19 @@ export function AppShell() {
       if (version === vaultLoadVersion.current) setIsScanning(false);
     }
   }, [applySnapshot, canLeaveDocument]);
+  // #endregion PARADIGM 03
 
+
+
+
+
+
+
+
+  // #region PARADIGM 04 - FILE SELECTION ACTIONS
+  //
+  // Selects files from the Vault sidebar, including additive selection.
+  // Selects one Vault entry, optionally toggling it in a multi-selection.
   const selectEntry = useCallback((id: string | null, additive = false) => {
     if (!id) {
       setSelectedIds([]);
@@ -176,25 +399,44 @@ export function AppShell() {
     });
   }, []);
 
+  // Adapts a sidebar entry to the shared selection action.
   const selectExplorerEntry = useCallback(
     (entry: VaultEntry, additive: boolean) => {
       selectEntry(entry.relativePath, additive);
     },
     [selectEntry],
   );
+  // #endregion PARADIGM 04
 
+
+
+
+
+
+
+
+  // #region PARADIGM 05 - DOCUMENT ACTIONS
+  //
+  // Opens Vault files and selects the appropriate document viewer.
+  // Opens a Vault file or PDF after guarding against unsaved document edits.
   const openVaultFile = useCallback(
     async (relativePath: string) => {
       if (!(await canLeaveDocument())) return;
+
+      // Prevents a slow file read from replacing data after the Vault changes.
       const version = vaultLoadVersion.current;
       setMarkdownDraft(null);
       setMarkdownError(null);
       setWorkspaceError(null);
       try {
+        // Chooses the PDF or general file reader by the requested extension.
         const vault = requireVaultBridge();
+
+        // Loads the selected document through the appropriate bridge method.
         const file = relativePath.toLocaleLowerCase().endsWith(".pdf")
           ? await vault.readPdf(relativePath)
           : await vault.read(relativePath);
+
         if (version !== vaultLoadVersion.current) return;
         setOpenedFile(file);
         setView("workspace");
@@ -212,6 +454,18 @@ export function AppShell() {
     [canLeaveDocument],
   );
 
+  // #endregion PARADIGM 05
+
+
+
+
+
+
+
+
+  // #region PARADIGM 06 - MARKDOWN SAVING
+  //
+  // Saves the current draft and refreshes Vault metadata.
   const saveMarkdown = async () => {
     if (
       !openedFile ||
@@ -220,23 +474,32 @@ export function AppShell() {
       markdownSaving
     )
       return;
+
+    // Requires an active Vault root before issuing a write.
     const vaultPath = snapshot?.rootPath;
     if (!vaultPath) return;
+
     setMarkdownSaving(true);
     setMarkdownError(null);
     try {
+      // Revalidates that saving is supported by the current desktop bridge.
       const bridge = requireVaultBridge();
       if (!bridge.saveMarkdown)
         throw new Error("Restart Orbistry to enable Markdown saving.");
+
+      // Preserves the line ending convention of the original file.
       const content = openedFile.content.includes("\r\n")
         ? markdownDraft.replace(/\n/g, "\r\n")
         : markdownDraft;
+
+      // Saves against the original contents to detect external file changes.
       const saved = await bridge.saveMarkdown({
         vaultPath,
         relativePath: openedFile.relativePath,
         originalContent: openedFile.content,
         content,
       });
+
       setOpenedFile(saved);
       setMarkdownDraft(null);
       // Refresh the file listing without closing the document.
@@ -255,7 +518,19 @@ export function AppShell() {
       setMarkdownSaving(false);
     }
   };
+  // #endregion PARADIGM 06
 
+
+
+
+
+
+
+
+  // #region PARADIGM 07 - PDF SEARCH ACTIONS
+  //
+  // Searches indexed PDF text and updates its loading/result state.
+  // Searches indexed PDF text and tracks the pending search state.
   const searchPdfText = useCallback(async (query: string) => {
     if (!query.trim()) {
       setPdfSearchResults([]);
@@ -264,6 +539,7 @@ export function AppShell() {
     }
     setIsSearchingPdf(true);
     try {
+      // Uses the guarded Vault search operation from the desktop bridge.
       setPdfSearchResults(await requireVaultBridge().search(query));
     } catch {
       setPdfSearchResults([]);
@@ -271,18 +547,49 @@ export function AppShell() {
       setIsSearchingPdf(false);
     }
   }, []);
+  // #endregion PARADIGM 07
 
+
+
+
+
+
+
+
+  // #region PARADIGM 09 - CHAT RUNTIME
+  //
+  // Connects chat state to the active Vault.
+  // Provides the chat runtime with the ready active Vault path.
   const chat = useChatRuntime({
     vaultPath: snapshot?.status === "ready" ? snapshot.rootPath : null,
   });
+  // #endregion PARADIGM 09
+
+
+
+
+
+
+
+
+  // #region PARADIGM 09 - AGENT AND WORKBENCH ACTIONS
+  //
+  // Opens the selected Agent Workbench with Entity assignment context.
+  // Keeps Agent callbacks current without recreating workbench handlers.
   const agentActions = useRef(chat);
   agentActions.current = chat;
-  /** Opens the original Workbench with UI-only entity context after selecting the reusable definition. Throws when another runtime operation blocks selection. */
+
+  /**
+   * Selects an Agent and opens its Workbench with Entity context.
+   * Throws if another Agent operation blocks the selection.
+   */
   const openEntityWorkbench = async (
     agentId: string,
     context: AssignmentContext,
   ) => {
+    // Selects the requested Agent unless it is already active.
     const current = agentActions.current;
+
     if (
       current.activeAgentId !== agentId &&
       !(await current.selectAgent(agentId))
@@ -293,19 +600,54 @@ export function AppShell() {
     setAssignmentContext(context);
     setAgentSettingsOpen(true);
   };
+
+  const openEntityAgentChat = useCallback((assignmentId: string) => {
+    setSettingsOpen(false);
+    setAgentAssignmentHandoff(assignmentId);
+    setView("agent");
+  }, []);
+
+  const finishEntityAgentHandoff = useCallback((assignmentId: string) => {
+    setAgentAssignmentHandoff((current) =>
+      current === assignmentId ? null : current,
+    );
+  }, []);
+  // #endregion PARADIGM 09
+
+
+
+
+
+
+
+
+  // #region PARADIGM 02 - STARTUP STATUS CALCULATION
+  //
+  // Combines Vault readiness with chat-runtime startup state.
+  // Identifies the active Vault used to scope startup status.
   const startupVaultPath =
     snapshot?.status === "ready" ? snapshot.rootPath : null;
+
+  // Ensures startup progress belongs to the currently selected Vault.
   const startupMatchesVault = chat.startup.vaultPath === startupVaultPath;
+
+  // Holds the startup overlay until the Vault and chat runtime are ready.
   const startupReady =
     !isScanning &&
     !vaultError &&
     startupMatchesVault &&
     chat.startup.progress === 100;
+
+  // Dismisses the startup overlay after successful initialization.
   useEffect(() => {
     if (startupReady) setStartupDismissed(true);
   }, [startupReady]);
+
+  // Shows the Vault error first, then the active runtime's startup error.
   const startupError =
     vaultError ?? (startupMatchesVault ? chat.startup.error : null);
+
+  // Combines Vault scanning and chat initialization into one progress value.
   const startupProgress = isScanning
     ? snapshot
       ? 25
@@ -313,9 +655,24 @@ export function AppShell() {
     : startupMatchesVault
       ? 30 + Math.round(chat.startup.progress * 0.7)
       : 30;
+  // #endregion PARADIGM 02
+
+
+
+
+
+
+
+
+  // #region PARADIGM 09 - CHAT POPOUT AND PROPS
+  //
+  // Configures the detached chat window and shared panel callbacks.
+  // Opens the detached chat window for the current Agent.
   const chatPopout = useChatPopout(
     `${chat.agent?.displayName ?? "Orbistry Agent"} - ORB Terminal Chat`,
   );
+
+  // Connects the chat panel to window, settings and Agent actions.
   const chatProps: Omit<ChatPanelProps, "variant"> = {
     onPopOutWindow: chatPopout.open,
     onOpenAgentSettings: () => setAgentSettingsOpen(true),
@@ -325,22 +682,40 @@ export function AppShell() {
     },
     controller: chat,
   };
+  // #endregion PARADIGM 09
 
+
+
+
+
+
+
+
+  // #region PARADIGM 08 - VAULT SIDEBAR ACTIONS AND VIEW
+  //
+  // Resizes, minimizes and renders the Vault file sidebar.
+  // Begins pointer-based resizing of the Vault sidebar.
   const startSidebarResize = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
       if (event.button !== 0) return;
       event.preventDefault();
       event.currentTarget.focus();
+
+      // Captures the initial pointer and sidebar dimensions for the drag.
       sidebarResizeStart.current = { x: event.clientX, width: sidebarWidth };
       event.currentTarget.setPointerCapture(event.pointerId);
     },
     [sidebarWidth],
   );
 
+  // Updates sidebar width while enforcing the viewport-based maximum.
   const resizeSidebar = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
+      // Reads the captured starting geometry for the active drag.
       const start = sidebarResizeStart.current;
       if (!start) return;
+
+      // Caps the maximum width to a fraction of the current window.
       const maxWidth = Math.min(460, Math.max(260, window.innerWidth * 0.38));
       setSidebarWidth(
         Math.round(
@@ -354,6 +729,7 @@ export function AppShell() {
     [],
   );
 
+  // Ends pointer-based resizing and releases pointer capture.
   const stopSidebarResize = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
       sidebarResizeStart.current = null;
@@ -363,6 +739,7 @@ export function AppShell() {
     [],
   );
 
+  // Renders Vault contents and controls for resizing or minimizing its sidebar.
   const vaultSidebar = (
     <div
       className={`sidebar-slot${vaultMinimized ? " sidebar-minimized" : ""}`}
@@ -387,6 +764,7 @@ export function AppShell() {
         className="vault-sidebar-content"
         hidden={vaultMinimized}
       >
+        {/* Shows the Vault file list and connects its user actions. */}
         <KnowledgeSidebar
           snapshot={snapshot}
           isScanning={isScanning}
@@ -429,6 +807,8 @@ export function AppShell() {
             if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key))
               return;
             event.preventDefault();
+
+            // Uses the same width limits for keyboard and pointer resizing.
             const maxWidth = Math.min(
               460,
               Math.max(260, window.innerWidth * 0.38),
@@ -451,13 +831,34 @@ export function AppShell() {
       )}
     </div>
   );
+  // #endregion PARADIGM 08
 
-  // The main Agent surface represents the Gateway. A restored worker's model
-  // override must not mislabel the Gateway provider in the shared footer.
+
+
+
+
+
+
+
+  // #region PARADIGM 10 - SHARED STATUS
+  //
+  // Chooses truthful provider metadata for the shared footer.
+  // Chooses Gateway settings on the Agent view so worker overrides do not relabel it.
   const footerModel =
     view === "agent" ? chat.registry?.settings : chat.effectiveSettings;
+  // #endregion PARADIGM 10
+
+
+
+
+
+
+
+
+  // Renders each paradigm in the application shell.
   return (
     <>
+      {/* PARADIGM 02 - STARTUP STATUS */}
       {!startupDismissed && (
         <StartupProgress
           progress={startupProgress}
@@ -485,6 +886,15 @@ export function AppShell() {
           } as CSSProperties
         }
       >
+
+
+
+
+
+
+
+
+        {/* PARADIGM 01 - APPLICATION NAVIGATION */}
         <TopBar
           settingsOpen={settingsOpen}
           onOpenSettings={() => {
@@ -497,6 +907,15 @@ export function AppShell() {
             setView(next);
           }}
         />
+
+
+
+
+
+
+
+
+        {/* PARADIGM 10 - CROSS-FEATURE STATUS AND NOTIFICATIONS */}
         <div className="vault-runtime-notices">
           {chat.pulls
             .filter((pull) => ["model-pulling", "error"].includes(pull.phase))
@@ -531,6 +950,15 @@ export function AppShell() {
             </div>
           )}
         </div>
+
+
+
+
+
+
+
+
+        {/* PARADIGM 01 - ACTIVE FEATURE NAVIGATION */}
         {settingsOpen ? (
           <ModelSettings
             chat={chat}
@@ -546,6 +974,8 @@ export function AppShell() {
           <AgentWorkspace
             vaultPath={snapshot?.status === "ready" ? snapshot.rootPath : null}
             onWorkbench={openEntityWorkbench}
+            initialAssignmentId={agentAssignmentHandoff}
+            onInitialAssignmentHandled={finishEntityAgentHandoff}
             chat={chat}
             onSettings={() => setAgentSettingsOpen(true)}
           />
@@ -554,6 +984,7 @@ export function AppShell() {
             key={snapshot?.rootPath ?? "loading"}
             vaultPath={snapshot?.status === "ready" ? snapshot.rootPath : null}
             onAgentWorkbench={openEntityWorkbench}
+            onChatAgent={openEntityAgentChat}
             onCreateAgent={async (name, creationId) =>
               Boolean(await agentActions.current.createAgent(name, creationId))
             }
@@ -561,20 +992,34 @@ export function AppShell() {
         ) : (
           <div className="workspace-grid workspace-main">
             {vaultSidebar}
+
+
+
+
+
+
+
+
+            {/* PARADIGM 05 - DOCUMENTS AND VIEWER */}
             <DocumentWorkspace
               file={openedFile}
               markdownDraft={markdownDraft}
               markdownSaving={markdownSaving}
               markdownError={markdownError}
               onEditMarkdown={() => {
+                // PARADIGM 06 - Start a protected Markdown draft.
                 if (openedFile && "content" in openedFile) {
                   setMarkdownDraft(openedFile.content.replace(/\r\n/g, "\n"));
                   setMarkdownError(null);
                 }
               }}
               onMarkdownChange={setMarkdownDraft}
-              onSaveMarkdown={() => void saveMarkdown()}
+              onSaveMarkdown={() => {
+                // PARADIGM 06 - Save the Markdown draft.
+                void saveMarkdown();
+              }}
               onCancelMarkdown={async () => {
+                // PARADIGM 06 - Discard the draft after confirmation.
                 if (await canLeaveDocument()) {
                   setMarkdownDraft(null);
                   setMarkdownError(null);
@@ -591,6 +1036,15 @@ export function AppShell() {
             />
           </div>
         )}
+
+
+
+
+
+
+
+
+        {/* PARADIGM 10 - SHARED STATUS */}
         <StatusBar
           agentName={
             view === "agent"
@@ -607,6 +1061,15 @@ export function AppShell() {
           isScanning={isScanning}
           error={vaultError}
         />
+
+
+
+
+
+
+
+
+        {/* PARADIGM 09 - CHAT AND POPOUT */}
         {chatPopout.error && (
           <div className="chat-popout-error" role="alert">
             {chatPopout.error}
@@ -631,7 +1094,25 @@ export function AppShell() {
             </div>,
             chatPopout.container,
           )}
+
+
+
+
+
+
+
+
+        {/* PARADIGM 10 - SHARED CONFIRMATION */}
         {confirmation}
+
+
+
+
+
+
+
+
+        {/* PARADIGM 09 - AGENT SETTINGS */}
         {agentSettingsOpen && (
           <AgentSettings
             key={chat.activeAgentId}

@@ -1,6 +1,7 @@
 const path = require("node:path");
 const { EntityService } = require("../../domains/entity/index.cjs");
 const knowledge = require("../../domains/entity/knowledge/knowledge-store.cjs");
+const identityStorage = require("../../engines/backend-identity/snapshot-store.cjs");
 const { WorldViewService } = require("../../domains/worldview/index.cjs");
 const {
   listVaultMetadata,
@@ -8,11 +9,21 @@ const {
 } = require("../../domains/universe/vault-service.cjs");
 
 /** Registers core Entity, connector, Markdown Knowledge Card, and Backend Identity inspector operations. */
-function registerWorldViewIpc(trustedIpc, getRoot, shell, clipboard) {
+function registerWorldViewIpc(
+  trustedIpc,
+  getRoot,
+  shell,
+  clipboard,
+  entityAgents,
+) {
   function authorization({ root }) {
     return path.resolve(root) === path.resolve(getRoot());
   }
-  const worldView = new WorldViewService({ authorization });
+  const worldView = new WorldViewService({
+    authorization,
+    entityAgents,
+    identityStorage,
+  });
   const entities = new EntityService({ authorization });
   const inspectIdentity = (root, operation, input) =>
     require("../../domains/entity/knowledge/backend-identity-service.cjs").inspect(
@@ -103,7 +114,17 @@ function registerWorldViewIpc(trustedIpc, getRoot, shell, clipboard) {
     load: (root) => worldView.load({ root }),
     save: (root, input) =>
       worldView.entitySaveWorldView({ root }, input.entity),
-    delete: (root, input) => worldView.entityDelete({ root }, input.id),
+    "delete-preview": (root, input) =>
+      worldView.entityDeletePreview({ root }, input.id),
+    delete: (root, input) =>
+      worldView.entityDelete(
+        { root },
+        {
+          id: input.id,
+          typedName: input.typedName,
+          fingerprint: input.fingerprint,
+        },
+      ),
     list: (root, input) => listVaultMetadata(root, input),
     assign: (root, input) =>
       entities.assignSources({ root }, input.id, input.sourceRefs),

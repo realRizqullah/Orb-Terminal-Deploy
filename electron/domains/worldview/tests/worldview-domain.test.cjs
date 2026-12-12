@@ -17,6 +17,7 @@ const { registerWorldViewIpc } = require("../../../core/ipc/worldview-ipc.cjs");
 const {
   saveKnowledgeIndex,
 } = require("../../entity/knowledge/knowledge-store.cjs");
+const identityStore = require("../../../engines/backend-identity/snapshot-store.cjs");
 
 /** Supplies a canonical semantic connection record with no source or provider dependency. */
 function edge(id = "ab", source = "a", target = "b") {
@@ -60,13 +61,50 @@ async function fixture(t) {
       tags: [],
       position: { x: 0, y: 0 },
     });
+  const assignments = [];
+  const entityAgents = {
+    async listForEntity(universeRoot, entityId) {
+      assert.equal(universeRoot, root);
+      return assignments.filter((item) => item.entityId === entityId);
+    },
+    async removeForEntity(universeRoot, entityId) {
+      assert.equal(universeRoot, root);
+      const remaining = assignments.filter(
+        (item) => item.entityId !== entityId,
+      );
+      const removed = assignments.length - remaining.length;
+      assignments.splice(0, assignments.length, ...remaining);
+      return removed;
+    },
+    async withRemovalLock(universeRoot, operation) {
+      assert.equal(universeRoot, root);
+      return operation((entityId) =>
+        this.removeForEntity(universeRoot, entityId),
+      );
+    },
+    add(assignment) {
+      assignments.push(assignment);
+    },
+  };
   return {
     root,
     context: { root },
     service: new WorldViewService({
       authorization: async (context) => context.root === root,
+      entityAgents,
+      identityStorage: identityStore,
     }),
+    entityAgents,
   };
+}
+
+async function deleteEntity(service, context, id) {
+  const plan = await service.entityDeletePreview(context, id);
+  return service.entityDelete(context, {
+    id,
+    typedName: plan.entityName,
+    fingerprint: plan.fingerprint,
+  });
 }
 
 test("WorldView owns unique membership/placement and exports isolated deterministic snapshots", () => {
@@ -244,7 +282,7 @@ test("service denies absent, false and truthy-object host admission before persi
 });
 
 test("repository preserves physical formats, unknown Entity metadata and stale-update semantics", async (t) => {
-  const { root, context, service } = await fixture(t);
+  const { root, context, service, entityAgents } = await fixture(t);
   const file = path.join(root, ".orb/worldview/entities/a.md");
   await fs.appendFile(file, "\nPrivate note remains an Entity concern.\n");
   const initial = await fs.readFile(file, "utf8");
@@ -303,7 +341,29 @@ test("repository preserves physical formats, unknown Entity metadata and stale-u
     null,
     false,
   );
-  await service.entityDelete(context, "a");
+  entityAgents.add({
+    id: "cba8f12c-8bdf-4ba1-b445-9e192393d624",
+    entityId: "a",
+    agentId: "agent-a",
+    createdAt: "2026-01-01T00:00:00.000Z",
+  });
+  await identityStore.recordAttempt(root, "a", {
+    at: "2026-01-01T00:00:00.000Z",
+    outcome: "failed",
+    identityVersion: null,
+    error: "test",
+  });
+  const preview = await service.entityDeletePreview(context, "a");
+  assert.equal(preview.connections.length, 2);
+  assert.equal(preview.sources.length, 1);
+  assert.equal(preview.knowledgeIndex.exists, true);
+  assert.equal(preview.identity.lastAttemptExists, true);
+  assert.equal(preview.agentAssignmentCount, 1);
+  await service.entityDelete(context, {
+    id: "a",
+    typedName: preview.entityName,
+    fingerprint: preview.fingerprint,
+  });
   assert.deepEqual(
     (await legacy.loadConnectors(root)).connectors.map((item) => item.id),
     ["bc"],
@@ -318,6 +378,8 @@ test("repository preserves physical formats, unknown Entity metadata and stale-u
     fs.access(path.join(root, ".orb", "worldview", "knowledge", "a.md")),
     { code: "ENOENT" },
   );
+  assert.equal(await identityStore.lastAttempt(root, "a"), null);
+  assert.deepEqual(await entityAgents.listForEntity(root, "a"), []);
   assert.equal(
     await fs.readFile(path.join(root, "report.md"), "utf8"),
     "Original Vault source",
@@ -334,8 +396,35 @@ test("repository preserves physical formats, unknown Entity metadata and stale-u
   await service.disconnect(context, "ab");
 });
 
-test("Entity deletion reports partial Connector cleanup and leaves Entity indexes intact", async (t) => {
+test("Entity deletion requires exact confirmation and a current impact preview", async (t) => {
   const { root, context, service } = await fixture(t);
+  const preview = await service.entityDeletePreview(context, "a");
+  await assert.rejects(
+    service.entityDelete(context, {
+      id: "a",
+      typedName: "A",
+      fingerprint: preview.fingerprint,
+    }),
+    { code: "ENTITY_DELETE_NAME_MISMATCH" },
+  );
+  await service.createConnection(context, edge("ac", "a", "c"));
+  await assert.rejects(
+    service.entityDelete(context, {
+      id: "a",
+      typedName: preview.entityName,
+      fingerprint: preview.fingerprint,
+    }),
+    { code: "ENTITY_DELETE_PLAN_STALE" },
+  );
+  await entities.entityReadWorldViewRecord(root, "a");
+  assert.deepEqual(
+    (await legacy.loadConnectors(root)).connectors.map((item) => item.id),
+    ["ac"],
+  );
+});
+
+test("Entity deletion reports partial Connector cleanup and leaves Entity indexes intact", async (t) => {
+  const { root, context, service, entityAgents } = await fixture(t);
   await service.createConnection(context, edge("ab", "a", "b"));
   await service.createConnection(context, edge("ac", "a", "c"));
   await service.createConnection(context, edge("bc", "b", "c"));
@@ -351,10 +440,12 @@ test("Entity deletion reports partial Connector cleanup and leaves Entity indexe
   const partialService = new WorldViewService({
     repository: new WorldViewRepository({ connectionStore }),
     authorization: async ({ root: authorizedRoot }) => authorizedRoot === root,
+    entityAgents,
+    identityStorage: identityStore,
   });
 
   await assert.rejects(
-    partialService.entityDelete(context, "a"),
+    deleteEntity(partialService, context, "a"),
     /removing 1 of 2 related connections.*Connection "ac".*simulated connector I\/O failure/,
   );
   assert.deepEqual(
@@ -412,12 +503,14 @@ test("authorization revocation during a read withholds the returned DTO", async 
 });
 
 test("existing IPC routes the WorldView service and preserves DTO/channel/root contracts", async (t) => {
-  const { root } = await fixture(t),
+  const { root, entityAgents } = await fixture(t),
     handlers = new Map();
   registerWorldViewIpc(
     { handle: (name, fn) => handlers.set(name, fn) },
     () => root,
     {},
+    undefined,
+    entityAgents,
   );
   const context = { vaultPath: root };
   const created = await handlers.get("worldview:connector-create")(null, {
@@ -449,6 +542,12 @@ test("existing IPC routes the WorldView service and preserves DTO/channel/root c
     },
   });
   assert.equal(saved.ok, true);
+  const preview = await handlers.get("worldview:delete-preview")(null, {
+    ...context,
+    id: "a",
+  });
+  assert.equal(preview.ok, true);
+  assert.equal(preview.value.entityName, "a");
   const invalid = await handlers.get("worldview:save")(null, {
     ...context,
     chip: { id: "a", position: { x: "invalid", y: 0 } },
@@ -464,4 +563,14 @@ test("existing IPC routes the WorldView service and preserves DTO/channel/root c
   assert.equal(forged.ok, false);
   assert.match(forged.error, /Universe changed/);
   assert.equal((await legacy.loadConnectors(root)).connectors.length, 1);
+  const deleted = await handlers.get("worldview:delete")(null, {
+    ...context,
+    id: "a",
+    typedName: preview.value.entityName,
+    fingerprint: preview.value.fingerprint,
+  });
+  assert.ok(deleted.ok, deleted.error);
+  await assert.rejects(entities.entityReadWorldViewRecord(root, "a"), {
+    code: "ENOENT",
+  });
 });

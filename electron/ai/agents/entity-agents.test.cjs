@@ -9,6 +9,7 @@ const { EntityAgentService } = require("./entity-agents.cjs");
 const { DEFAULTS } = require("../model-registry.cjs");
 const {
   entitySaveWorldViewRecord,
+  entityDeleteWorldViewRecord,
   assignWorldViewFiles,
 } = require("../../domains/entity/worldview-store.cjs");
 const {
@@ -234,6 +235,64 @@ test("multiple agents per entity and one definition across entities retain indep
   await assert.rejects(f.service.open(f.scope), /unavailable/);
 });
 
+test("Entity assignment cleanup preserves definitions, other assignments, and historical chat files", async (t) => {
+  const f = await fixture(t, true);
+  const peer = await f.service.assign({
+    vaultPath: f.root,
+    entityId: "peer",
+    agentId: f.agent.id,
+  });
+  await f.service.send({ ...f.scope, message: "Keep this history" });
+  const sessionFile = path.join(
+    f.root,
+    ".orb",
+    "worldview",
+    "agents",
+    "sessions",
+    `${f.assignment.id}.json`,
+  );
+  const savedSession = await fs.readFile(sessionFile, "utf8");
+  const savedDefinition = await fs.readFile(f.agents.file, "utf8");
+
+  assert.equal(await f.service.removeForEntity(f.root, "tsmc"), 1);
+  assert.equal(await f.service.removeForEntity(f.root, "tsmc"), 0);
+  assert.deepEqual(await f.service.listForEntity(f.root, "tsmc"), []);
+  assert.deepEqual(
+    (await f.service.listForEntity(f.root, "peer")).map((item) => item.id),
+    [peer.id],
+  );
+  assert.equal(await fs.readFile(sessionFile, "utf8"), savedSession);
+  assert.equal(await fs.readFile(f.agents.file, "utf8"), savedDefinition);
+});
+
+test("assignment creation queued during deletion cannot outlive the Entity", async (t) => {
+  const f = await fixture(t);
+  let releaseDeletion;
+  let signalDeletionLocked;
+  const deletionLocked = new Promise((resolve) => {
+    signalDeletionLocked = resolve;
+  });
+  const finishDeletion = new Promise((resolve) => {
+    releaseDeletion = resolve;
+  });
+  const removal = f.service.withRemovalLock(f.root, async (detach) => {
+    await detach("tsmc");
+    signalDeletionLocked();
+    await finishDeletion;
+    await entityDeleteWorldViewRecord(f.root, "tsmc");
+  });
+  await deletionLocked;
+  const assignment = f.service.assign({
+    vaultPath: f.root,
+    entityId: "tsmc",
+    agentId: f.agent.id,
+  });
+  releaseDeletion();
+  await removal;
+  await assert.rejects(assignment);
+  assert.deepEqual(await f.service.listForEntity(f.root, "tsmc"), []);
+});
+
 test("Knowledge node retrieves only assigned entity chunks with provenance, lexical pagination and source freshness", async (t) => {
   const f = await fixture(t);
   const page = await f.service.retrieve({ ...f.scope, query: "", limit: 1 });
@@ -324,6 +383,56 @@ test("assignment chat uses the provider with bounded untrusted knowledge and iso
     fs.readdir(path.join(f.service.directory(f.root), "executions")),
     { code: "ENOENT" },
   );
+});
+
+test("a failed assigned-agent turn can be retried with its original request ID", async (t) => {
+  const f = await fixture(t, true);
+  const requestId = randomUUID();
+  let calls = 0;
+  f.registry.providerFor = () => ({
+    complete: async () => {
+      calls += 1;
+      if (calls === 1) throw new Error("Provider is offline.");
+      return {
+        content: JSON.stringify({ answer: "Recovered response." }),
+        finishReason: "stop",
+      };
+    },
+  });
+
+  const failed = await f.service.send({
+    ...f.scope,
+    message: "Summarize the company profile.",
+    requestId,
+  });
+  assert.ok(failed.session.error);
+  assert.deepEqual(
+    failed.session.messages.map((message) => message.role),
+    ["user"],
+  );
+
+  const retried = await f.service.send({
+    ...f.scope,
+    message: "Summarize the company profile.",
+    requestId,
+    retry: true,
+  });
+  assert.equal(retried.session.error, null);
+  assert.deepEqual(
+    retried.session.messages.map((message) => message.role),
+    ["user", "assistant"],
+  );
+  assert.equal(retried.session.messages[0].id, requestId);
+  assert.match(retried.session.messages[1].content, /Recovered response/);
+  assert.equal(calls, 2);
+  const duplicate = await f.service.send({
+    ...f.scope,
+    message: "Summarize the company profile.",
+    requestId,
+  });
+  assert.equal(duplicate.session.error, null);
+  assert.equal(duplicate.session.messages.length, 2);
+  assert.equal(calls, 2);
 });
 
 test("scope changes and tampered session owners cannot expose another assignment's history", async (t) => {

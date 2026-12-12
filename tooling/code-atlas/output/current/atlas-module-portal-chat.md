@@ -56,7 +56,7 @@ Literal runtime production-file imports only; lazy imports are included. Type, t
 - [Agent workspace and construction (Portal)](<atlas-module-portal-agents.md>): 5 import sites; example [features/agents/agent-construction.tsx:14](<../../../../features/agents/agent-construction.tsx#L14>).
 - [Entity UI](<atlas-module-portal-entities.md>): 1 import sites; example [features/worldview/entity/interface/identity-window.tsx:17](<../../../../features/worldview/entity/interface/identity-window.tsx#L17>).
 - [Entity Knowledge Cards and readers](<atlas-module-portal-knowledge.md>): 1 import sites; example [features/worldview/entity/knowledge/indexer/default/indexed-document-view.tsx:4](<../../../../features/worldview/entity/knowledge/indexer/default/indexed-document-view.tsx#L4>).
-- [Portal shell](<atlas-module-portal-shell.md>): 3 import sites; example [app/app-shell.tsx:5](<../../../../app/app-shell.tsx#L5>).
+- [Portal shell](<atlas-module-portal-shell.md>): 3 import sites; example [app/app-shell.tsx:8](<../../../../app/app-shell.tsx#L8>).
 
 ## Contracts
 

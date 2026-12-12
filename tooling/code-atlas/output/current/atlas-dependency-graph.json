@@ -1138,14 +1138,14 @@
       "evidence": [
         {
           "file": "app/app-shell.tsx",
-          "line": 24,
-          "target": "features/agents/agent-workspace.tsx",
+          "line": 17,
+          "target": "features/agents/agent-settings.tsx",
           "deferred": false
         },
         {
           "file": "app/app-shell.tsx",
-          "line": 25,
-          "target": "features/agents/agent-settings.tsx",
+          "line": 18,
+          "target": "features/agents/agent-workspace.tsx",
           "deferred": false
         }
       ]
@@ -1157,20 +1157,20 @@
       "evidence": [
         {
           "file": "app/app-shell.tsx",
-          "line": 5,
+          "line": 8,
           "target": "features/chat/use-chat-popout.ts",
           "deferred": false
         },
         {
           "file": "app/app-shell.tsx",
-          "line": 8,
-          "target": "components/chat-panel.tsx",
+          "line": 9,
+          "target": "features/chat/use-chat-runtime.ts",
           "deferred": false
         },
         {
           "file": "app/app-shell.tsx",
-          "line": 22,
-          "target": "features/chat/use-chat-runtime.ts",
+          "line": 12,
+          "target": "components/chat-panel.tsx",
           "deferred": false
         }
       ]
@@ -1182,13 +1182,13 @@
       "evidence": [
         {
           "file": "app/app-shell.tsx",
-          "line": 7,
+          "line": 16,
           "target": "features/workspace/document-workspace.tsx",
           "deferred": false
         },
         {
           "file": "app/app-shell.tsx",
-          "line": 10,
+          "line": 19,
           "target": "features/workspace/knowledge-sidebar.tsx",
           "deferred": false
         }
@@ -1201,7 +1201,7 @@
       "evidence": [
         {
           "file": "app/app-shell.tsx",
-          "line": 23,
+          "line": 20,
           "target": "features/model-settings/model-settings.tsx",
           "deferred": false
         }
@@ -1214,7 +1214,7 @@
       "evidence": [
         {
           "file": "app/app-shell.tsx",
-          "line": 9,
+          "line": 21,
           "target": "features/worldview/worldview.tsx",
           "deferred": false
         }

@@ -26,6 +26,8 @@ import "./agent-gateway.css";
 type Props = ComponentProps<typeof LegacyAgentWorkspace> & {
   vaultPath: string | null;
   onWorkbench: (id: string, context: AssignmentContext) => Promise<void>;
+  initialAssignmentId?: string | null;
+  onInitialAssignmentHandled?: (assignmentId: string) => void;
 };
 /** Renders local vector controls without external assets. */
 function Icon({ kind }: { kind: string }) {
@@ -88,6 +90,7 @@ export function AgentWorkspace(props: Props) {
     title: string;
     x: number;
     y: number;
+    kind: "conversation" | "assigned";
   } | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null),
     [renameTitle, setRenameTitle] = useState("");
@@ -176,7 +179,7 @@ export function AgentWorkspace(props: Props) {
   const lock = useRef(false),
     generation = useRef(0),
     attempt = useRef<{ message: string; id: string } | null>(null),
-    tail = useRef<HTMLDivElement>(null);
+    transcriptViewport = useRef<HTMLDivElement>(null);
   const api =
     typeof window !== "undefined" ? window.orbistryDesktop?.ai : undefined;
   useEffect(() => {
@@ -226,10 +229,38 @@ export function AgentWorkspace(props: Props) {
     };
   }, [vaultPath, api]);
   useEffect(() => {
-    // Scroll only the transcript: scrollIntoView also scrolls overflow-hidden
-    // ancestors and can push the fixed composer and Gateway header offscreen.
-    const transcript = tail.current?.parentElement;
-    transcript?.scrollTo({ top: transcript.scrollHeight });
+    const assignmentId = props.initialAssignmentId;
+    if (!assignmentId || !api || !vaultPath) return;
+    let alive = true;
+    void api
+      .openEntityAgent({ vaultPath, assignmentId })
+      .then((state) => {
+        if (!alive) return;
+        setSelected(state);
+        setInspected(null);
+        setLegacyMode(false);
+        setDraft("");
+        setPanel(null);
+      })
+      .catch((reason: Error) => {
+        if (alive)
+          setError(`Could not open assigned agent in AGENT: ${reason.message}`);
+      })
+      .finally(() => {
+        if (alive) props.onInitialAssignmentHandled?.(assignmentId);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [
+    api,
+    props.initialAssignmentId,
+    props.onInitialAssignmentHandled,
+    vaultPath,
+  ]);
+  useEffect(() => {
+    const viewport = transcriptViewport.current;
+    if (viewport) viewport.scrollTo({ top: viewport.scrollHeight });
   }, [selected?.session.messages, chat.conversation?.messages]);
   /** Serializes actions and ignores responses from an obsolete Universe or unmounted surface. */
   async function perform(action: () => Promise<void>) {
@@ -339,13 +370,13 @@ export function AgentWorkspace(props: Props) {
     });
   }
   /** Uses stable request tokens for assignment sends; ordinary chats retain their existing controller. */
-  async function send() {
+  async function send(messageOverride?: string, retryFailedTurn = false) {
     if (!selected) {
       chat.submit();
       return;
     }
-    if (!api || !vaultPath || !draft.trim()) return;
-    const message = draft.trim(),
+    if (!api || !vaultPath || !(messageOverride ?? draft).trim()) return;
+    const message = (messageOverride ?? draft).trim(),
       version = generation.current;
     if (attempt.current?.message !== message)
       attempt.current = { message, id: crypto.randomUUID() };
@@ -356,6 +387,7 @@ export function AgentWorkspace(props: Props) {
         assignmentId: selected.assignment.id,
         message,
         requestId,
+        ...(retryFailedTurn ? { retry: true } : {}),
       });
       if (version !== generation.current) return;
       setSelected(state);
@@ -364,6 +396,16 @@ export function AgentWorkspace(props: Props) {
         attempt.current = null;
       }
     });
+  }
+  /** Retries the active conversation using its persisted failure metadata. */
+  function retryFailedMessage(messageId: string, content: string): void {
+    if (!selected) {
+      chat.retry();
+      return;
+    }
+    attempt.current = { message: content, id: messageId };
+    setDraft(content);
+    void send(content, true);
   }
   /** Starts an ordinary chat without deleting the selected assignment's history. */
   function newChat() {
@@ -402,6 +444,16 @@ export function AgentWorkspace(props: Props) {
       content,
       references: [] as AgentEvidenceReference[],
     }));
+  const latestAttempt = !selected ? chat.conversation?.attempts.at(-1) : null;
+  const retryableMessageId = selected
+    ? selected.session.error &&
+      selected.session.messages.at(-1)?.role === "user"
+      ? selected.session.messages.at(-1)?.id
+      : null
+    : latestAttempt &&
+        ["failed", "cancelled", "interrupted"].includes(latestAttempt.status)
+      ? latestAttempt.userMessageId
+      : null;
   const activity = (
     Array.isArray(chat.runtime.diagnostics?.gatewayTasks)
       ? chat.runtime.diagnostics.gatewayTasks
@@ -556,6 +608,7 @@ export function AgentWorkspace(props: Props) {
                       title: c.title,
                       x: event.clientX,
                       y: event.clientY,
+                      kind: "conversation",
                     });
                 }}
               >
@@ -625,19 +678,11 @@ export function AgentWorkspace(props: Props) {
                       title: c.title,
                       x: box.left,
                       y: box.bottom,
+                      kind: "conversation",
                     });
                   }}
                 >
                   &hellip;
-                </button>
-                <button
-                  className="gateway-delete"
-                  disabled={blocked}
-                  aria-label={`Delete chat ${c.title}`}
-                  title="Delete chat"
-                  onClick={() => void deleteChat(c.id, c.title)}
-                >
-                  ×
                 </button>
               </div>
             ))}
@@ -747,14 +792,33 @@ export function AgentWorkspace(props: Props) {
         )}
         {selected && (
           <header className="gateway-chat-heading">
-            <button onClick={() => setSelected(null)}>
-              ? Universe Gateway
+            <button
+              className="gateway-chat-menu-trigger"
+              aria-label={`Options for chat with ${active?.displayName ?? "assigned agent"}`}
+              aria-haspopup="menu"
+              aria-expanded={menu?.kind === "assigned"}
+              disabled={blocked}
+              onClick={(event) => {
+                const box = event.currentTarget.getBoundingClientRect();
+                setMenu({
+                  id: selected.assignment.id,
+                  title: `Chat with ${active?.displayName ?? "assigned agent"}`,
+                  x: box.left,
+                  y: box.bottom,
+                  kind: "assigned",
+                });
+              }}
+            >
+              &hellip;
             </button>
             <button
-              disabled={blocked}
-              onClick={() => void deleteAssignedChat()}
+              className="gateway-chat-back"
+              onClick={() => {
+                setMenu(null);
+                setSelected(null);
+              }}
             >
-              Delete chat
+              ? Universe Gateway
             </button>
             <AgentAvatar agent={active} />
             <span>
@@ -762,6 +826,7 @@ export function AgentWorkspace(props: Props) {
               <small>{selected.context.entity.name} · Entity chat</small>
             </span>
             <button
+              className="gateway-chat-workbench"
               disabled={blocked}
               onClick={() =>
                 void perform(() =>
@@ -782,60 +847,82 @@ export function AgentWorkspace(props: Props) {
           <div className="gateway-welcome">
             <div className="gateway-eyebrow">
               <span />
-              GATEWAY
+              {selected ? "ASSIGNED AGENT" : "GATEWAY"}
             </div>
-            <h1>Ask Orbistry.</h1>
-            <p>Your world, connected.</p>
+            <h1>
+              {selected
+                ? `Chat with ${active?.displayName ?? "assigned agent"}`
+                : "Ask Orbistry."}
+            </h1>
+            <p>
+              {selected
+                ? `${selected.context.entity.name} · Entity chat`
+                : "Your world, connected."}
+            </p>
           </div>
         )}
         {
           <>
             {hasMessages && (
               <div
-                className="gateway-transcript"
+                className="gateway-transcript-scroll"
+                ref={transcriptViewport}
                 aria-label={
                   selected ? "Assigned agent messages" : "Gateway messages"
                 }
                 aria-live="polite"
               >
-                {transcriptMessages.map((m) => (
-                  <article className={`gateway-message ${m.role}`} key={m.id}>
-                    <small>
-                      {m.role === "user"
-                        ? "You"
-                        : selected
-                          ? (active?.displayName ?? "Agent")
-                          : legacyMode
-                            ? (chat.agent?.displayName ?? "Legacy agent")
-                            : "Orbistry Universe Gateway"}
-                    </small>
-                    <ChatMarkdown content={m.content} />
-                    <button
-                      className="gateway-copy"
-                      onClick={() =>
-                        void navigator.clipboard
-                          .writeText(m.content)
-                          .catch(() => setError("Could not copy message."))
-                      }
-                    >
-                      Copy
-                    </button>
-                    {!!m.references?.length && (
-                      <details>
-                        <summary>
-                          {m.references.length} source references
-                        </summary>
-                        {m.references.map((r) => (
-                          <p key={r.chunkId}>
-                            {r.sourceId} · {r.headingPath.join(" / ")} · lines{" "}
-                            {r.startLine}–{r.endLine}
-                          </p>
-                        ))}
-                      </details>
-                    )}
-                  </article>
-                ))}
-                <div ref={tail} />
+                <div className="gateway-transcript">
+                  {transcriptMessages.map((m) => (
+                    <article className={`gateway-message ${m.role}`} key={m.id}>
+                      <small>
+                        {m.role === "user"
+                          ? "You"
+                          : selected
+                            ? (active?.displayName ?? "Agent")
+                            : legacyMode
+                              ? (chat.agent?.displayName ?? "Legacy agent")
+                              : "Orbistry Universe Gateway"}
+                      </small>
+                      <ChatMarkdown content={m.content} />
+                      <div className="gateway-message-actions">
+                        <button
+                          className="gateway-copy"
+                          aria-label={`Copy ${m.role} message`}
+                          onClick={() =>
+                            void navigator.clipboard
+                              .writeText(m.content)
+                              .catch(() => setError("Could not copy message."))
+                          }
+                        >
+                          Copy
+                        </button>
+                        {m.role === "user" && m.id === retryableMessageId && (
+                          <button
+                            className="gateway-retry"
+                            disabled={blocked}
+                            onClick={() => retryFailedMessage(m.id, m.content)}
+                          >
+                            Retry
+                          </button>
+                        )}
+                      </div>
+                      {!!m.references?.length && (
+                        <details>
+                          <summary>
+                            {m.references.length} source references
+                          </summary>
+                          {m.references.map((r) => (
+                            <p key={r.chunkId}>
+                              {r.sourceId} · {r.headingPath.join(" / ")} · lines{" "}
+                              {r.startLine}–{r.endLine}
+                            </p>
+                          ))}
+                        </details>
+                      )}
+                    </article>
+                  ))}
+                </div>
               </div>
             )}
             <div className="gateway-composer-wrap">
@@ -1017,25 +1104,30 @@ export function AgentWorkspace(props: Props) {
               zIndex: 1000,
             }}
           >
-            <button
-              role="menuitem"
-              onClick={() => {
-                setRenaming(menu.id);
-                setRenameTitle(menu.title);
-                setMenu(null);
-              }}
-            >
-              Rename
-            </button>
+            {menu.kind === "conversation" && (
+              <button
+                role="menuitem"
+                onClick={() => {
+                  setRenaming(menu.id);
+                  setRenameTitle(menu.title);
+                  setMenu(null);
+                }}
+              >
+                Rename
+              </button>
+            )}
             <button
               role="menuitem"
               onClick={() => {
                 const item = menu;
                 setMenu(null);
-                void deleteChat(item.id, item.title);
+                if (item.kind === "assigned") {
+                  if (selected?.assignment.id === item.id)
+                    void deleteAssignedChat(selected);
+                } else void deleteChat(item.id, item.title);
               }}
             >
-              Delete
+              Delete chat
             </button>
           </div>,
           document.body,
@@ -1092,7 +1184,7 @@ function AgentInspection({
       </p>
       <p>{state.context.knowledge?.chunkCount ?? 0} indexed chunks</p>
       <footer>
-        <button onClick={onDirect}>Ask through Gateway</button>
+        <button onClick={onDirect}>Open assigned chat</button>
         <button onClick={onClear}>Delete assigned chat</button>
         <button onClick={onWorkbench}>Workbench</button>
         <button onClick={onClose}>Back to Gateway</button>

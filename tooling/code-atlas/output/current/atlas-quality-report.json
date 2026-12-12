@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-10T09:49:43.640Z",
-  "commitSha": "c7ca0f7e6586af1bcf0c559c8a6cc0a825941460",
+  "generatedAt": "2026-12-10T13:21:18.452Z",
+  "commitSha": "848cdafb5ebe347f744d977cc73c32afeda98805",
   "verified": {
     "inventoriedFiles": 308,
     "symbols": 5264,
@@ -17,7 +17,7 @@
     "largeFiles": [
       {
         "file": "app/app-shell.tsx",
-        "lines": 656,
+        "lines": 892,
         "role": "production",
         "module": "portal-shell"
       },
